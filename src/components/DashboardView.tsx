@@ -400,7 +400,7 @@ export default function DashboardView() {
                 Volume por Ano
               </h2>
               <p className="text-[11.5px] text-[#8E95A3] mt-0.5">
-                Clique em uma coluna para abrir os processos daquele ano
+                Clique em uma coluna para filtrar os indicadores por ano
               </p>
             </div>
             <button
@@ -442,19 +442,22 @@ export default function DashboardView() {
                 const isSelected = activeYearFolder === col.key;
                 const isHovered = hoveredBarIdx === idx;
                 const highlighted = isSelected || isHovered;
+                const dimmed = activeYearFolder !== "all" && !highlighted;
                 const barHeightPx = Math.max(18, Math.round((col.heightPct / 100) * 144));
 
                 return (
                   <button
                     key={col.key}
                     type="button"
+                    aria-pressed={isSelected}
                     onMouseEnter={() => setHoveredBarIdx(idx)}
                     onMouseLeave={() => setHoveredBarIdx(null)}
                     onClick={() => {
-                      setActiveYearFolder(col.key);
-                      setActiveTab("inicio");
+                      setActiveYearFolder(isSelected ? "all" : col.key);
                     }}
-                    className="group relative flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer outline-none"
+                    className={`group relative flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer outline-none transition-opacity duration-200 ${
+                      dimmed ? "opacity-45 hover:opacity-85" : "opacity-100"
+                    }`}
                   >
                     {/* Fixed bar lane so bars never overflow onto axis labels */}
                     <div className="w-full h-[170px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
