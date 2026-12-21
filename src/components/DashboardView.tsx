@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import {
   ArrowUpRight,
+  MapPin,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -13,7 +14,6 @@ import { parseDate, parseFinalizationDate, PEOPLE, getCellDisplayValue } from "@
 import { Folder3D, ChartTile3D, DispatchTile3D } from "@/components/Soft3DAssets";
 import { obterConveniosAtualizados } from "@/components/levantamento/data/convenios";
 import { obterAssociacoesAtualizadas } from "@/components/levantamento/data/associacoes";
-import { PROCESSOS_PRD } from "@/components/levantamento/data/processosPrd";
 
 const YEAR_OPTIONS = [
   { id: "all", label: "Todos os anos" },
@@ -54,21 +54,11 @@ export default function DashboardView() {
 
   const currentDate = useMemo(() => new Date(), []);
 
-  // Live Levantamento Mensal metrics
-  const levantamentoStats = useMemo(() => {
+  // Live Levantamento Mensal total count for the 3D chart button badge
+  const levantamentoTotal = useMemo(() => {
     const prefs = obterConveniosAtualizados(currentDate);
     const assocs = obterAssociacoesAtualizadas(currentDate);
-    const todos = [...prefs, ...assocs];
-    const criticos90 = todos.filter((c) => c.faixaPrazo === "vermelho").length;
-    const pctCriticos = todos.length > 0 ? Math.round((criticos90 / todos.length) * 100) : 0;
-    return {
-      prefeituras: prefs.length,
-      associacoes: assocs.length,
-      totalVencidos: todos.length,
-      criticos90,
-      pctCriticos,
-      prdTotal: PROCESSOS_PRD.length,
-    };
+    return prefs.length + assocs.length;
   }, [currentDate]);
 
   // Base merged Google Sheet data without year filter
@@ -169,6 +159,9 @@ export default function DashboardView() {
         memberCounts: { "João Rios": 0, Iraildes: 0, Pedro: 0 } as Record<string, number>,
         memberFinalizedCounts: { "João Rios": 0, Iraildes: 0, Pedro: 0 } as Record<string, number>,
         assignedCount: 0,
+        uniqueMunicipalities: 0,
+        topMunicipio: "—",
+        topMunicipioCount: 0,
       };
     }
 
@@ -177,9 +170,20 @@ export default function DashboardView() {
     let totalDaysToFinalize = 0;
     let finalizedWithDaysCount = 0;
     let instaurationDelayCount = 0;
+    const municipioCounts = new Map<string, { label: string; count: number }>();
 
     mergedData.forEach((row) => {
       if (!row || !Array.isArray(row) || row.length < 10) return;
+      const municipioRaw = String(row[2] || "").trim();
+      if (municipioRaw) {
+        const key = municipioRaw
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+        const prev = municipioCounts.get(key);
+        if (prev) prev.count += 1;
+        else municipioCounts.set(key, { label: municipioRaw, count: 1 });
+      }
       const diasVigenciaVal = parseInt(String(row[6] || ""), 10);
       const andamento = String(row[9] || "Pendente").trim().toLowerCase();
       const dataTomada = parseDate(String(row[7] || ""));
@@ -253,6 +257,15 @@ export default function DashboardView() {
     const instaurationOnTimePercent =
       total > 0 ? Math.round(((total - instaurationDelayCount) / total) * 100) : 100;
 
+    let topMunicipio = "—";
+    let topMunicipioCount = 0;
+    municipioCounts.forEach(({ label, count }) => {
+      if (count > topMunicipioCount) {
+        topMunicipio = label;
+        topMunicipioCount = count;
+      }
+    });
+
     return {
       total,
       finalizadas: finalizadasCount,
@@ -265,6 +278,9 @@ export default function DashboardView() {
       memberCounts: memberMap,
       memberFinalizedCounts: memberFinMap,
       assignedCount,
+      uniqueMunicipalities: municipioCounts.size,
+      topMunicipio,
+      topMunicipioCount,
     };
   }, [mergedData, yearFilteredWithoutCommission]);
 
@@ -761,47 +777,64 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Card C: Zentra Editorial Atmospheric Card — Levantamento Mensal */}
-        <button
-          type="button"
-          onClick={() => setActiveTab("levantamento")}
-          className="editorial-insight-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[212px] text-left cursor-pointer group outline-none"
+        {/* Card C: Apple Maps Widget Preview — Mapa da Bahia + Cobertura de Municípios */}
+        <a
+          href="https://maps.app.goo.gl/iyNf2Mgyu9hFtVDt8"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="surface-card lg:col-span-4 relative overflow-hidden min-h-[212px] flex flex-col justify-between p-4 text-left cursor-pointer group outline-none no-underline bg-[#EAF1F8]"
+          title="Abrir Mapa da Bahia no Google Maps"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-[28px] rotate-[24deg] border border-white/25 bg-white/[0.07] backdrop-blur-[2px] transition-transform duration-500 group-hover:rotate-[20deg] group-hover:scale-105"
-          />
+          {/* Live Embedded Bahia Map Preview (overscaled cleanly to crop Google default chrome) */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            <iframe
+              src="https://maps.google.com/maps?ll=-12.95,-41.75&q=Bahia,Brasil&t=m&z=5&hl=pt-BR&output=embed"
+              title="Preview do Mapa da Bahia"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              tabIndex={-1}
+              className="absolute -top-14 -bottom-10 -left-4 w-[calc(100%+32px)] h-[calc(100%+96px)] border-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] saturate-[0.92] contrast-[1.03]"
+            />
+            {/* Top & bottom subtle frosted readability scrims */}
+            <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/75 via-white/25 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#111215]/72 via-[#111215]/28 to-transparent" />
+          </div>
 
-          <div className="relative z-10 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 border border-white/25 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
-              Levantamento Mensal
+          {/* Top Floating Glass Bar */}
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#111215] shadow-[0_2px_8px_rgba(15,23,42,0.12),inset_0_1px_0_#fff] ring-1 ring-black/[0.06]">
+              <MapPin className="w-3 h-3 text-[#2563EB] stroke-[2.2px]" />
+              <span>Mapa da Bahia</span>
             </span>
-            <span className="h-7 w-7 rounded-full bg-white/14 border border-white/20 flex items-center justify-center text-white group-hover:bg-white/25 transition-colors">
+
+            <span className="h-7 w-7 rounded-full bg-white/90 backdrop-blur-md text-[#111215] shadow-[0_2px_8px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.06] flex items-center justify-center group-hover:bg-[#18181B] group-hover:text-white transition-colors">
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </div>
 
-          <div className="relative z-10 my-2">
-            <div className="flex items-baseline gap-2">
-              <span className="text-[40px] font-light tracking-[-0.04em] text-white tabular-nums leading-none">
-                {levantamentoStats.criticos90}
-              </span>
-              <span className="text-[12.5px] font-medium text-white/80">
-                vencidos &gt; 90 dias ({levantamentoStats.pctCriticos}%)
-              </span>
+          {/* Bottom Floating Coverage Readout */}
+          <div className="relative z-10 flex items-end justify-between gap-3 pt-10">
+            <div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-[32px] font-semibold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
+                  {stats.uniqueMunicipalities}
+                </span>
+                <span className="text-[12px] font-medium text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
+                  municípios
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] font-medium text-white/85 truncate max-w-[230px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
+                {stats.topMunicipioCount > 0
+                  ? `Maior volume: ${stats.topMunicipio} (${stats.topMunicipioCount})`
+                  : "Abrangência territorial do setor"}
+              </p>
             </div>
-            <p className="mt-2 text-[12px] leading-relaxed text-white/85">
-              Monitoramento ativo de {levantamentoStats.totalVencidos} convênios sem tomada e{" "}
-              {levantamentoStats.prdTotal} processos de Reparação de Danos (PRD).
-            </p>
-          </div>
 
-          <div className="relative z-10 grid grid-cols-3 gap-1.5 pt-1">
-            <span className="h-[3px] rounded-full bg-white" />
-            <span className="h-[3px] rounded-full bg-white/40 group-hover:bg-white/70 transition-colors" />
-            <span className="h-[3px] rounded-full bg-white/25" />
+            <span className="rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 text-[10.5px] font-semibold text-[#111215] shadow-xs ring-1 ring-black/[0.06] whitespace-nowrap">
+              Abrir mapa
+            </span>
           </div>
-        </button>
+        </a>
       </section>
 
       {/* Section 3 (Below Indicators): Compact Snug Soft-3D Module Buttons */}
@@ -833,7 +866,7 @@ export default function DashboardView() {
             className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
           >
             <div className="h-[108px] flex items-center justify-center">
-              <ChartTile3D badge={String(levantamentoStats.totalVencidos)} />
+              <ChartTile3D badge={String(levantamentoTotal)} />
             </div>
             <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
               Levantamento Mensal
