@@ -19,17 +19,18 @@ import {
   User,
   X
 } from "lucide-react";
-import { getCommissionAvatars, formatDateToDDMMYYYY, parseDate, PEOPLE } from "@/lib/utils";
+import { getCommissionAvatars, parseDate, PEOPLE } from "@/lib/utils";
+import { Folder3D, type Folder3DVariant } from "@/components/Soft3DAssets";
 
 // Explicit folders requested by the user
-const FOLDERS = [
-  { id: "2026", label: "2026" },
-  { id: "2025", label: "2025" },
-  { id: "2024", label: "2024" },
-  { id: "2023", label: "2023" },
-  { id: "2022", label: "2022" },
-  { id: "2021", label: "2021" },
-  { id: "2020-2016", label: "20-16" }
+const FOLDERS: { id: string; label: string; variant: Folder3DVariant }[] = [
+  { id: "2026", label: "2026", variant: "emerald" },
+  { id: "2025", label: "2025", variant: "cobalt" },
+  { id: "2024", label: "2024", variant: "violet" },
+  { id: "2023", label: "2023", variant: "graphite" },
+  { id: "2022", label: "2022", variant: "amber" },
+  { id: "2021", label: "2021", variant: "cyan" },
+  { id: "2020-2016", label: "2016–2020", variant: "silverRed" },
 ];
 
 const COLOR_THEMES: Record<string, {
@@ -498,109 +499,72 @@ export default function PortariasView() {
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1">
       {mounted && typeof document !== "undefined" && document.getElementById("topbar-actions-slot") && createPortal(
-        <div className="flex items-center gap-2 flex-shrink-0 animate-in fade-in duration-200">
-
+        <div className="flex items-center gap-2 flex-shrink-0">
           {/* Search bar input */}
-          <div className="relative w-48 sm:w-60">
+          <div className="relative w-44 sm:w-56">
             <input
               type="text"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              placeholder="Buscar convênio, município, associação..."
-              className="w-full h-8 pl-8 pr-3 rounded-lg text-[11px] font-semibold bg-black/[0.035] border border-black/[0.04] text-[#1d1d1f] outline-none transition-all duration-200 focus:bg-white focus:border-[#28CD41]/40 focus:ring-3 focus:ring-[#28CD41]/5 placeholder-[#86868b]/70"
+              placeholder="Buscar portaria, convênio..."
+              className="w-full h-[32px] pl-8 pr-3 rounded-[9px] text-[12px] font-medium bg-[#F6F7F9] border border-[#E4E6EC] text-[#111215] outline-none transition-all focus:bg-white focus:border-[#18181B]/35 placeholder-[#8E95A3]"
             />
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#86868b]" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8E95A3]" />
           </div>
 
-          {/* Capsule Relatores Filter */}
-          <div className="flex items-center gap-2 flex-shrink-0 bg-black/[0.02] border border-black/[0.02] p-0.5 rounded-[10px] h-9 px-3">
-            <User className="w-4 h-4 text-[#86868b] opacity-80" />
-            <div className="flex items-center gap-1.5">
-              {PEOPLE.map((person) => {
-                const isSelected = activeCommissionFilter === person.name;
-                return (
-                  <motion.button
-                    key={person.name}
-                    onClick={() => toggleCommissionFilter(person.name)}
-                    whileHover={{
-                      scale: 1.25,
-                      y: -6,
-                      zIndex: 20
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 16 }}
-                    className={`group relative w-8 h-8 flex items-center justify-center p-0.5 rounded-[8px] border bg-white cursor-pointer transition-shadow duration-200 outline-none ${isSelected
-                      ? "shadow-md"
-                      : "border-black/[0.06] hover:border-black/[0.12] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
-                      }`}
-                    style={{
-                      borderColor: isSelected ? person.sideAccentBorder : undefined,
-                      backgroundColor: isSelected ? person.sideAccentFrom : undefined
-                    }}
+          {/* Monogram Relator Filter Chips */}
+          <div className="hidden lg:flex items-center gap-1">
+            {PEOPLE.map((person) => {
+              const isSelected = activeCommissionFilter === person.name;
+              return (
+                <button
+                  key={person.name}
+                  type="button"
+                  onClick={() => toggleCommissionFilter(person.name)}
+                  title={`Filtrar por ${person.shortName}`}
+                  className={`apple-press h-[30px] pl-1.5 pr-2.5 rounded-full inline-flex items-center gap-1.5 text-[11.5px] cursor-pointer outline-none border ${
+                    isSelected
+                      ? "bg-[#18181B] text-white border-[#18181B] font-semibold"
+                      : "bg-white text-[#525866] border-[#E4E6EC] hover:border-[#D1D5DE] font-medium"
+                  }`}
+                >
+                  <span
+                    className="inline-flex h-[20px] w-[20px] items-center justify-center rounded-full text-[9px] font-bold"
+                    style={{ backgroundColor: person.badgeBg, color: person.badgeText }}
                   >
-                    <img
-                      src={person.avatar}
-                      alt={person.name}
-                      className="object-contain w-full h-full animate-fade-in"
-                    />
-                    {isSelected && (
-                      <span
-                        className="absolute -top-0.5 -right-0.5 w-[7.5px] h-[7.5px] rounded-full border border-white shadow-sm z-10 animate-pulse"
-                        style={{ backgroundColor: person.sideAccentDot }}
-                      />
-                    )}
-                    {/* Tooltip */}
-                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 scale-90 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 ease-out origin-top bg-[#1F2937] text-white font-semibold text-[10px] px-2 py-1 rounded-md shadow-lg pointer-events-none whitespace-nowrap z-50 leading-none">
-                      {person.name}
-                      <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-x-[4px] border-b-[4px] border-x-transparent border-b-[#1F2937]" />
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </div>
+                    {person.initials}
+                  </span>
+                  <span>{person.name.split(" ")[0]}</span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Capsule Status segment control */}
-          <div className="flex p-0.5 bg-black/[0.03] border border-black/[0.02] rounded-[10px] items-center gap-0.5 flex-shrink-0 h-9">
+          {/* Status segmented control */}
+          <div className="segmented-track flex p-[3px] rounded-[10px] items-center gap-0.5 flex-shrink-0 h-[32px]">
             {(["all", "pending", "finalized"] as const).map((filter) => {
               const active = statusFilter === filter;
-              const label = filter === "all" ? "Geral" : filter === "pending" ? "Pendentes" : "Finalizados";
+              const label = filter === "all" ? "Todos" : filter === "pending" ? "Pendentes" : "Finalizados";
               const count = filter === "all" ? tabCounts.geral : filter === "pending" ? tabCounts.pending : tabCounts.finalized;
-              
-              let Icon = ClipboardList;
-              let colorClass = "text-[#86868b]";
-              let countBadgeClass = active ? "bg-slate-550 text-white" : "bg-black/[0.04] text-[#86868b] group-hover:bg-black/10 group-hover:text-[#1d1d1f]";
-
-              if (filter === "pending") {
-                Icon = Clock;
-                colorClass = active ? "text-[#f97316]" : "text-[#9ca3af] group-hover:text-[#f97316]";
-                countBadgeClass = active ? "bg-[#f97316]/10 text-[#f97316]" : "bg-black/[0.04] text-[#86868b] group-hover:bg-[#f97316]/10 group-hover:text-[#f97316]";
-              } else if (filter === "finalized") {
-                Icon = CheckCircle;
-                colorClass = active ? "text-[#28cd41]" : "text-[#9ca3af] group-hover:text-[#28cd41]";
-                countBadgeClass = active ? "bg-[#28cd41]/10 text-[#28cd41]" : "bg-black/[0.04] text-[#86868b] group-hover:bg-[#28cd41]/10 group-hover:text-[#28cd41]";
-              }
 
               return (
                 <button
                   key={filter}
+                  type="button"
                   onClick={() => setStatusFilter(filter)}
-                  className={`relative h-8 px-3.5 rounded-[8px] flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer border-0 bg-transparent transition-colors duration-200 outline-none select-none group ${
-                    active ? "text-[#1d1d1f]" : "text-[#86868b] hover:text-[#1d1d1f]"
+                  className={`relative z-10 h-[24px] px-2.5 rounded-[7px] flex items-center gap-1.5 text-[11.5px] cursor-pointer border-0 bg-transparent transition-colors outline-none select-none ${
+                    active ? "text-[#111215] font-semibold" : "text-[#646A77] font-medium hover:text-[#111215]"
                   }`}
                 >
-                  {/* Active Tab Sliding Background */}
                   {active && (
                     <motion.div
                       layoutId="active-portarias-status-bg"
-                      className="absolute inset-0 bg-white rounded-[7px] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.01)] border border-[#E5E7EB] -z-10"
-                      transition={{ type: "spring", stiffness: 400, damping: 28 }}
+                      className="segmented-thumb absolute inset-0 rounded-[7px] -z-10"
+                      transition={{ type: "spring", bounce: 0, duration: 0.28 }}
                     />
                   )}
-
-                  <Icon className={`w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-105 ${colorClass}`} />
                   <span>{label}</span>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold transition-all duration-200 leading-none ${countBadgeClass}`}>
+                  <span className={`text-[10.5px] tabular-nums ${active ? "text-[#111215]" : "text-[#8E95A3]"}`}>
                     {count}
                   </span>
                 </button>
@@ -613,116 +577,54 @@ export default function PortariasView() {
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3">
-          <div className="w-8 h-8 rounded-full border-4 border-t-[#28CD41] border-black/[0.05] animate-spin" />
+          <div className="w-8 h-8 rounded-full border-4 border-t-[#18181B] border-black/[0.05] animate-spin" />
           <span className="text-xs font-semibold text-[#86868b]">Sincronizando registros da nuvem...</span>
         </div>
       ) : (
         <div className="flex flex-col flex-1 min-h-0">
 
-          {/* Premium 3D Paper Folders Grid (Estilo Referência) */}
-          <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-2.5 md:gap-4 pb-6 border-b border-black/[0.04] overflow-visible">
+          {/* Sculptural Soft-3D Folders Grid (Reference 1 "Folders" aesthetic) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 pb-5 border-b border-[#ECEEF2]">
             {FOLDERS.map((folder) => {
               const isActive = selectedYear === folder.id;
               const stats = folderStats[folder.id] || { total: 0, finalized: 0, pending: 0 };
-              const theme = COLOR_THEMES[folder.id] || COLOR_THEMES["2020-2016"];
 
               return (
-                <div
+                <button
                   key={folder.id}
+                  type="button"
                   onClick={() => {
                     setSelectedYear(folder.id);
                     setSelectedRowKey(null);
                   }}
-                  className="relative w-full h-[100px] md:h-[135px] group cursor-pointer overflow-visible pt-3 md:pt-4"
+                  className={`p-3 pt-4 rounded-[18px] flex flex-col items-center text-center cursor-pointer outline-none transition-all border ${
+                    isActive
+                      ? "bg-[#F2F4F8] border-[#18181B]/20 ring-2 ring-[#18181B]/12"
+                      : "bg-transparent border-transparent hover:bg-[#F7F8FA]"
+                  }`}
                 >
-                  {/* Layer 1: Folder Back Cover & Tab */}
-                  <div
-                    className={`absolute top-0 left-0.5 h-4.5 w-[42%] rounded-t-xl transition-all duration-300 z-0 ${isActive ? "" : "bg-[#D1D2D6]"
-                      }`}
-                    style={{
-                      backgroundColor: isActive ? theme.endColor : undefined
-                    }}
+                  <Folder3D
+                    variant={folder.variant}
+                    compact
+                    tag={`${stats.total} proc.`}
                   />
-                  <div
-                    className={`absolute inset-0 mt-4 rounded-3xl transition-all duration-300 z-0 ${isActive ? "" : "bg-[#D1D2D6]"
-                      }`}
-                    style={{
-                      backgroundColor: isActive ? theme.endColor : undefined
-                    }}
-                  />
-
-                  {/* Layer 2: White Paper Sheet inside the Folder (Slides up on hover) */}
-                  <div
-                    className="absolute top-1.5 md:top-2 left-2 md:left-2.5 right-2 md:right-2.5 h-[50px] md:h-[76px] bg-white rounded-xl shadow-[0_2px_8px_rgba(0,0,0,0.06)] border border-black/[0.03] transition-all duration-300 ease-out z-10 p-1.5 md:p-2 overflow-hidden flex flex-col gap-1 select-none transform group-hover:-translate-y-4.5 group-hover:rotate-[-1deg]"
-                  >
-                    {/* Mock text lines on paper document */}
-                    <div className="flex flex-col gap-1 opacity-[0.35]">
-                      <div className={`w-8 h-1 rounded-full ${isActive ? "bg-[#28CD41]/20" : "bg-slate-300"}`} />
-                      <div className="w-full h-0.5 bg-slate-200 rounded-full" />
-                      <div className="w-5/6 h-0.5 bg-slate-200 rounded-full" />
-                      <div className="w-4/5 h-0.5 bg-slate-200 rounded-full" />
-                    </div>
-                  </div>
-
-                  {/* Layer 3: Folder Front Pocket with Sloped Curve & Glassmorphism */}
-                  <div className={`absolute bottom-0 left-0 right-0 h-[72px] md:h-[98px] z-20 overflow-hidden rounded-b-2xl md:rounded-b-3xl transition-all duration-300 border-b border-x ${isActive ? "border-white/10" : "border-black/[0.04]"
-                    }`}>
-                    {/* SVG background with sloped wave curve (starts high left, dips right) */}
-                    <svg
-                      className="absolute inset-0 w-full h-full transition-all duration-300 drop-shadow-[0_-2px_6px_rgba(0,0,0,0.015)]"
-                      viewBox="0 0 100 98"
-                      preserveAspectRatio="none"
-                    >
-                      <defs>
-                        <linearGradient id={`pocket-grad-${folder.id}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                          <stop offset="0%" stopColor={isActive ? theme.startColor : "#F3F4F6"} stopOpacity={isActive ? 0.75 : 0.55} />
-                          <stop offset="100%" stopColor={isActive ? theme.endColor : "#E5E7EB"} stopOpacity={isActive ? 0.85 : 0.75} />
-                        </linearGradient>
-                      </defs>
-                      <path
-                        d="M0,12 C40,12 50,2 100,2 L100,98 L0,98 Z"
-                        fill={`url(#pocket-grad-${folder.id})`}
-                        stroke="transparent"
-                      />
-                    </svg>
-
-                    {/* Pocket Content text with backdrop blur */}
-                    <div className={`absolute inset-0 p-3.5 pt-6.5 flex flex-col justify-between select-none z-30 backdrop-blur-[6px] rounded-b-3xl ${isActive ? "text-white" : "text-[#1d1d1f]"
-                      }`}>
-                      <div className="flex flex-col leading-snug">
-                        <span className={`text-[10px] md:text-[12.5px] font-black tracking-tight transition-colors duration-300 ${isActive ? "text-white" : "text-[#1d1d1f]"}`}>
-                          {folder.label === "20-16" ? "20-16" : folder.label}
-                        </span>
-                        <span className={`text-[8px] md:text-[9.5px] font-bold mt-0.5 md:mt-1 transition-colors duration-300 ${isActive ? "text-white/80" : "text-[#86868b]"}`}>
-                          {stats.total} {stats.total === 1 ? "Tomada" : "Tomadas"}
-                        </span>
-                      </div>
-
-                      {/* Bottom breakdown */}
-                      <div className={`hidden md:flex justify-between items-center border-t pt-2 select-none text-[8px] font-extrabold transition-colors duration-300 ${isActive ? "border-white/12 text-white/85" : "border-black/[0.04] text-slate-500"
-                        }`}>
-                        <span className="flex items-center gap-1.5">
-                          <span className={`w-1 h-1 rounded-full ${isActive ? "bg-white" : "bg-emerald-500"}`} />
-                          {stats.finalized} concl.
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <span className={`w-1 h-1 rounded-full ${isActive ? "bg-white/60 animate-pulse" : "bg-orange-500"}`} />
-                          {stats.pending} pend.
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                  <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+                    {folder.label}
+                  </span>
+                  <span className="mt-0.5 text-[11px] text-[#7C828F] tabular-nums">
+                    {stats.finalized} concl. · {stats.pending} pend.
+                  </span>
+                </button>
               );
             })}
           </div>
 
           {/* Master-Detail Split View Pane */}
           <div className="flex flex-col lg:flex-row flex-1 min-h-[480px] mt-4 md:mt-6 gap-4 md:gap-6 items-stretch">
-            <div className="flex-[3] flex flex-col bg-white border border-black/[0.04] rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.01)] p-4 min-w-0">
+            <div className="apple-card flex-[3] flex flex-col rounded-2xl p-4 min-w-0">
               <div className="pb-3 border-b border-black/[0.03] mb-3 flex items-center justify-between flex-shrink-0">
                 <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-[#28CD41]" />
+                  <FileText className="w-4 h-4 text-[#525866]" />
                   <h3 className="text-xs font-black text-[#1d1d1f] tracking-tight">
                     Tomadas ({FOLDERS.find(f => f.id === selectedYear)?.label || selectedYear}) — {filteredRows.length} tomadas
                   </h3>
@@ -753,7 +655,7 @@ export default function PortariasView() {
                           onClick={() => setSelectedRowKey(row[0])}
                           whileHover={{ x: 3 }}
                           className={`flex items-center justify-between p-3 rounded-xl cursor-pointer border transition-all duration-150 ${isSelected
-                            ? "bg-[#28CD41]/5 border-[#28CD41]/15 shadow-[0_2px_8px_rgba(40,205,65,0.03)]"
+                            ? "bg-[#F2F4F8] border-[#18181B]/15"
                             : "bg-transparent border-transparent hover:bg-black/[0.012] hover:border-black/[0.03]"
                             }`}
                         >
@@ -779,25 +681,30 @@ export default function PortariasView() {
 
                           {/* Detail Indicators */}
                           <div className="flex items-center gap-4 flex-shrink-0 pl-3">
-                            {/* Commission avatars - hidden on mobile */}
+                            {/* Executive Monogram Chips instead of Memoji heads */}
                             {avatars.length > 0 && (
-                              <div className="hidden md:flex -space-x-1.5 items-center">
+                              <div className="hidden md:flex -space-x-1 items-center">
                                 {avatars.slice(0, 3).map((av, avIdx) => (
-                                  <div key={avIdx} className="w-5 h-5 rounded-full border border-white overflow-hidden bg-slate-50 shadow-sm" title={av.name}>
-                                    <img src={av.img} alt={av.name} className="w-full h-full object-contain" />
-                                  </div>
+                                  <span
+                                    key={avIdx}
+                                    title={av.name}
+                                    className="inline-flex w-6 h-6 items-center justify-center rounded-full text-[9px] font-bold ring-2 ring-white shadow-2xs"
+                                    style={{ backgroundColor: av.bg, color: av.text }}
+                                  >
+                                    {av.initials}
+                                  </span>
                                 ))}
                               </div>
                             )}
 
-                            {/* Status indicator - hidden on mobile (dot is enough) */}
+                            {/* Soft 3D Status indicator */}
                             <span
-                              className={`hidden md:inline-block text-[9.5px] font-bold px-2 py-0.5 rounded-md leading-none ${isFinalized
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-500/10"
-                                : "bg-orange-50 text-orange-700 border border-orange-500/10"
-                                }`}
+                              className={`hidden md:inline-flex soft-3d-pill ${
+                                isFinalized ? "pill-emerald" : "pill-orange"
+                              }`}
                             >
-                              {isFinalized ? "Finalizado" : "Pendente"}
+                              <span className="soft-3d-dot" />
+                              <span>{isFinalized ? "Finalizado" : "Pendente"}</span>
                             </span>
 
                             <ChevronRight className="w-3.5 h-3.5 text-gray-300" />
@@ -812,14 +719,14 @@ export default function PortariasView() {
 
             {/* Right Column: Premium Inspector Panel — Desktop inline, Mobile floating bottom sheet */}
             {/* Desktop panel */}
-            <div className="hidden lg:flex flex-[2] flex-col bg-white border border-black/[0.04] rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.01)] p-4 min-w-[280px]">
+            <div className="apple-card hidden lg:flex flex-[2] flex-col rounded-2xl p-4 min-w-[280px]">
               <div className="pb-3 border-b border-black/[0.03] mb-4 flex items-center justify-between flex-shrink-0">
                 <div className="flex items-center gap-2">
-                  <FileSpreadsheet className="w-4 h-4 text-[#28CD41]" />
+                  <FileSpreadsheet className="w-4 h-4 text-[#525866]" />
                   <h3 className="text-xs font-black text-[#1d1d1f] tracking-tight">Painel de Detalhes</h3>
                 </div>
                 {selectedRow && (
-                  <span className="text-[9px] font-bold text-[#28CD41] bg-[#28CD41]/10 px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="text-[9px] font-bold text-[#525866] bg-[#18181B]/8 px-2 py-0.5 rounded-full uppercase tracking-wider">
                     Ficha
                   </span>
                 )}
@@ -872,7 +779,7 @@ export default function PortariasView() {
                           type="text"
                           value={selectedRow[10]}
                           onChange={(e) => handleDetailChange(10, e.target.value.replace(/\D/g, ""))}
-                          className="w-full h-8 px-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-bold text-xs tabular-nums text-[#1d1d1f] transition-all bg-[#FAFAFA] focus:bg-white focus:ring-2 focus:ring-[#28CD41]/5"
+                          className="w-full h-8 px-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-bold text-xs tabular-nums text-[#1d1d1f] transition-all bg-[#FAFAFA] focus:bg-white focus:ring-2 focus:ring-[#18181B]/8"
                         />
                       </div>
 
@@ -880,21 +787,21 @@ export default function PortariasView() {
                       <div className="flex flex-col gap-1">
                         <label className="text-[9.5px] font-bold text-[#86868b] uppercase tracking-wider">Andamento / Status</label>
                         <div className="mt-1 flex items-center">
-                          <span className={`h-8 px-4.5 rounded-lg text-[10.5px] font-extrabold border flex items-center gap-1.5 select-none ${selectedRow[9].toLowerCase().includes("finalizado") || selectedRow[9].toLowerCase().includes("concluido")
-                            ? "bg-emerald-50/80 border-emerald-500/10 text-emerald-700"
-                            : "bg-orange-50/80 border-orange-500/10 text-orange-700"
-                            }`}>
-                            {selectedRow[9].toLowerCase().includes("finalizado") || selectedRow[9].toLowerCase().includes("concluido") ? (
-                              <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                                Finalizado
-                              </>
-                            ) : (
-                              <>
-                                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
-                                Pendente
-                              </>
-                            )}
+                          <span
+                            className={`soft-3d-pill ${
+                              selectedRow[9].toLowerCase().includes("finalizado") ||
+                              selectedRow[9].toLowerCase().includes("concluido")
+                                ? "pill-emerald"
+                                : "pill-orange"
+                            } px-3.5 py-1.5 text-xs`}
+                          >
+                            <span className="soft-3d-dot" />
+                            <span>
+                              {selectedRow[9].toLowerCase().includes("finalizado") ||
+                              selectedRow[9].toLowerCase().includes("concluido")
+                                ? "Finalizado"
+                                : "Pendente"}
+                            </span>
                           </span>
                         </div>
                       </div>
@@ -951,7 +858,7 @@ export default function PortariasView() {
                             type="text"
                             value={selectedRow[2]}
                             onChange={(e) => handleDetailChange(2, e.target.value)}
-                            className="w-full h-8 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all focus:ring-2 focus:ring-[#28CD41]/5"
+                            className="w-full h-8 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all focus:ring-2 focus:ring-[#18181B]/8"
                           />
                           <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#86868b]" />
                         </div>
@@ -965,7 +872,7 @@ export default function PortariasView() {
                             type="text"
                             value={selectedRow[3]}
                             onChange={(e) => handleDetailChange(3, e.target.value)}
-                            className="w-full h-8 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all focus:ring-2 focus:ring-[#28CD41]/5"
+                            className="w-full h-8 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all focus:ring-2 focus:ring-[#18181B]/8"
                           />
                           <Building className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#86868b]" />
                         </div>
@@ -978,7 +885,7 @@ export default function PortariasView() {
                           rows={3}
                           value={selectedRow[4]}
                           onChange={(e) => handleDetailChange(4, e.target.value)}
-                          className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all resize-none leading-normal focus:ring-2 focus:ring-[#28CD41]/5"
+                          className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all resize-none leading-normal focus:ring-2 focus:ring-[#18181B]/8"
                         />
                       </div>
 
@@ -990,7 +897,7 @@ export default function PortariasView() {
                           value={selectedRow[11]}
                           onChange={(e) => handleDetailChange(11, e.target.value)}
                           placeholder="Digite anotações ou nomes dos relatores (ex: João Rios, Iraildes, Pedro)..."
-                          className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all resize-none leading-normal focus:ring-2 focus:ring-[#28CD41]/5 placeholder:text-gray-400"
+                          className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all resize-none leading-normal focus:ring-2 focus:ring-[#18181B]/8 placeholder:text-gray-400"
                         />
                       </div>
 
@@ -1002,7 +909,7 @@ export default function PortariasView() {
                           value={selectedRow[13] || ""}
                           onChange={(e) => handleDetailChange(13, e.target.value)}
                           placeholder="Resultado da tomada..."
-                          className="w-full h-8 px-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all focus:ring-2 focus:ring-[#28CD41]/5"
+                          className="w-full h-8 px-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-[#FAFAFA] focus:bg-white transition-all focus:ring-2 focus:ring-[#18181B]/8"
                         />
                       </div>
                     </motion.div>
@@ -1037,9 +944,9 @@ export default function PortariasView() {
                       <div className="w-10 h-1 bg-black/10 rounded-full mb-3" />
                       <div className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-2">
-                          <FileSpreadsheet className="w-4 h-4 text-[#28CD41]" />
+                          <FileSpreadsheet className="w-4 h-4 text-[#525866]" />
                           <h3 className="text-xs font-black text-[#1d1d1f] tracking-tight">Convênio {selectedRow[0]}</h3>
-                          <span className="text-[9px] font-bold text-[#28CD41] bg-[#28CD41]/10 px-2 py-0.5 rounded-full uppercase tracking-wider">Ficha</span>
+                          <span className="text-[9px] font-bold text-[#525866] bg-[#18181B]/8 px-2 py-0.5 rounded-full uppercase tracking-wider">Ficha</span>
                         </div>
                         <button
                           onClick={() => setSelectedRowKey(null)}
@@ -1072,7 +979,7 @@ export default function PortariasView() {
                             type="text"
                             value={selectedRow[10]}
                             onChange={(e) => handleDetailChange(10, e.target.value.replace(/\D/g, ""))}
-                            className="w-full h-9 px-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-bold text-xs tabular-nums text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#28CD41]/5"
+                            className="w-full h-9 px-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-bold text-xs tabular-nums text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#18181B]/8"
                           />
                         </div>
 
@@ -1140,7 +1047,7 @@ export default function PortariasView() {
                               type="text"
                               value={selectedRow[2]}
                               onChange={(e) => handleDetailChange(2, e.target.value)}
-                              className="w-full h-9 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#28CD41]/5"
+                              className="w-full h-9 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#18181B]/8"
                             />
                             <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#86868b]" />
                           </div>
@@ -1154,7 +1061,7 @@ export default function PortariasView() {
                               type="text"
                               value={selectedRow[3]}
                               onChange={(e) => handleDetailChange(3, e.target.value)}
-                              className="w-full h-9 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#28CD41]/5"
+                              className="w-full h-9 pl-8 pr-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#18181B]/8"
                             />
                             <Building className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#86868b]" />
                           </div>
@@ -1167,7 +1074,7 @@ export default function PortariasView() {
                             rows={3}
                             value={selectedRow[4]}
                             onChange={(e) => handleDetailChange(4, e.target.value)}
-                            className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-white resize-none leading-normal focus:ring-2 focus:ring-[#28CD41]/5"
+                            className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-white resize-none leading-normal focus:ring-2 focus:ring-[#18181B]/8"
                           />
                         </div>
 
@@ -1179,7 +1086,7 @@ export default function PortariasView() {
                             value={selectedRow[11]}
                             onChange={(e) => handleDetailChange(11, e.target.value)}
                             placeholder="Digite anotações..."
-                            className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-white resize-none leading-normal focus:ring-2 focus:ring-[#28CD41]/5 placeholder:text-gray-400"
+                            className="w-full p-2.5 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-white resize-none leading-normal focus:ring-2 focus:ring-[#18181B]/8 placeholder:text-gray-400"
                           />
                         </div>
 
@@ -1191,7 +1098,7 @@ export default function PortariasView() {
                             value={selectedRow[13] || ""}
                             onChange={(e) => handleDetailChange(13, e.target.value)}
                             placeholder="Resultado da tomada..."
-                            className="w-full h-9 px-3 rounded-lg border border-black/[0.06] focus:border-[#28CD41] outline-none font-semibold text-xs text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#28CD41]/5"
+                            className="w-full h-9 px-3 rounded-lg border border-black/[0.06] focus:border-[#18181B]/40 outline-none font-semibold text-xs text-[#1d1d1f] bg-white focus:ring-2 focus:ring-[#18181B]/8"
                           />
                         </div>
                       </div>

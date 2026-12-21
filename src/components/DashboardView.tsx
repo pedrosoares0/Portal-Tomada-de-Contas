@@ -1,54 +1,29 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
-import { motion } from "framer-motion";
 import {
-  FileText,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  TrendingUp,
-  Users,
-  ShieldAlert,
-  Folder,
-  FolderOpen
+  ArrowUpRight,
+  Plus,
+  RefreshCw,
+  RotateCcw,
 } from "lucide-react";
 import { parseDate, parseFinalizationDate, PEOPLE, getCellDisplayValue } from "@/lib/utils";
-import { BarChart } from "@mui/x-charts/BarChart";
-import { PieChart } from "@mui/x-charts/PieChart";
-import { RadarChart } from "@mui/x-charts/RadarChart";
+import { Folder3D, Ledger3D, DispatchTile3D } from "@/components/Soft3DAssets";
+import { obterConveniosAtualizados } from "@/components/levantamento/data/convenios";
+import { obterAssociacoesAtualizadas } from "@/components/levantamento/data/associacoes";
+import { PROCESSOS_PRD } from "@/components/levantamento/data/processosPrd";
 
-const PROGRAM_NAME_MAP: Record<string, string> = {
-  "Implement.Proj.Apoio a Produção": "Apoio à Produção",
-  "Bahia Produtiva": "Bahia Produtiva",
-  "Impl. Inf. Est. Hidrica": "Infra. Hídrica",
-  "Produzir-Assentamento": "Assentamento",
-  "Produzir-II": "Produzir II",
-  "Produzir-Adicional": "Prod. Adicional",
-  "Cadeias Produtivas - BNDES/CAR": "Cadeias Produtivas",
-  "Produzir-III": "Produzir III",
-  "PRO-SEMIARIDO": "Pró-Semiárido",
-  "Implement. Proj. Inf. Social": "Infra. Social",
-  "Desenv.Sust.Semi-Arido": "Sust. Semiárido",
-  "Impl.Infra. Prod. Ambiental": "Infra. Ambiental",
-  "Produzir-Moradia": "Prod. Moradia",
-  "Quilombolas, Indígenas e C. Trad": "Quilombolas/Indíg.",
-  "Prodecar": "Prodecar",
-  "CP - COMIDA NO PRATO": "Comida no Prato",
-  "Produzir": "Produzir",
-  "HR - Infraestrutura Social": "Infra. Social HR"
-};
-
-const folders = [
-  { id: "all", label: "Geral" },
-  { id: "2026", label: "2026" },
-  { id: "2025", label: "2025" },
-  { id: "2024", label: "2024" },
-  { id: "2023", label: "2023" },
-  { id: "2022", label: "2022" },
-  { id: "2021", label: "2021" },
-  { id: "2020-2016", label: "2020 - 2016" }
+const YEAR_OPTIONS = [
+  { id: "all", label: "Todos os exercícios" },
+  { id: "2026", label: "Exercício 2026" },
+  { id: "2025", label: "Exercício 2025" },
+  { id: "2024", label: "Exercício 2024" },
+  { id: "2023", label: "Exercício 2023" },
+  { id: "2022", label: "Exercício 2022" },
+  { id: "2021", label: "Exercício 2021" },
+  { id: "2020-2016", label: "2020 – 2016" },
 ];
 
 export default function DashboardView() {
@@ -62,42 +37,63 @@ export default function DashboardView() {
     activeFilters,
     activeYearFolder,
     setActiveYearFolder,
-    activeStatusFolder,
-    setActiveStatusFolder
+    setActiveStatusFolder,
+    setActiveTab,
+    setIsViagensOpen,
+    fetchSheetData,
+    addRecord,
+    isLoading,
   } = useApp();
 
-  // Use dynamic current date
+  const [mounted, setMounted] = useState(false);
+  const [hoveredBarIdx, setHoveredBarIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const currentDate = useMemo(() => new Date(), []);
 
-  // 1. Rebuild base merged data (without year filter) to calculate folder counts and general trends
+  // Live Levantamento Mensal metrics
+  const levantamentoStats = useMemo(() => {
+    const prefs = obterConveniosAtualizados(currentDate);
+    const assocs = obterAssociacoesAtualizadas(currentDate);
+    const todos = [...prefs, ...assocs];
+    const criticos90 = todos.filter((c) => c.faixaPrazo === "vermelho").length;
+    const pctCriticos = todos.length > 0 ? Math.round((criticos90 / todos.length) * 100) : 0;
+    return {
+      prefeituras: prefs.length,
+      associacoes: assocs.length,
+      totalVencidos: todos.length,
+      criticos90,
+      pctCriticos,
+      prdTotal: PROCESSOS_PRD.length,
+    };
+  }, [currentDate]);
+
+  // Base merged Google Sheet data without year filter
   const baseMergedData = useMemo(() => {
-    let merged = sheetData.filter(row => {
-      const convenio = String(row[0]);
-      return !localEdits.deleted.includes(convenio);
-    });
-
-    merged = merged.map(row => {
-      const convenio = String(row[0]);
-      if (localEdits.updated[convenio]) {
-        return localEdits.updated[convenio];
-      }
-      return row;
-    });
-
+    let merged = sheetData.filter((row) => !localEdits.deleted.includes(String(row[0])));
+    merged = merged.map((row) => localEdits.updated[String(row[0])] || row);
     return [...merged, ...localEdits.added];
   }, [sheetData, localEdits]);
 
-  // Apply search, column filters, and commission filter (excluding year filter)
+  // Core filtered (excluding year filter) for the multi-year Zentra column chart
   const coreFilteredData = useMemo(() => {
-    const cleanQuery = searchQuery.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const cleanQuery = searchQuery
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
 
-    return baseMergedData.filter(row => {
-      // Search query filter
+    return baseMergedData.filter((row) => {
       let matchSearch = cleanQuery === "";
       if (!matchSearch) {
         for (let i = 0; i < 13; i++) {
-          const cellVal = String(row[i] || "");
-          const text = cellVal.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const text = String(row[i] || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
           if (text.includes(cleanQuery)) {
             matchSearch = true;
             break;
@@ -105,47 +101,36 @@ export default function DashboardView() {
         }
       }
 
-      // Column filters
       let matchFilters = true;
-      const colIndices = Object.keys(activeFilters).map(Number);
-      for (const colIdx of colIndices) {
+      for (const colIdx of Object.keys(activeFilters).map(Number)) {
         const cellVal = getCellDisplayValue(row, colIdx);
-        const allowedValues = activeFilters[colIdx];
-        if (!allowedValues.includes(cellVal.trim())) {
+        if (!activeFilters[colIdx].includes(cellVal.trim())) {
           matchFilters = false;
           break;
         }
       }
 
-      // Commission filter
       let matchCommission = true;
       if (activeCommissionFilter) {
-        const commText = String(row[12] || "").trim();
-        const obsText = String(row[11] || "").trim();
-        const textToSearch = commText ? commText : obsText;
-        const normSearch = textToSearch.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        const filterName = activeCommissionFilter.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const textToSearch = String(row[12] || row[11] || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+        const filterName = activeCommissionFilter
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
 
         if (filterName.includes("joao")) {
-          if (!normSearch.includes("joao") || normSearch.includes("sena")) {
+          if (!textToSearch.includes("joao") || textToSearch.includes("sena")) {
             matchCommission = false;
           }
         } else if (filterName.includes("irail")) {
-          if (!normSearch.includes("irail")) {
-            matchCommission = false;
-          }
+          if (!textToSearch.includes("irail")) matchCommission = false;
         } else if (filterName.includes("pedro")) {
-          if (!normSearch.includes("pedro")) {
-            matchCommission = false;
-          }
-        } else if (filterName.includes("pablo")) {
-          if (!normSearch.includes("pablo")) {
-            matchCommission = false;
-          }
-        } else {
-          if (!normSearch.includes(filterName)) {
-            matchCommission = false;
-          }
+          if (!textToSearch.includes("pedro")) matchCommission = false;
+        } else if (!textToSearch.includes(filterName)) {
+          matchCommission = false;
         }
       }
 
@@ -153,92 +138,37 @@ export default function DashboardView() {
     });
   }, [baseMergedData, searchQuery, activeCommissionFilter, activeFilters]);
 
-  // Compute counts for Year folders in the dashboard
-  const yearCounts = useMemo(() => {
-    const counts: Record<string, number> = {
-      all: coreFilteredData.length
-    };
-
-    folders.forEach(f => {
-      if (f.id !== "all") counts[f.id] = 0;
-    });
-
-    coreFilteredData.forEach(row => {
-      const yearStr = String(row[8] || "").trim();
-      const yearNum = parseInt(yearStr, 10);
-
-      if (!isNaN(yearNum) && yearNum >= 2016 && yearNum <= 2020) {
-        counts["2020-2016"] = (counts["2020-2016"] || 0) + 1;
-      }
-
-      if (counts[yearStr] !== undefined) {
-        counts[yearStr] += 1;
-      }
-    });
-
-    return counts;
-  }, [coreFilteredData]);
-
-  // Filtered by year, search, and column filters, but NOT by active commission filter
-  const yearFilteredDataWithoutCommission = useMemo(() => {
-    return baseMergedData.filter(row => {
-      const cleanQuery = searchQuery.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-      let matchSearch = cleanQuery === "";
-      if (!matchSearch) {
-        for (let i = 0; i < 13; i++) {
-          const cellVal = String(row[i] || "");
-          const text = cellVal.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-          if (text.includes(cleanQuery)) {
-            matchSearch = true;
-            break;
-          }
-        }
-      }
-
-      let matchFilters = true;
-      const colIndices = Object.keys(activeFilters).map(Number);
-      for (const colIdx of colIndices) {
-        const cellVal = getCellDisplayValue(row, colIdx);
-        const allowedValues = activeFilters[colIdx];
-        if (!allowedValues.includes(cellVal.trim())) {
-          matchFilters = false;
-          break;
-        }
-      }
-
-      let matchYearFolder = true;
+  // Filtered by year, but independent of commission filter for Relator comparison bars
+  const yearFilteredWithoutCommission = useMemo(() => {
+    return baseMergedData.filter((row) => {
       if (activeYearFolder !== "all") {
         const rowYear = String(row[8] || "").trim();
         if (activeYearFolder === "2020-2016") {
           const yNum = parseInt(rowYear, 10);
-          matchYearFolder = !isNaN(yNum) && yNum >= 2016 && yNum <= 2020;
-        } else {
-          matchYearFolder = rowYear === activeYearFolder;
+          if (isNaN(yNum) || yNum < 2016 || yNum > 2020) return false;
+        } else if (rowYear !== activeYearFolder) {
+          return false;
         }
       }
-
-      return matchSearch && matchFilters && matchYearFolder;
+      return true;
     });
-  }, [baseMergedData, searchQuery, activeFilters, activeYearFolder]);
+  }, [baseMergedData, activeYearFolder]);
 
-  // Compute stats on the globally filtered dataset (respects activeYearFolder)
+  // Consolidated KPI statistics
   const stats = useMemo(() => {
     if (!mergedData || mergedData.length === 0) {
       return {
         total: 0,
         finalizadas: 0,
+        pendentes: 0,
         finalizadasPercent: 0,
         finalizadasOnTime: 0,
-        finalizadasOnTimePercent: 0,
-        totalAtrasadas: 0,
-        atrasadasPercent: 0,
         averageDays: 0,
         instaurationDelayCount: 0,
-        statusCounts: {} as Record<string, number>,
-        memberCounts: { "João Rios": 0, "Iraildes": 0, "Pedro": 0 } as Record<string, number>,
-        memberFinalizedCounts: { "João Rios": 0, "Iraildes": 0, "Pedro": 0 } as Record<string, number>,
-        memberPendingCounts: { "João Rios": 0, "Iraildes": 0, "Pedro": 0 } as Record<string, number>,
-        assignedCount: 0
+        instaurationOnTimePercent: 100,
+        memberCounts: { "João Rios": 0, Iraildes: 0, Pedro: 0 } as Record<string, number>,
+        memberFinalizedCounts: { "João Rios": 0, Iraildes: 0, Pedro: 0 } as Record<string, number>,
+        assignedCount: 0,
       };
     }
 
@@ -246,963 +176,713 @@ export default function DashboardView() {
     let finalizadasOnTimeCount = 0;
     let totalDaysToFinalize = 0;
     let finalizedWithDaysCount = 0;
-    let totalAtrasadasCount = 0;
     let instaurationDelayCount = 0;
 
-    const statusMap: Record<string, number> = {};
-    const memberMap: Record<string, number> = { "João Rios": 0, "Iraildes": 0, "Pedro": 0 };
-    const memberFinalizedMap: Record<string, number> = { "João Rios": 0, "Iraildes": 0, "Pedro": 0 };
-    const memberPendingMap: Record<string, number> = { "João Rios": 0, "Iraildes": 0, "Pedro": 0 };
-
-    // Calculate general metrics from globally filtered dataset (mergedData)
-    mergedData.forEach(row => {
+    mergedData.forEach((row) => {
       if (!row || !Array.isArray(row) || row.length < 10) return;
-
-      const diasVigênciaVal = parseInt(String(row[6] || ""), 10);
-      const andamento = String(row[9] || "Pendente").trim();
-      const dataTomadaStr = String(row[7] || "");
-      const dataTomada = parseDate(dataTomadaStr);
+      const diasVigenciaVal = parseInt(String(row[6] || ""), 10);
+      const andamento = String(row[9] || "Pendente").trim().toLowerCase();
+      const dataTomada = parseDate(String(row[7] || ""));
       const observacao = String(row[11] || "");
+      const isFinalized = andamento.includes("finalizado") || andamento.includes("concluido");
 
-      const andamentoLower = andamento.toLowerCase();
-      const isFinalized = andamentoLower.includes("finalizado") || andamentoLower.includes("concluido");
+      if (isFinalized) finalizadasCount++;
+      if (!isNaN(diasVigenciaVal) && diasVigenciaVal > 90) instaurationDelayCount++;
 
-      // Classify status
-      if (isFinalized) {
-        finalizadasCount++;
-        statusMap["Finalizado"] = (statusMap["Finalizado"] || 0) + 1;
-      } else if (andamentoLower.includes("aberto") || andamentoLower.includes("pendente")) {
-        statusMap["Pendente"] = (statusMap["Pendente"] || 0) + 1;
-      } else if (andamentoLower.includes("analise")) {
-        statusMap["Em Análise"] = (statusMap["Em Análise"] || 0) + 1;
-      } else {
-        statusMap[andamento || "Outros"] = (statusMap[andamento || "Outros"] || 0) + 1;
-      }
-
-      // Instauration threshold (Vigência vs. Data Tomada -> "Dias Passados" > 90)
-      if (!isNaN(diasVigênciaVal) && diasVigênciaVal > 90) {
-        instaurationDelayCount++;
-      }
-
-      // Tomada duration and delay logic (180 days threshold)
-      if (dataTomada) {
-        if (isFinalized) {
-          const finDate = parseFinalizationDate(observacao);
-          if (finDate) {
-            const diffDays = Math.ceil((finDate.getTime() - dataTomada.getTime()) / (1000 * 60 * 60 * 24));
-            if (diffDays >= 0) {
-              totalDaysToFinalize += diffDays;
-              finalizedWithDaysCount++;
-              if (diffDays <= 180) {
-                finalizadasOnTimeCount++;
-              } else {
-                totalAtrasadasCount++;
-              }
-            } else {
-              // Date mismatch fallback, count as on time
-              finalizadasOnTimeCount++;
-              totalDaysToFinalize += 120;
-              finalizedWithDaysCount++;
-            }
+      if (dataTomada && isFinalized) {
+        const finDate = parseFinalizationDate(observacao);
+        if (finDate) {
+          const diffDays = Math.ceil(
+            (finDate.getTime() - dataTomada.getTime()) / (1000 * 60 * 60 * 24)
+          );
+          if (diffDays >= 0) {
+            totalDaysToFinalize += diffDays;
+            finalizedWithDaysCount++;
+            if (diffDays <= 180) finalizadasOnTimeCount++;
           } else {
-            // Fallback for historical clean data without observation date
-            const yearMatch = observacao.match(/\b(20\d{2}|19\d{2})\b/);
-            let estimatedDelayed = false;
-            if (yearMatch) {
-              const yearVal = parseInt(yearMatch[1], 10);
-              if (yearVal - dataTomada.getFullYear() > 1) {
-                estimatedDelayed = true;
-              }
-            }
-            if (estimatedDelayed) {
-              totalAtrasadasCount++;
-              totalDaysToFinalize += 240;
-              finalizedWithDaysCount++;
-            } else {
-              finalizadasOnTimeCount++;
-              totalDaysToFinalize += 120;
-              finalizedWithDaysCount++;
-            }
+            finalizadasOnTimeCount++;
+            totalDaysToFinalize += 120;
+            finalizedWithDaysCount++;
           }
         } else {
-          // Open process -> calculate current age from Data Tomada
-          const ageDays = Math.ceil((currentDate.getTime() - dataTomada.getTime()) / (1000 * 60 * 60 * 24));
-          if (ageDays > 180) {
-            totalAtrasadasCount++;
-          }
+          finalizadasOnTimeCount++;
+          totalDaysToFinalize += 120;
+          finalizedWithDaysCount++;
         }
       }
     });
 
+    const memberMap: Record<string, number> = { "João Rios": 0, Iraildes: 0, Pedro: 0 };
+    const memberFinMap: Record<string, number> = { "João Rios": 0, Iraildes: 0, Pedro: 0 };
     let assignedCount = 0;
 
-    // Calculate commission/member stats independent of the commission filter (using yearFilteredDataWithoutCommission)
-    yearFilteredDataWithoutCommission.forEach(row => {
+    yearFilteredWithoutCommission.forEach((row) => {
       if (!row || !Array.isArray(row) || row.length < 10) return;
-      const andamento = String(row[9] || "Pendente").trim();
-      const andamentoLower = andamento.toLowerCase();
-      const isFinalized = andamentoLower.includes("finalizado") || andamentoLower.includes("concluido");
-      const comissaoText = String(row[12] || row[11] || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const andamento = String(row[9] || "").toLowerCase();
+      const isFinalized = andamento.includes("finalizado") || andamento.includes("concluido");
+      const comText = String(row[12] || row[11] || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
 
-      let matchesAny = false;
-      if (comissaoText.includes("joao") && !comissaoText.includes("sena")) {
+      let hit = false;
+      if (comText.includes("joao") && !comText.includes("sena")) {
         memberMap["João Rios"]++;
-        matchesAny = true;
-        if (isFinalized) {
-          memberFinalizedMap["João Rios"]++;
-        } else {
-          memberPendingMap["João Rios"]++;
-        }
+        if (isFinalized) memberFinMap["João Rios"]++;
+        hit = true;
       }
-      if (comissaoText.includes("irail")) {
+      if (comText.includes("irail")) {
         memberMap["Iraildes"]++;
-        matchesAny = true;
-        if (isFinalized) {
-          memberFinalizedMap["Iraildes"]++;
-        } else {
-          memberPendingMap["Iraildes"]++;
-        }
+        if (isFinalized) memberFinMap["Iraildes"]++;
+        hit = true;
       }
-      if (comissaoText.includes("pedro")) {
+      if (comText.includes("pedro")) {
         memberMap["Pedro"]++;
-        matchesAny = true;
-        if (isFinalized) {
-          memberFinalizedMap["Pedro"]++;
-        } else {
-          memberPendingMap["Pedro"]++;
-        }
+        if (isFinalized) memberFinMap["Pedro"]++;
+        hit = true;
       }
-      if (matchesAny) {
-        assignedCount++;
-      }
+      if (hit) assignedCount++;
     });
 
     const total = mergedData.length;
-    const finalizadasPercent = total > 0 ? parseFloat(((finalizadasCount / total) * 100).toFixed(1)) : 0;
-    const finalizadasOnTimePercent = finalizadasCount > 0 ? parseFloat(((finalizadasOnTimeCount / finalizadasCount) * 100).toFixed(1)) : 0;
-    const atrasadasPercent = total > 0 ? parseFloat(((totalAtrasadasCount / total) * 100).toFixed(1)) : 0;
-    const averageDays = finalizedWithDaysCount > 0 ? Math.round(totalDaysToFinalize / finalizedWithDaysCount) : 0;
+    const pendentes = total - finalizadasCount;
+    const finalizadasPercent =
+      total > 0 ? parseFloat(((finalizadasCount / total) * 100).toFixed(1)) : 0;
+    const averageDays =
+      finalizedWithDaysCount > 0 ? Math.round(totalDaysToFinalize / finalizedWithDaysCount) : 0;
+    const instaurationOnTimePercent =
+      total > 0 ? Math.round(((total - instaurationDelayCount) / total) * 100) : 100;
 
     return {
       total,
       finalizadas: finalizadasCount,
+      pendentes,
       finalizadasPercent,
       finalizadasOnTime: finalizadasOnTimeCount,
-      finalizadasOnTimePercent,
-      totalAtrasadas: totalAtrasadasCount,
-      atrasadasPercent,
       averageDays,
       instaurationDelayCount,
-      statusCounts: statusMap,
+      instaurationOnTimePercent,
       memberCounts: memberMap,
-      memberFinalizedCounts: memberFinalizedMap,
-      memberPendingCounts: memberPendingMap,
-      assignedCount
+      memberFinalizedCounts: memberFinMap,
+      assignedCount,
     };
-  }, [mergedData, yearFilteredDataWithoutCommission, currentDate]);
+  }, [mergedData, yearFilteredWithoutCommission]);
 
-  // Compute data for MUI BarChart (General Trend across all years)
-  const yearDistribution = useMemo(() => {
-    const counts: Record<string, number> = {
-      "2016-2020": 0,
-      "2021": 0,
-      "2022": 0,
-      "2023": 0,
-      "2024": 0,
-      "2025": 0,
-      "2026": 0
-    };
+  // Multi-year distribution for Zentra Diagonal-Hatched Step Columns
+  const yearColumns = useMemo(() => {
+    const buckets = [
+      { key: "2020-2016", shortLabel: "16–20", fullLabel: "2016 a 2020", total: 0, finalized: 0 },
+      { key: "2021", shortLabel: "2021", fullLabel: "Exercício 2021", total: 0, finalized: 0 },
+      { key: "2022", shortLabel: "2022", fullLabel: "Exercício 2022", total: 0, finalized: 0 },
+      { key: "2023", shortLabel: "2023", fullLabel: "Exercício 2023", total: 0, finalized: 0 },
+      { key: "2024", shortLabel: "2024", fullLabel: "Exercício 2024", total: 0, finalized: 0 },
+      { key: "2025", shortLabel: "2025", fullLabel: "Exercício 2025", total: 0, finalized: 0 },
+      { key: "2026", shortLabel: "2026", fullLabel: "Exercício 2026", total: 0, finalized: 0 },
+    ];
+    const map = new Map(buckets.map((b) => [b.key, b]));
 
-    coreFilteredData.forEach(row => {
-      const yearStr = String(row[8] || "").trim();
-      const yearNum = parseInt(yearStr, 10);
+    coreFilteredData.forEach((row) => {
+      const yStr = String(row[8] || "").trim();
+      const yNum = parseInt(yStr, 10);
+      const status = String(row[9] || "").toLowerCase();
+      const isFin = status.includes("finalizado") || status.includes("concluido");
 
-      if (!isNaN(yearNum) && yearNum >= 2016 && yearNum <= 2020) {
-        counts["2016-2020"]++;
-      } else if (counts[yearStr] !== undefined) {
-        counts[yearStr]++;
+      let targetKey = yStr;
+      if (!isNaN(yNum) && yNum >= 2016 && yNum <= 2020) targetKey = "2020-2016";
+
+      const bucket = map.get(targetKey);
+      if (bucket) {
+        bucket.total++;
+        if (isFin) bucket.finalized++;
       }
     });
 
-    return Object.entries(counts).map(([year, count]) => ({
-      year,
-      count
+    const maxVal = Math.max(...buckets.map((b) => b.total), 1);
+    return buckets.map((b) => ({
+      ...b,
+      heightPct: Math.max(10, Math.round((b.total / maxVal) * 100)),
+      finPct: b.total > 0 ? Math.round((b.finalized / b.total) * 100) : 0,
     }));
   }, [coreFilteredData]);
 
-  const barData = useMemo(() => {
-    return yearDistribution.map(item => item.count);
-  }, [yearDistribution]);
-
-  const barLabels = useMemo(() => {
-    return yearDistribution.map(item => item.year);
-  }, [yearDistribution]);
-
-  // Compute data for MUI PieChart (Status counts)
-  const pieData = useMemo(() => {
-    return Object.entries(stats.statusCounts)
-      .filter(([_, value]) => value > 0)
-      .map(([label, value], idx) => {
-        let color = "#3b82f6"; // default blue
-        if (label === "Finalizado") color = "#28cd41"; // green
-        if (label === "Pendente") color = "#f97316"; // orange
-        if (label === "Em Análise") color = "#a855f7"; // purple
-
-        // Dim if status filter is active
-        const isFilteredOut =
-          (activeStatusFolder === "finalized" && label !== "Finalizado") ||
-          (activeStatusFolder === "pending" && label === "Finalizado");
-
-        return {
-          id: idx,
-          value,
-          label,
-          color: isFilteredOut ? `${color}40` : color
-        };
-      });
-  }, [stats.statusCounts, activeStatusFolder]);
-
-  // Top programs for the Radar Chart (dynamic count of processes per Program)
-  const topPrograms = useMemo(() => {
-    const programCounts: Record<string, number> = {};
-    mergedData.forEach(row => {
-      if (!row || !Array.isArray(row) || row.length < 2) return;
-      const prog = String(row[1] || "").trim();
-      if (!prog) return;
-
-      const cleanProg = PROGRAM_NAME_MAP[prog] || (prog.length > 25 ? prog.slice(0, 22) + "..." : prog);
-      programCounts[cleanProg] = (programCounts[cleanProg] || 0) + 1;
-    });
-
-    const sorted = Object.entries(programCounts)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 6);
-
-    while (sorted.length < 3) {
-      sorted.push([`Programa ${sorted.length + 1}`, 0]);
-    }
-
-    return sorted.map(([name, count]) => ({ name, count }));
-  }, [mergedData]);
-
-  const radarMetrics = useMemo(() => {
-    return topPrograms.map(p => p.name);
-  }, [topPrograms]);
-
-  const radarSeriesData = useMemo(() => {
-    return topPrograms.map(p => p.count);
-  }, [topPrograms]);
-
-  // Gauge-style PieChart data for commissions workload
-  const commissionGaugeData = useMemo(() => {
-    return PEOPLE.map((person, idx) => {
-      const value = stats.memberCounts[person.name] || 0;
-      let color = "#3b82f6";
-      if (person.name === "João Rios") color = "#10b981"; // emerald
-      if (person.name === "Iraildes") color = "#ec4899"; // pink
-      if (person.name === "Pedro") color = "#6b7280"; // slate gray
-
-      const isFilteredOut = activeCommissionFilter && activeCommissionFilter !== person.name;
-
+  // Bevel 36-tick radial dial geometry for Average Days vs 180d legal limit
+  const radialTicks = useMemo(() => {
+    const count = 36;
+    const ratio = Math.min(1, Math.max(0, stats.averageDays / 180));
+    return Array.from({ length: count + 1 }, (_, i) => {
+      const f = i / count;
+      const deg = -210 + f * 240;
+      const rad = (deg * Math.PI) / 180;
+      const rOut = 54;
+      const rIn = i % 6 === 0 ? 43 : 46.5;
+      const lit = stats.averageDays > 0 && f <= ratio;
       return {
-        id: idx,
-        value,
-        label: person.name,
-        color: isFilteredOut ? `${color}40` : color
+        x1: 64 + rOut * Math.cos(rad),
+        y1: 64 + rOut * Math.sin(rad),
+        x2: 64 + rIn * Math.cos(rad),
+        y2: 64 + rIn * Math.sin(rad),
+        lit,
       };
     });
-  }, [stats.memberCounts, activeCommissionFilter]);
+  }, [stats.averageDays]);
+
+  const activeBarsCount = Math.round((stats.finalizadasPercent / 100) * 20);
+  const onTimeDotsCount = Math.round((stats.instaurationOnTimePercent / 100) * 24);
+
+  const topbarSlot =
+    mounted && typeof document !== "undefined"
+      ? document.getElementById("topbar-actions-slot")
+      : null;
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 overflow-y-auto custom-scrollbar gap-6 pr-1 select-none">
+    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-5 select-none">
+      {topbarSlot &&
+        createPortal(
+          <div className="flex items-center gap-2">
+            <select
+              value={activeYearFolder}
+              onChange={(e) => setActiveYearFolder(e.target.value)}
+              aria-label="Selecionar exercício"
+              className="btn-ceramic h-[32px] px-3 rounded-[9px] text-[12px] font-medium text-[#111215] outline-none cursor-pointer"
+            >
+              {YEAR_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
 
-      {/* Header section with description and Year Filter Folder Control */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/[0.04] mb-2 flex-shrink-0">
-        <div className="flex flex-col gap-1.5">
-          <h2 className="text-base font-extrabold text-[#1d1d1f] tracking-tight">Indicadores de Desempenho</h2>
-          <p className="text-xs font-semibold text-[#86868b]">
-            Acompanhamento em tempo real de prazos, conclusões e cargas de trabalho das comissões.
+            <button
+              type="button"
+              onClick={() => fetchSheetData(true)}
+              className="btn-ceramic h-[32px] w-[32px] rounded-[9px] inline-flex items-center justify-center cursor-pointer"
+              title="Atualizar dados"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-[#525866] ${isLoading ? "animate-spin" : ""}`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                addRecord();
+                setActiveTab("inicio");
+              }}
+              className="btn-obsidian h-[32px] px-3.5 rounded-[9px] inline-flex items-center gap-1.5 text-[12px] font-medium cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.2px]" />
+              <span className="hidden sm:inline">Nova Tomada</span>
+            </button>
+          </div>,
+          topbarSlot
+        )}
+
+      {/* Calm Executive Header (Reference 3 Zentra Overview) */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.03em] text-[#111215] leading-tight">
+            Visão Geral
+          </h1>
+          <p className="text-[12.5px] text-[#7C828F] mt-0.5">
+            Painel executivo do Setor de Tomada de Contas Especial • CAR
           </p>
         </div>
 
-        {/* Year Filter Folder Control */}
-        <div className="flex p-0.5 bg-black/[0.03] border border-black/[0.02] rounded-[10px] items-center gap-0.5 flex-shrink-0 h-9 overflow-x-auto custom-scrollbar self-start sm:self-auto flex-nowrap">
-          {folders.map(folder => {
-            const isActive = activeYearFolder === folder.id;
-            const count = yearCounts[folder.id] || 0;
-            const Icon = isActive ? FolderOpen : Folder;
+        {(activeYearFolder !== "all" || activeCommissionFilter) && (
+          <button
+            type="button"
+            onClick={() => {
+              setActiveYearFolder("all");
+              if (activeCommissionFilter) toggleCommissionFilter(null);
+            }}
+            className="btn-ceramic h-7 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#525866] cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>
+              Limpar recorte (
+              {[
+                activeYearFolder !== "all" ? activeYearFolder : null,
+                activeCommissionFilter,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              )
+            </span>
+          </button>
+        )}
+      </div>
 
-            return (
-              <button
-                key={folder.id}
-                onClick={() => setActiveYearFolder(folder.id)}
-                className={`relative h-8 px-3.5 rounded-[8px] flex items-center gap-1.5 text-[11px] font-semibold cursor-pointer border-0 bg-transparent transition-colors duration-200 outline-none select-none group ${isActive ? "text-[#1d1d1f]" : "text-[#86868b] hover:text-[#1d1d1f]"
-                  }`}
-              >
-                {/* Active Tab Sliding Background */}
-                {isActive && (
-                  <motion.div
-                    layoutId="active-dashboard-folder-bg"
-                    className="absolute inset-0 bg-white rounded-[7px] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_1px_1px_rgba(0,0,0,0.01)] border border-black/[0.03] -z-10"
-                    transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                  />
-                )}
+      {/* Section 1: Sculptural Soft-3D Sector Modules (Reference 1 Folders + Reference 5 Services) */}
+      <section aria-label="Módulos do portal" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <button
+          type="button"
+          onClick={() => setActiveTab("inicio")}
+          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
+        >
+          <Folder3D
+            variant="graphite"
+            tag={`${stats.total} proc.`}
+            avatars={PEOPLE.map((p) => ({
+              initials: p.initials,
+              bg: p.badgeBg,
+              text: p.badgeText,
+            }))}
+          />
+          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+            Base de Processos
+          </span>
+          <span className="mt-0.5 text-[11.5px] text-[#7C828F] tabular-nums">
+            {stats.finalizadas} concluídos · {stats.pendentes} pendentes
+          </span>
+        </button>
 
-                <Icon
-                  className={`w-3.5 h-3.5 transition-transform duration-200 group-hover:scale-105 ${isActive ? "text-[#28cd41] stroke-[2.2px]" : "text-[#9ca3af] group-hover:text-[#6b7280] stroke-[1.8px]"
-                    }`}
-                />
+        <button
+          type="button"
+          onClick={() => setActiveTab("levantamento")}
+          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
+        >
+          <div className="h-[108px] flex items-center justify-center">
+            <Ledger3D badge={String(levantamentoStats.totalVencidos)} />
+          </div>
+          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+            Levantamento Mensal
+          </span>
+          <span className="mt-0.5 text-[11.5px] text-[#7C828F] tabular-nums">
+            {levantamentoStats.prefeituras} prefeituras · {levantamentoStats.associacoes} assoc. · PRD
+          </span>
+        </button>
 
-                <span>{folder.label}</span>
+        <button
+          type="button"
+          onClick={() => setActiveTab("portarias")}
+          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
+        >
+          <Folder3D variant="cobalt" watermark="180" tag="Prazos TCE" />
+          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+            Portarias e Prazos
+          </span>
+          <span className="mt-0.5 text-[11.5px] text-[#7C828F]">
+            Pastas anuais e controle de 180 dias
+          </span>
+        </button>
 
-                <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold transition-all duration-200 leading-none ${isActive
-                    ? "bg-[#28cd41]/10 text-[#28cd41]"
-                    : "bg-black/[0.04] text-[#86868b] group-hover:bg-black/10 group-hover:text-[#1d1d1f]"
-                    }`}
+        <button
+          type="button"
+          onClick={() => setIsViagensOpen(true)}
+          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
+        >
+          <div className="h-[108px] flex items-center justify-center">
+            <DispatchTile3D monthLabel="VIAGENS" />
+          </div>
+          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+            Relação de Viagens
+          </span>
+          <span className="mt-0.5 text-[11.5px] text-[#7C828F]">
+            Programações mensais de campo
+          </span>
+        </button>
+      </section>
+
+      {/* Section 2: Zentra Asymmetric Bento (7-col Hatched Step Columns + 5-col Striped Relator Bars) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: Zentra Diagonal-Hatched Step Columns (Reference 3 "Payments" chart) */}
+        <div className="surface-card lg:col-span-7 p-5 flex flex-col justify-between min-h-[290px]">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+                Volume por Exercício
+              </h2>
+              <p className="text-[11.5px] text-[#7C828F] mt-0.5">
+                Clique em qualquer coluna para abrir os processos daquele período
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("inicio")}
+              className="btn-ceramic h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium text-[#525866] cursor-pointer"
+            >
+              <span>Ver planilha</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          {/* Zentra Step Columns */}
+          <div className="relative flex-1 grid grid-cols-7 gap-2 pt-1 items-end min-h-[205px]">
+            {/* Shared SVG hatch pattern definition */}
+            <svg width="0" height="0" className="absolute">
+              <defs>
+                <pattern
+                  id="zentra-hatch-blue"
+                  width="7"
+                  height="7"
+                  patternTransform="rotate(45 0 0)"
+                  patternUnits="userSpaceOnUse"
                 >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="7"
+                    stroke="#2563EB"
+                    strokeWidth="2.2"
+                    strokeOpacity="0.34"
+                  />
+                </pattern>
+                <pattern
+                  id="zentra-hatch-active"
+                  width="7"
+                  height="7"
+                  patternTransform="rotate(45 0 0)"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="7"
+                    stroke="#1D4ED8"
+                    strokeWidth="2.6"
+                    strokeOpacity="0.65"
+                  />
+                </pattern>
+              </defs>
+            </svg>
+
+            {yearColumns.map((col, idx) => {
+              const isSelected = activeYearFolder === col.key;
+              const isHovered = hoveredBarIdx === idx;
+              const highlighted = isSelected || isHovered;
+
+              return (
+                <button
+                  key={col.key}
+                  type="button"
+                  onMouseEnter={() => setHoveredBarIdx(idx)}
+                  onMouseLeave={() => setHoveredBarIdx(null)}
+                  onClick={() => {
+                    setActiveYearFolder(col.key);
+                    setActiveTab("inicio");
+                  }}
+                  className="group relative h-full flex flex-col justify-between text-left bg-transparent border-0 p-0 cursor-pointer outline-none"
+                >
+                  {/* Top Metric Header (exact Zentra column header) */}
+                  <div className="px-1 pb-2">
+                    <span
+                      className={`block text-[10.5px] font-medium transition-colors ${
+                        highlighted ? "text-[#111215]" : "text-[#8E95A3]"
+                      }`}
+                    >
+                      {col.shortLabel}
+                    </span>
+                    <span
+                      className={`block text-[18px] sm:text-[20px] font-semibold tracking-[-0.03em] tabular-nums leading-tight mt-0.5 transition-colors ${
+                        highlighted ? "text-[#111215]" : "text-[#9CA3AF]"
+                      }`}
+                    >
+                      {col.total}
+                    </span>
+                  </div>
+
+                  {/* Column Track + Hatched Bar */}
+                  <div className="relative w-full h-[138px] flex items-end rounded-t-[8px] overflow-hidden bg-gradient-to-b from-[#F8FAFF] to-transparent">
+                    <div
+                      className="relative w-full rounded-t-[6px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
+                      style={{
+                        height: `${col.heightPct}%`,
+                        background: highlighted
+                          ? "linear-gradient(180deg, rgba(37,99,235,0.22) 0%, rgba(37,99,235,0.06) 100%)"
+                          : "linear-gradient(180deg, rgba(59,130,246,0.12) 0%, rgba(59,130,246,0.02) 100%)",
+                      }}
+                    >
+                      {/* Solid top cap line */}
+                      <div
+                        className={`w-full h-[3px] transition-colors ${
+                          highlighted ? "bg-[#1D4ED8]" : "bg-[#60A5FA]"
+                        }`}
+                      />
+                      {/* SVG Diagonal Hatch Fill */}
+                      <svg className="w-full h-full">
+                        <rect
+                          width="100%"
+                          height="100%"
+                          fill={
+                            highlighted
+                              ? "url(#zentra-hatch-active)"
+                              : "url(#zentra-hatch-blue)"
+                          }
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {/* Floating Callout Tooltip on Hover */}
+                  {isHovered && (
+                    <div className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-30 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#111215] shadow-[0_6px_18px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] whitespace-nowrap">
+                      <strong className="font-semibold">{col.total}</strong> proc. ·{" "}
+                      <span className="text-emerald-700 font-semibold">{col.finPct}%</span> concl.
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {/* Hero cards grid (spacious and clear with high hierarchy numbers) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Right: Zentra "Gross Volume" + 45°-Striped Progress Capsules for Relatores */}
+        <div className="surface-card lg:col-span-5 p-5 flex flex-col justify-between min-h-[290px]">
+          <div>
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+                Relatorias e Comissões
+              </h2>
+              <span className="soft-3d-pill pill-emerald text-[11px]">
+                <span className="soft-3d-dot" />
+                <span>{stats.finalizadasPercent}% concluído</span>
+              </span>
+            </div>
 
-        {/* Card 1: Total de Tomadas */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col justify-between min-h-[140px]"
-        >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[10px] font-bold text-[#86868b] uppercase tracking-wider">Total de Processos</span>
-            <div className="p-1.5 rounded-[10px] bg-emerald-50 text-[#28cd41]">
-              <FileText className="w-4 h-4 stroke-[2.2px]" />
+            {/* Big Display Readout */}
+            <div className="mt-3 flex items-baseline gap-2">
+              <span className="text-[36px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
+                {stats.total}
+              </span>
+              <span className="text-[12px] font-medium text-[#7C828F]">
+                processos no recorte atual
+              </span>
             </div>
           </div>
-          <div className="flex flex-col mt-2">
-            <span className="text-4xl font-black text-[#1d1d1f] tracking-tight">{stats.total}</span>
-            <span className="text-[10px] font-bold text-[#86868b] mt-1">Tomadas de contas cadastradas</span>
-          </div>
-        </motion.div>
 
-        {/* Card 2: Conclusão rate */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col justify-between min-h-[140px]"
-        >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[10px] font-bold text-[#86868b] uppercase tracking-wider">Conclusões</span>
-            <span className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100">
-              {stats.finalizadasPercent}%
+          {/* Zentra Striped Progress Rows */}
+          <div className="flex flex-col gap-3.5 mt-4">
+            {PEOPLE.map((person) => {
+              const count = stats.memberCounts[person.name] || 0;
+              const fin = stats.memberFinalizedCounts[person.name] || 0;
+              const maxRelator = Math.max(...Object.values(stats.memberCounts), 1);
+              const barPct = count > 0 ? Math.max(8, Math.round((count / maxRelator) * 100)) : 0;
+              const rate = count > 0 ? Math.round((fin / count) * 100) : 0;
+              const isSelected = activeCommissionFilter === person.name;
+
+              return (
+                <button
+                  key={person.name}
+                  type="button"
+                  onClick={() => toggleCommissionFilter(person.name)}
+                  className={`w-full text-left p-2 -mx-2 rounded-[12px] transition-colors cursor-pointer border-0 bg-transparent outline-none ${
+                    isSelected ? "bg-[#F4F5F8] ring-1 ring-black/[0.06]" : "hover:bg-[#F8F9FB]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[12.5px] mb-1.5">
+                    <span className="flex items-center gap-2">
+                      <span
+                        className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full text-[9.5px] font-bold"
+                        style={{
+                          backgroundColor: person.badgeBg,
+                          color: person.badgeText,
+                          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7)",
+                        }}
+                      >
+                        {person.initials}
+                      </span>
+                      <span className="font-medium text-[#111215]">{person.shortName}</span>
+                      <span className="text-[11px] text-[#8E95A3]">{person.role}</span>
+                    </span>
+                    <span className="font-semibold text-[#111215] tabular-nums">
+                      {count}{" "}
+                      <span className="text-[11px] font-normal text-[#7C828F]">({rate}%)</span>
+                    </span>
+                  </div>
+
+                  {/* Recessed Rounded Track + 45°-Striped Bar */}
+                  <div className="w-full h-[9px] rounded-full bg-[#F1F2F6] overflow-hidden p-[1px]">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${person.barClass}`}
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Bevel & Zentra Trio (Velvet Completion Card + Ceramic Radial Tick Gauge + Editorial Levantamento Card) */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-2">
+        {/* Card A: Bevel Velvet Sage-Emerald Completion Card (Reference 2 "Energy Bank") */}
+        <div className="velvet-emerald-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[215px]">
+          <div>
+            <span className="text-[12px] font-semibold text-white/95 tracking-[-0.01em]">
+              Índice de Conclusão do Setor
             </span>
-          </div>
-          <div className="flex flex-col mt-2">
-            <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-black text-emerald-600 tracking-tight">{stats.finalizadas}</span>
-              <span className="text-xs font-bold text-[#86868b]">/ {stats.total}</span>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-[38px] font-bold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+                {stats.finalizadasPercent}%
+              </span>
             </div>
-            {/* Completion Progress Bar */}
-            <div className="w-full h-1.5 bg-black/[0.03] rounded-full overflow-hidden mt-2">
-              <div
-                className="h-full bg-emerald-500 rounded-full transition-all duration-500"
-                style={{ width: `${stats.finalizadasPercent}%` }}
-              />
-            </div>
-            <span className="text-[10px] font-bold text-[#86868b] mt-1.5">Processos finalizados e enviados</span>
-          </div>
-        </motion.div>
-
-        {/* Card 3: Processos Pendentes */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col justify-between min-h-[140px]"
-        >
-          <div className="flex items-center justify-between w-full">
-            <span className="text-[10px] font-bold text-[#86868b] uppercase tracking-wider">Processos Pendentes</span>
-            <span className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-100">
-              {stats.total > 0 ? parseFloat((((stats.total - stats.finalizadas) / stats.total) * 100).toFixed(1)) : 0}%
-            </span>
-          </div>
-          <div className="flex flex-col mt-2">
-            <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-black text-amber-500 tracking-tight">{stats.total - stats.finalizadas}</span>
-              <span className="text-xs font-bold text-[#86868b]">/ {stats.total}</span>
-            </div>
-            {/* Pending Progress Bar */}
-            <div className="w-full h-1.5 bg-black/[0.03] rounded-full overflow-hidden mt-2">
-              <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-500"
-                style={{ width: `${stats.total > 0 ? ((stats.total - stats.finalizadas) / stats.total) * 100 : 0}%` }}
-              />
-            </div>
-            <span className="text-[10px] font-bold text-[#86868b] mt-1.5">Processos em aberto</span>
-          </div>
-        </motion.div>
-
-      </div>
-
-      {/* Row 1: Premium Advanced Charts (Radar & Gauge) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-1 flex-shrink-0">
-
-        {/* Chart 1: Radar Chart for Top Programs (7 columns) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="relative lg:col-span-7 bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col min-h-[350px]"
-        >
-          <div className="pb-3 border-b border-black/[0.03] mb-3">
-            <h3 className="text-xs font-extrabold text-[#1d1d1f]">Quantidade de Processos por Programas</h3>
-            <p className="text-[10px] font-semibold text-[#86868b] mt-0.5">
-              Comparativo radial dos principais programas com maior volume de tomadas de contas.
+            <p className="text-[12px] font-medium text-white/90 mt-1">
+              {stats.finalizadas} de {stats.total} tomadas finalizadas
             </p>
           </div>
-          <div className="w-full h-[250px] relative">
-            {radarSeriesData.some(c => c > 0) ? (
-              <RadarChart
-                radar={{
-                  metrics: radarMetrics,
-                  max: Math.max(...radarSeriesData, 5) + 1,
-                }}
-                series={[
-                  {
-                    type: "radar",
-                    data: radarSeriesData,
-                    label: "Processos",
-                    fillArea: true,
-                    color: "#3b82f6"
-                  }
-                ]}
-                height={250}
-                sx={{
-                  '& .MuiRadarMetricLabels-text': {
-                    fontSize: '9px',
-                    fontWeight: '700',
-                    fill: '#4b5563',
-                    fontFamily: 'var(--font-sans), system-ui, sans-serif',
-                  },
-                  '& .MuiRadarGrid-line': {
-                    stroke: 'rgba(0, 0, 0, 0.05)',
-                  },
-                  '& .MuiRadarGrid-grid': {
-                    stroke: 'rgba(0, 0, 0, 0.07)',
-                  }
-                }}
-              />
-            ) : (
-              <span className="text-xs font-semibold text-[#86868b]">Nenhum dado para exibir</span>
-            )}
-          </div>
-        </motion.div>
 
-        {/* Chart 2: Gauge Multi-segment Pie for Commissions (5 columns) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.25 }}
-          className="relative lg:col-span-5 bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col min-h-[350px] justify-between"
-        >
-          <div>
-            <div className="pb-3 border-b border-black/[0.03] mb-1">
-              <h3 className="text-xs font-extrabold text-[#1d1d1f]">Divisão por Comissão / Técnico</h3>
-              <p className="text-[10px] font-semibold text-[#86868b] mt-0.5">
-                Proporção da carga horária de processos direcionados a cada comissão.
+          {/* Recessed White Capsule with 20 Segmented Vertical Bars */}
+          <div className="mt-4 rounded-[14px] bg-white/92 px-3 py-2.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] flex items-center justify-between gap-1">
+            {Array.from({ length: 20 }, (_, i) => {
+              const filled = i < activeBarsCount;
+              return (
+                <span
+                  key={i}
+                  className={`h-[20px] flex-1 rounded-full transition-colors ${
+                    filled ? "bg-[#22C55E]" : "bg-[#E2E8F0]"
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          {/* Bottom Dual Pills */}
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveStatusFolder("finalized");
+                setActiveTab("inicio");
+              }}
+              className="rounded-full bg-white/85 px-3 py-1 text-[11.5px] font-semibold text-[#156839] shadow-2xs border-0 cursor-pointer hover:bg-white transition-colors tabular-nums"
+            >
+              +{stats.finalizadas} concluídos
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveStatusFolder("pending");
+                setActiveTab("inicio");
+              }}
+              className="rounded-full bg-white/85 px-3 py-1 text-[11.5px] font-semibold text-[#B45309] shadow-2xs border-0 cursor-pointer hover:bg-white transition-colors tabular-nums"
+            >
+              {stats.pendentes} em aberto
+            </button>
+          </div>
+        </div>
+
+        {/* Card B: Bevel Ceramic Radial Tick Gauge & Instauration Wafer Matrix (Reference 2) */}
+        <div className="surface-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[215px]">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+                Tempo e Instauração
+              </h2>
+              <p className="text-[11.5px] text-[#7C828F] mt-0.5">
+                Duração média vs. teto legal (180d)
               </p>
             </div>
 
-            {/* Semi-circle Pie Chart (Gauge effect) */}
-            <div className="h-[140px] relative overflow-hidden flex justify-center w-full mt-2">
-              {commissionGaugeData.some(d => d.value > 0) ? (
-                <>
-                  <PieChart
-                    series={[
-                      {
-                        data: commissionGaugeData,
-                        startAngle: -90,
-                        endAngle: 90,
-                        innerRadius: 75,
-                        outerRadius: 115,
-                        paddingAngle: 3,
-                        cornerRadius: 6,
-                        cx: "50%",
-                        cy: 130,
-                      },
-                    ]}
-                    height={140}
-                    slotProps={{
-                      legend: { hidden: true } as any,
-                      tooltip: {
-                        trigger: 'item',
-                        anchor: 'node',
-                        position: 'top',
-                        placement: 'top',
-                        popperOptions: {
-                          modifiers: [
-                            {
-                              name: 'flip',
-                              enabled: true,
-                              options: {
-                                fallbackPlacements: ['top', 'bottom', 'left', 'right'],
-                              },
-                            },
-                            {
-                              name: 'preventOverflow',
-                              enabled: true,
-                              options: {
-                                boundary: 'viewport',
-                              },
-                            },
-                          ],
-                        },
-                      }
-                    }}
-                    onItemClick={(event, itemIdentifier) => {
-                      const clickedIdx = itemIdentifier.dataIndex;
-                      const person = PEOPLE[clickedIdx];
-                      if (person) {
-                        toggleCommissionFilter(person.name);
-                      }
-                    }}
-                    sx={{
-                      cursor: 'pointer',
-                      '& .MuiPieArc-root': {
-                        cursor: 'pointer',
-                        transition: 'opacity 0.2s ease',
-                        '&:hover': {
-                          opacity: 0.85
-                        }
-                      }
-                    }}
+            {/* Bevel Radial Tick Gauge */}
+            <div className="relative w-[108px] h-[94px] flex-shrink-0 -mt-1">
+              <svg viewBox="0 0 128 112" className="w-full h-full overflow-visible">
+                {radialTicks.map((t, idx) => (
+                  <line
+                    key={idx}
+                    x1={t.x1}
+                    y1={t.y1}
+                    x2={t.x2}
+                    y2={t.y2}
+                    stroke={t.lit ? "#2563EB" : "#E2E5EC"}
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
                   />
-                  {/* Center label */}
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex flex-col items-center leading-none text-center">
-                    <span className="text-[9px] font-bold text-[#86868b] uppercase tracking-wider">
-                      {activeCommissionFilter ? "Filtrado" : "Total"}
-                    </span>
-                    <span className="text-base font-black text-[#1d1d1f] mt-0.5">
-                      {activeCommissionFilter
-                        ? (stats.memberCounts[activeCommissionFilter] || 0)
-                        : stats.assignedCount}
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <span className="text-xs font-semibold text-[#86868b] self-center">Nenhum dado para exibir</span>
-              )}
-            </div>
-          </div>
-
-          {/* Custom Avatar Legends Below (Interactive Gauge Legend) */}
-          <div className="grid grid-cols-3 gap-2.5 w-full mt-2">
-            {PEOPLE.map((person) => {
-              const count = stats.memberCounts[person.name] || 0;
-              const totalCommissions = Object.values(stats.memberCounts).reduce((a, b) => a + b, 0);
-              const percentage = totalCommissions > 0 ? Math.round((count / totalCommissions) * 100) : 0;
-              const isSelected = activeCommissionFilter === person.name;
-
-              let accentColor = "#10b981"; // emerald for João Rios
-              if (person.name === "Iraildes") accentColor = "#ec4899"; // pink for Iraildes
-              if (person.name === "Pedro") accentColor = "#6b7280"; // slate gray for Pedro
-
-              return (
-                <motion.button
-                  key={person.name}
-                  onClick={() => toggleCommissionFilter(person.name)}
-                  whileHover={{ scale: 1.05, y: -2 }}
-                  whileTap={{ scale: 0.98 }}
-                  className={`flex flex-col items-center gap-2 p-3 rounded-[16px] border bg-transparent cursor-pointer transition-all duration-200 outline-none select-none group relative overflow-hidden flex-1 ${isSelected
-                      ? "shadow-[0_4px_12px_rgba(0,0,0,0.03)] border-black/[0.08]"
-                      : "border-black/[0.04] bg-black/[0.01] hover:bg-black/[0.025] hover:border-black/[0.08]"
-                    }`}
-                  style={{
-                    backgroundColor: isSelected ? person.sideAccentFrom : undefined,
-                    borderColor: isSelected ? person.sideAccentBorder : undefined,
-                  }}
+                ))}
+                <text
+                  x="64"
+                  y="64"
+                  textAnchor="middle"
+                  className="fill-[#111215] font-semibold tabular-nums"
+                  fontSize="24"
                 >
-                  <div className="relative w-11 h-11 flex items-center justify-center rounded-full border border-black/[0.06] bg-white p-0.5 shadow-sm transition-transform duration-200 group-hover:scale-105">
-                    <img
-                      src={person.avatar}
-                      alt={person.name}
-                      className="object-contain w-full h-full rounded-full"
-                    />
-                    {/* Color status dot matching the gauge segment */}
-                    <span
-                      className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm z-10"
-                      style={{ backgroundColor: accentColor }}
-                    />
-                  </div>
-                  <div className="flex flex-col items-center leading-tight text-center">
-                    <span className="text-[11px] font-extrabold text-[#1d1d1f] tracking-tight">{person.name.split(" ")[0]}</span>
-                    <span className="text-[10px] font-extrabold text-[#86868b] mt-0.5">{count} proc</span>
-                    <span className="text-[9px] font-bold text-[#86868b]/70 mt-0.5">{percentage}%</span>
-                  </div>
-                </motion.button>
-              );
-            })}
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Row 2: Analytics & Evolution Charts (Pie & Bar) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-1 flex-shrink-0">
-        {/* Chart 3: Pie Chart for Status (5 columns) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3 }}
-          className="relative lg:col-span-5 bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col min-h-[290px]"
-        >
-          <div className="pb-3 border-b border-black/[0.03] mb-4">
-            <h3 className="text-xs font-extrabold text-[#1d1d1f]">Distribuição por Status</h3>
-            <p className="text-[10px] font-semibold text-[#86868b] mt-0.5">
-              Proporção de processos finalizados, pendentes e em análise.
-            </p>
-          </div>
-          <div className="w-full h-[200px] relative">
-            {pieData.length > 0 ? (
-              <PieChart
-                series={[
-                  {
-                    data: pieData,
-                    innerRadius: 50,
-                    outerRadius: 85,
-                    paddingAngle: 4,
-                    cornerRadius: 5,
-                    cx: 110
-                  },
-                ]}
-                height={200}
-                onItemClick={(event, d) => {
-                  const clickedIdx = d.dataIndex;
-                  const clickedItem = pieData[clickedIdx];
-                  if (clickedItem) {
-                    if (clickedItem.label === "Finalizado") {
-                      setActiveStatusFolder(activeStatusFolder === "finalized" ? "all" : "finalized");
-                    } else if (clickedItem.label === "Pendente" || clickedItem.label === "Em Análise") {
-                      setActiveStatusFolder(activeStatusFolder === "pending" ? "all" : "pending");
-                    }
-                  }
-                }}
-                sx={{
-                  cursor: 'pointer',
-                  '& .MuiPieArc-root': {
-                    cursor: 'pointer',
-                    transition: 'opacity 0.2s ease',
-                    '&:hover': {
-                      opacity: 0.85
-                    }
-                  },
-                  '& .MuiChartsLegend-root text': {
-                    fontSize: '10px !important',
-                    fontWeight: 'bold !important',
-                    fill: '#374151 !important',
-                  }
-                }}
-                slotProps={{
-                  tooltip: {
-                    trigger: 'item',
-                    anchor: 'node',
-                    position: 'top',
-                    placement: 'top',
-                    popperOptions: {
-                      modifiers: [
-                        {
-                          name: 'flip',
-                          enabled: true,
-                          options: {
-                            fallbackPlacements: ['top', 'bottom', 'left', 'right'],
-                          },
-                        },
-                        {
-                          name: 'preventOverflow',
-                          enabled: true,
-                          options: {
-                            boundary: 'viewport',
-                          },
-                        },
-                      ],
-                    },
-                  },
-                  legend: {
-                    direction: 'column' as any,
-                    position: { vertical: 'middle' as const, horizontal: 'end' as const },
-                    itemMarkWidth: 8,
-                    itemMarkHeight: 8,
-                    markGap: 6,
-                    itemGap: 10,
-                  } as any,
-                }}
-              />
-            ) : (
-              <span className="text-xs font-semibold text-[#86868b]">Nenhum dado para exibir</span>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Chart 4: Bar Chart for Processes by Year (7 columns) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.35 }}
-          className="relative lg:col-span-7 bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col min-h-[290px]"
-        >
-          <div className="pb-3 border-b border-black/[0.03] mb-4">
-            <h3 className="text-xs font-extrabold text-[#1d1d1f]">Processos por Ano</h3>
-            <p className="text-[10px] font-semibold text-[#86868b] mt-0.5">
-              Volume total de processos distribuídos ao longo dos anos.
-            </p>
-          </div>
-          <div className="w-full h-[200px] relative">
-            {barData.some(c => c > 0) ? (
-              <BarChart
-                xAxis={[
-                  {
-                    id: 'years',
-                    data: barLabels,
-                    scaleType: 'band',
-                    colorMap: {
-                      type: 'ordinal',
-                      values: barLabels,
-                      colors: barLabels.map(year => {
-                        const isActiveYear = activeYearFolder === "all" ||
-                          (activeYearFolder === "2020-2016" && year === "2016-2020") ||
-                          (activeYearFolder === year);
-                        return isActiveYear ? '#28cd41' : '#28cd4130';
-                      })
-                    },
-                    tickLabelStyle: {
-                      fontSize: 9,
-                      fontWeight: 'bold',
-                      fill: '#4B5563',
-                    }
-                  },
-                ]}
-                series={[
-                  {
-                    data: barData,
-                    color: '#28cd41',
-                  },
-                ]}
-                height={200}
-                borderRadius={6}
-                margin={{ left: 35, right: 15, top: 15, bottom: 25 }}
-                onItemClick={(event, d) => {
-                  const clickedIdx = d.dataIndex;
-                  const clickedYear = barLabels[clickedIdx];
-                  if (clickedYear) {
-                    const stateYear = clickedYear === "2016-2020" ? "2020-2016" : clickedYear;
-                    setActiveYearFolder(activeYearFolder === stateYear ? "all" : stateYear);
-                  }
-                }}
-                sx={{
-                  cursor: 'pointer',
-                  '& .MuiBarElement-root': {
-                    cursor: 'pointer',
-                    transition: 'opacity 0.2s ease',
-                    '&:hover': {
-                      opacity: 0.85
-                    }
-                  }
-                }}
-                slotProps={{
-                  tooltip: {
-                    trigger: 'item',
-                    anchor: 'node',
-                    position: 'top',
-                    placement: 'top',
-                    popperOptions: {
-                      modifiers: [
-                        {
-                          name: 'flip',
-                          enabled: true,
-                          options: {
-                            fallbackPlacements: ['top', 'bottom', 'left', 'right'],
-                          },
-                        },
-                        {
-                          name: 'preventOverflow',
-                          enabled: true,
-                          options: {
-                            boundary: 'viewport',
-                          },
-                        },
-                      ],
-                    },
-                  }
-                }}
-              />
-            ) : (
-              <span className="text-xs font-semibold text-[#86868b]">Nenhum dado para exibir</span>
-            )}
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Row 3: Secondary indicators (Relators progress bar workloads & delays) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-1 flex-shrink-0">
-
-        {/* Section 1: Relatores Workload (8 columns) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="relative lg:col-span-8 bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col justify-between"
-        >
-          <div className="pb-3 border-b border-black/[0.03]">
-            <div className="flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-[#28cd41] stroke-[2.2px]" />
-              <h3 className="text-xs font-extrabold text-[#1d1d1f]">Carga de Trabalho e Relatorias</h3>
-            </div>
-            <p className="text-[10px] font-semibold text-[#86868b] mt-0.5">
-              Distribuição e andamento das tomadas de contas por comissão/relator.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3.5 py-4">
-            {PEOPLE.map((person, idx) => {
-              const count = stats.memberCounts[person.name] || 0;
-              const finalizedCount = stats.memberFinalizedCounts[person.name] || 0;
-              const pendingCount = stats.memberPendingCounts[person.name] || 0;
-              const completionRate = count > 0 ? Math.round((finalizedCount / count) * 100) : 0;
-              const isSelected = activeCommissionFilter === person.name;
-
-              return (
-                <motion.div
-                  key={idx}
-                  onClick={() => toggleCommissionFilter(person.name)}
-                  whileHover={{ x: 4 }}
-                  className={`flex items-start gap-4 p-2.5 rounded-[16px] cursor-pointer transition-all duration-200 border ${isSelected
-                      ? "shadow-sm border-black/[0.08]"
-                      : "bg-transparent border-transparent hover:bg-black/[0.015] hover:border-black/[0.04]"
-                    }`}
-                  style={{
-                    backgroundColor: isSelected ? person.sideAccentFrom : undefined,
-                    borderColor: isSelected ? person.sideAccentBorder : undefined,
-                  }}
+                  {stats.averageDays}
+                </text>
+                <text
+                  x="64"
+                  y="80"
+                  textAnchor="middle"
+                  className="fill-[#7C828F] font-medium"
+                  fontSize="10.5"
                 >
-                  {/* Avatar section */}
-                  <div className="relative flex-shrink-0">
-                    <div className="w-[44px] h-[44px] flex items-center justify-center rounded-full border border-black/[0.04] bg-slate-50 p-0.5 shadow-sm">
-                      <img
-                        src={person.avatar}
-                        alt={person.name}
-                        className="object-contain w-full h-full"
-                      />
-                    </div>
-                    <span
-                      className="absolute -bottom-0.5 -right-0.5 w-[11px] h-[11px] border-2 border-white rounded-full animate-pulse"
-                      style={{ backgroundColor: isSelected ? person.sideAccentDot : "#d1d5db" }}
-                    />
-                  </div>
-
-                  {/* Relator stats details */}
-                  <div className="flex-1 flex flex-col gap-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <div className="flex flex-col leading-tight">
-                        <span className="text-xs font-bold text-[#1d1d1f]">{person.name}</span>
-                        <span className="text-[9px] font-bold text-[#86868b]">{person.role}</span>
-                      </div>
-                      <div className="flex flex-col items-end leading-tight">
-                        <span className="text-[11px] font-extrabold text-[#1d1d1f]">{finalizedCount} de {count} concluídos</span>
-                        <span className="text-[9.5px] font-extrabold text-[#86868b]">{completionRate}% taxa de conclusão</span>
-                      </div>
-                    </div>
-
-                    {/* Progress Bar container */}
-                    <div className="w-full h-2 bg-black/[0.03] rounded-full overflow-hidden mt-0.5 relative">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${completionRate}%` }}
-                        transition={{ duration: 0.6, ease: "easeOut", delay: idx * 0.1 }}
-                        className="h-full rounded-full"
-                        style={{
-                          backgroundColor: person.name === "João Rios" ? "#10b981" : (person.name === "Iraildes" ? "#ec4899" : "#6b7280")
-                        }}
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          <div className="bg-black/[0.015] border border-black/[0.03] p-3 rounded-[12px] flex items-center gap-2 mt-2">
-            <TrendingUp className="w-3.5 h-3.5 text-[#28cd41]" />
-            <span className="text-[9.5px] font-semibold text-[#86868b] leading-snug">
-              Os relatores João Rios, Iraildes e Pedro dividem {stats.assignedCount} dos processos selecionados para este período.
-            </span>
-          </div>
-        </motion.div>
-
-        {/* Section 2: Other Indicators (4 columns) */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.45 }}
-          className="relative lg:col-span-4 bg-white border border-black/[0.04] p-5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.01)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.02)] transition-all duration-300 flex flex-col justify-between"
-        >
-          <div className="pb-3 border-b border-black/[0.03]">
-            <div className="flex items-center gap-1.5">
-              <ShieldAlert className="w-4 h-4 text-[#ff9500] stroke-[2.2px]" />
-              <h3 className="text-xs font-extrabold text-[#1d1d1f]">Atrasos de Instauração</h3>
+                  dias médios
+                </text>
+              </svg>
             </div>
-            <p className="text-[10px] font-semibold text-[#86868b] mt-0.5">
-              Estouro do prazo para instauração da Tomada de Contas.
-            </p>
           </div>
 
-          {/* Instauration stats display */}
-          <div className="flex flex-col items-center justify-center py-6 flex-1">
-            <span className="text-5xl font-black text-red-500 tracking-tight">{stats.instaurationDelayCount}</span>
-            <span className="text-[10.5px] font-bold text-[#1d1d1f] text-center mt-2.5 px-3">
-              Convênios instaurados fora do limite (90 dias de vencimento).
-            </span>
-            <p className="text-[9px] font-bold text-[#86868b] text-center mt-1 uppercase tracking-wider">
-              Atraso na Instauração de Tomada
-            </p>
-          </div>
-
-          <div className="bg-orange-50/50 border border-orange-200/50 p-2.5 rounded-[12px] flex items-start gap-2">
-            <Clock className="w-3.5 h-3.5 text-[#ff9500] flex-shrink-0 mt-0.5" />
-            <span className="text-[9.5px] font-semibold text-orange-800 leading-snug">
-              A legislação prevê que a instauração da tomada de contas especial ocorra no prazo de até 90 dias após a vigência do convênio expirado.
-            </span>
-          </div>
-        </motion.div>
-
-      </div>
-
-      {/* General Sector Duration Bottom Callout */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="bg-gradient-to-r from-emerald-50/70 via-emerald-100/30 to-transparent border border-emerald-200/40 p-4.5 rounded-[20px] shadow-[0_2px_8px_rgba(0,0,0,0.005)] flex items-center justify-between flex-shrink-0 mt-1 mb-2"
-      >
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-[12px] bg-emerald-500/10 text-[#28cd41]">
-            <Clock className="w-5 h-5 stroke-[2.2px]" />
-          </div>
-          <div className="flex flex-col leading-snug">
-            <span className="text-xs font-bold text-[#1d1d1f]">Média de Tempo Geral de Conclusão</span>
-            <span className="text-[10px] font-semibold text-[#86868b]">Intervalo médio em dias entre a Data de Instauração e a data de Finalização.</span>
+          {/* Wafer Dot-Matrix for 90-day Instauration Compliance */}
+          <div className="pt-2 border-t border-[#F1F2F6]">
+            <div className="flex items-center justify-between text-[11.5px] mb-2">
+              <span className="font-medium text-[#525866]">Instauração até 90 dias</span>
+              <span className="font-semibold text-[#111215] tabular-nums">
+                {stats.instaurationOnTimePercent}% regular ·{" "}
+                <span className="text-rose-600">{stats.instaurationDelayCount} fora</span>
+              </span>
+            </div>
+            <div className="grid grid-cols-12 gap-1.5">
+              {Array.from({ length: 24 }, (_, idx) => {
+                const ok = idx < onTimeDotsCount;
+                return (
+                  <span
+                    key={idx}
+                    className={`h-2.5 w-2.5 rounded-full ${
+                      ok ? "bg-emerald-500/85" : "bg-rose-400/85"
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
-        <div className="flex items-baseline gap-1">
-          <span className="text-3xl font-black text-emerald-600 tracking-tight">{stats.averageDays}</span>
-          <span className="text-xs font-extrabold text-[#86868b] uppercase tracking-wider">Dias</span>
-        </div>
-      </motion.div>
 
+        {/* Card C: Zentra Atmospheric Editorial Card — Levantamento Mensal (Reference 3 bottom-right) */}
+        <button
+          type="button"
+          onClick={() => setActiveTab("levantamento")}
+          className="editorial-insight-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[215px] text-left cursor-pointer group outline-none"
+        >
+          {/* Decorative frosted glass reflection shape (Reference 3) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-[28px] rotate-[24deg] border border-white/25 bg-white/[0.07] backdrop-blur-[2px] transition-transform duration-500 group-hover:rotate-[20deg] group-hover:scale-105"
+          />
+
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 border border-white/25 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-md">
+              Levantamento Mensal
+            </span>
+            <span className="h-7 w-7 rounded-full bg-white/14 border border-white/20 flex items-center justify-center text-white group-hover:bg-white/25 transition-colors">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </div>
+
+          <div className="relative z-10 my-2">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[40px] font-light tracking-[-0.04em] text-white tabular-nums leading-none">
+                {levantamentoStats.criticos90}
+              </span>
+              <span className="text-[12.5px] font-medium text-white/80">
+                vencidos &gt; 90 dias ({levantamentoStats.pctCriticos}%)
+              </span>
+            </div>
+            <p className="mt-2 text-[12px] leading-relaxed text-white/85">
+              Monitoramento ativo de {levantamentoStats.totalVencidos} convênios sem tomada e{" "}
+              {levantamentoStats.prdTotal} processos de Reparação de Danos (PRD).
+            </p>
+          </div>
+
+          {/* Segmented Editorial Progress Line */}
+          <div className="relative z-10 grid grid-cols-3 gap-1.5 pt-1">
+            <span className="h-[3px] rounded-full bg-white" />
+            <span className="h-[3px] rounded-full bg-white/40 group-hover:bg-white/70 transition-colors" />
+            <span className="h-[3px] rounded-full bg-white/25" />
+          </div>
+        </button>
+      </section>
     </div>
   );
 }

@@ -113,8 +113,14 @@ export const getCellDisplayValue = (row: any[], uiColIdx: number): string => {
 
 export interface PersonData {
   name: string;
+  shortName: string;
+  initials: string;
   role: string;
   avatar: string;
+  badgeBg: string;
+  badgeText: string;
+  badgeBorder: string;
+  barClass: string;
   dashAccentFrom: string;
   dashAccentBorder: string;
   dashAccentBar: string;
@@ -132,8 +138,14 @@ export interface PersonData {
 export const PEOPLE: PersonData[] = [
   {
     name: "João Rios",
+    shortName: "João Rios",
+    initials: "JR",
     role: "Coordenador",
     avatar: "/imagens/joao-icon.jpg",
+    badgeBg: "#DFF5E8",
+    badgeText: "#156839",
+    badgeBorder: "#B6E6CA",
+    barClass: "striped-bar-emerald",
     dashAccentFrom: "from-emerald-50 to-emerald-100/50",
     dashAccentBorder: "border-emerald-200",
     dashAccentBar: "bg-emerald-500",
@@ -148,8 +160,14 @@ export const PEOPLE: PersonData[] = [
   },
   {
     name: "Iraildes",
+    shortName: "Iraildes",
+    initials: "IR",
     role: "Relatora",
     avatar: "/imagens/iraildes-icon.jpg",
+    badgeBg: "#F7E4F0",
+    badgeText: "#8A2667",
+    badgeBorder: "#ECC5DF",
+    barClass: "striped-bar-rose",
     dashAccentFrom: "from-pink-50 to-pink-100/50",
     dashAccentBorder: "border-pink-200",
     dashAccentBar: "bg-pink-500",
@@ -164,44 +182,95 @@ export const PEOPLE: PersonData[] = [
   },
   {
     name: "Pedro",
+    shortName: "Pedro Soares",
+    initials: "PS",
     role: "Relator",
     avatar: "/imagens/pedro-icon.jpg",
+    badgeBg: "#E2ECFE",
+    badgeText: "#1E4799",
+    badgeBorder: "#C5D8FC",
+    barClass: "striped-bar-blue",
     dashAccentFrom: "from-slate-50 to-slate-100/50",
     dashAccentBorder: "border-slate-200",
     dashAccentBar: "bg-slate-600",
     dashAccentText: "text-slate-800",
     dashAccentDot: "bg-slate-600",
     dashAccentPill: "bg-slate-100",
-    sideAccentFrom: "#F3F4F6",
-    sideAccentTo: "#E5E7EB",
-    sideAccentBorder: "#D1D5DB",
-    sideAccentDot: "#374151",
-    sideAccentText: "#1F2937"
+    sideAccentFrom: "#E2ECFE",
+    sideAccentTo: "#C5D8FC",
+    sideAccentBorder: "#93B4FA",
+    sideAccentDot: "#2563EB",
+    sideAccentText: "#1E40AF"
   }
 ];
 
-/** Resolve free-text commission/observation field to avatar images */
-export const getCommissionAvatars = (text: string): { name: string; img: string }[] => {
+export interface CommissionMemberBadge {
+  name: string;
+  initials: string;
+  img: string;
+  bg: string;
+  text: string;
+  border: string;
+}
+
+/** Resolve free-text commission/observation field to executive monogram & avatar metadata */
+export const getCommissionAvatars = (text: string): CommissionMemberBadge[] => {
   if (!text) return [];
   const n = text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const found: { name: string; img: string }[] = [];
-  if (n.includes("joao") && !n.includes("sena")) found.push({ name: "João Rios", img: "/imagens/joao-icon.jpg" });
-  if (n.includes("irail")) found.push({ name: "Iraildes", img: "/imagens/iraildes-icon.jpg" });
-  if (n.includes("pedro")) found.push({ name: "Pedro Soares", img: "/imagens/pedro-icon.jpg" });
-  if (n.includes("pablo")) found.push({ name: "Pablo", img: "/imagens/pablo-icon.jpg" });
+  const found: CommissionMemberBadge[] = [];
+  if (n.includes("joao") && !n.includes("sena")) {
+    found.push({
+      name: "João Rios",
+      initials: "JR",
+      img: "/imagens/joao-icon.jpg",
+      bg: "#DFF5E8",
+      text: "#156839",
+      border: "#B6E6CA",
+    });
+  }
+  if (n.includes("irail")) {
+    found.push({
+      name: "Iraildes",
+      initials: "IR",
+      img: "/imagens/iraildes-icon.jpg",
+      bg: "#F7E4F0",
+      text: "#8A2667",
+      border: "#ECC5DF",
+    });
+  }
+  if (n.includes("pedro")) {
+    found.push({
+      name: "Pedro Soares",
+      initials: "PS",
+      img: "/imagens/pedro-icon.jpg",
+      bg: "#E2ECFE",
+      text: "#1E4799",
+      border: "#C5D8FC",
+    });
+  }
+  if (n.includes("pablo")) {
+    found.push({
+      name: "Pablo",
+      initials: "PB",
+      img: "/imagens/pablo-icon.jpg",
+      bg: "#F5EBDD",
+      text: "#7C4D19",
+      border: "#E8D3B7",
+    });
+  }
   return found;
 };
 
 // ─── Navigation ───────────────────────────────────────────────────────────────
 
+export function cn(...classes: (string | undefined | null | false)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
 export const TAB_LABELS: Record<string, string> = {
-  inicio: "Início",
-  dashboard: "Indicadores",
-  analise: "Convênios em Análise",
-  fluxos: "Fluxos",
-  notificacoes: "Notificações",
-  visitas: "Visitas",
-  setafs: "SETAFs",
-  portarias: "Portarias e Ofícios",
+  dashboard: "Visão Geral",
+  inicio: "Base de Processos",
+  levantamento: "Levantamento Mensal",
+  portarias: "Portarias e Prazos",
 };
 

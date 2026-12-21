@@ -104,7 +104,7 @@ export default function SyncModal() {
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://script.google.com/macros/s/.../exec"
-              className="w-full h-10 px-3 border border-black/10 rounded-[10px] bg-black/[0.02] text-xs font-semibold focus:bg-white focus:border-[#28cd41] focus:ring-2 focus:ring-[#28cd41]/15 outline-none transition-all duration-200"
+              className="w-full h-10 px-3 border border-black/10 rounded-[10px] bg-black/[0.02] text-xs font-semibold focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 outline-none transition-all duration-200"
             />
           </div>
 
@@ -162,7 +162,7 @@ export default function SyncModal() {
           </button>
           <button
             onClick={handleSave}
-            className="px-5 h-9 text-xs font-semibold bg-[#28cd41] text-white hover:bg-[#20a632] rounded-[10px] border-0 cursor-pointer shadow-[0_2px_10px_rgba(40,205,65,0.2)]"
+            className="btn-obsidian px-5 h-9 text-xs font-medium rounded-[10px] cursor-pointer"
           >
             Salvar Configurações
           </button>

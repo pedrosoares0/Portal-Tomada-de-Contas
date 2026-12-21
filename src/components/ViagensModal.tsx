@@ -410,13 +410,13 @@ export default function ViagensModal() {
           <div className="grid grid-cols-2 gap-2 w-full sm:flex sm:w-auto sm:gap-3">
             <button
               onClick={handlePrint}
-              className="inline-flex items-center justify-center gap-1.5 px-4 h-9 bg-emerald-50 text-[#28cd41] hover:bg-emerald-100/50 rounded-[10px] text-xs font-semibold cursor-pointer border-0 outline-none"
+              className="btn-ceramic inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-[10px] text-xs font-medium cursor-pointer outline-none"
             >
               <Printer className="w-3.5 h-3.5" /> Imprimir tabela
             </button>
             <button
               onClick={handleSave}
-              className="inline-flex items-center justify-center gap-1.5 px-5 h-9 bg-[#34C759] text-white hover:bg-[#2fb551] rounded-[10px] text-xs font-semibold cursor-pointer border-0 outline-none shadow-[0_2px_10px_rgba(52,199,89,0.2)]"
+              className="btn-obsidian inline-flex items-center justify-center gap-1.5 px-5 h-9 rounded-[10px] text-xs font-medium cursor-pointer outline-none"
             >
               <Save className="w-3.5 h-3.5" /> Salvar tabela
             </button>

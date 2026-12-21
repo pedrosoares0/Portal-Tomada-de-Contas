@@ -3,202 +3,156 @@
 import React, { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import {
-  Home,
-  BarChart3,
-  FileText,
-  FileClock,
+  LayoutGrid,
+  Table2,
+  CalendarRange,
+  FolderClosed,
   Menu,
-  GitFork,
-  Bell,
   Car,
   Settings,
-  Building2,
-  X
+  MapPin,
+  X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function BottomTabBar() {
-  const {
-    activeTab,
-    setActiveTab,
-    setIsViagensOpen,
-    setIsSyncOpen
-  } = useApp();
-
+  const { activeTab, setActiveTab, setIsViagensOpen, setIsSyncOpen } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const primaryTabs = [
-    { id: "dashboard", label: "Indicadores", icon: BarChart3 },
-    { id: "portarias", label: "Portarias", icon: FileText },
-    { id: "inicio", label: "Início", icon: Home },
-    { id: "analise", label: "Análise", icon: FileClock }
+    { id: "dashboard", label: "Visão Geral", icon: LayoutGrid },
+    { id: "inicio", label: "Processos", icon: Table2 },
+    { id: "levantamento", label: "Mensal", icon: CalendarRange },
+    { id: "portarias", label: "Portarias", icon: FolderClosed },
   ];
 
   const handleSecondaryClick = (action: () => void) => {
     setIsDrawerOpen(false);
-    setTimeout(action, 200); // Allow drawer close animation to finish
+    setTimeout(action, 180);
   };
 
   return (
     <>
-      {/* Floating Pill Dock */}
-      <div className="fixed bottom-4 left-4 right-4 h-[62px] bg-white/75 backdrop-blur-[25px] border border-white/50 rounded-full flex items-center justify-around px-3 z-40 md:hidden shadow-[0_12px_36px_rgba(0,0,0,0.06),0_1px_3px_rgba(0,0,0,0.01),inset_0_1px_0_rgba(255,255,255,0.45)] select-none">
-        {primaryTabs.map(tab => {
+      <div className="fixed bottom-3 left-3 right-3 h-[58px] bg-white/95 backdrop-blur-md border border-[#E4E6EC] rounded-full flex items-center justify-around px-2 z-40 md:hidden shadow-[0_12px_32px_-8px_rgba(15,23,42,0.14)] select-none print:hidden">
+        {primaryTabs.map((tab) => {
           const isActive = activeTab === tab.id;
           const Icon = tab.icon;
 
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`flex flex-col items-center justify-center flex-1 h-full py-1 cursor-pointer outline-none border-0 bg-transparent transition-colors ${
-                isActive ? "text-[#28cd41]" : "text-[#86868b] hover:text-[#1d1d1f]"
+                isActive ? "text-[#111215]" : "text-[#7C828F]"
               }`}
             >
-              <div className="relative flex items-center justify-center p-1 rounded-lg">
-                <Icon className={`w-[20px] h-[20px] stroke-[2.2px] transition-transform duration-200 ${isActive ? "scale-105" : ""}`} />
+              <div className="relative flex items-center justify-center p-1">
+                <Icon
+                  className={`w-[18px] h-[18px] ${
+                    isActive ? "stroke-[2.2px]" : "stroke-[1.75px]"
+                  }`}
+                />
                 {isActive && (
                   <motion.span
                     layoutId="active-dot-bottom"
-                    className="absolute -bottom-1 w-[4px] h-[4px] bg-[#28cd41] rounded-full shadow-[0_0_6px_rgba(40,205,65,0.5)]"
-                    transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                    className="absolute -bottom-0.5 w-1 h-1 bg-[#111215] rounded-full"
+                    transition={{ type: "spring", stiffness: 420, damping: 28 }}
                   />
                 )}
               </div>
-              <span className="text-[9.5px] font-bold mt-0.5 tracking-tight leading-none">
+              <span className="text-[9.5px] font-semibold mt-0.5 tracking-tight leading-none">
                 {tab.label}
               </span>
             </button>
           );
         })}
 
-        {/* Menu "Mais" Button */}
         <button
+          type="button"
           onClick={() => setIsDrawerOpen(true)}
           className={`flex flex-col items-center justify-center flex-1 h-full py-1 cursor-pointer outline-none border-0 bg-transparent ${
-            isDrawerOpen || !primaryTabs.some(t => t.id === activeTab)
-              ? "text-[#28cd41]"
-              : "text-[#86868b] hover:text-[#1d1d1f]"
+            isDrawerOpen ? "text-[#111215]" : "text-[#7C828F]"
           }`}
         >
           <div className="relative flex items-center justify-center p-1">
-            <Menu className="w-[20px] h-[20px] stroke-[2.2px]" />
-            {!primaryTabs.some(t => t.id === activeTab) && !isDrawerOpen && (
-              <span className="absolute -bottom-1 w-[4px] h-[4px] bg-[#28cd41] rounded-full shadow-[0_0_6px_rgba(40,205,65,0.5)]" />
-            )}
+            <Menu className="w-[18px] h-[18px] stroke-[1.75px]" />
           </div>
-          <span className="text-[9.5px] font-bold mt-0.5 tracking-tight leading-none">
+          <span className="text-[9.5px] font-semibold mt-0.5 tracking-tight leading-none">
             Mais
           </span>
         </button>
       </div>
 
-      {/* Drawer overlay & slide-up pane */}
       <AnimatePresence>
         {isDrawerOpen && (
           <>
-            {/* Backdrop Blur Overlay */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsDrawerOpen(false)}
-              className="fixed inset-0 bg-black/20 backdrop-blur-[4px] z-50 md:hidden"
+              className="fixed inset-0 bg-black/25 z-50 md:hidden"
             />
 
-            {/* Bottom Sheet Drawer */}
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 bg-[#F8F9FA] rounded-t-[24px] border-t border-black/5 p-4 pb-8 z-50 md:hidden flex flex-col gap-4 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] max-h-[80vh] overflow-y-auto select-none"
+              transition={{ type: "spring", bounce: 0, duration: 0.32 }}
+              className="fixed bottom-0 left-0 right-0 bg-white rounded-t-[24px] border-t border-[#ECEEF2] p-4 pb-8 z-50 md:hidden flex flex-col gap-3 shadow-2xl select-none"
             >
-              {/* Drag Handle Indicator */}
-              <div className="w-12 h-1.5 bg-black/10 rounded-full mx-auto cursor-pointer" onClick={() => setIsDrawerOpen(false)} />
+              <div
+                className="w-10 h-1 bg-slate-200 rounded-full mx-auto cursor-pointer"
+                onClick={() => setIsDrawerOpen(false)}
+              />
 
-              {/* Title & Close Header */}
-              <div className="flex justify-between items-center px-1 border-b border-black/[0.04] pb-2 mt-1">
-                <div>
-                  <h3 className="text-xs font-black text-[#1d1d1f] tracking-tight">Recursos do Portal</h3>
-                  <p className="text-[9px] text-[#86868b] mt-0.5">Selecione uma opção</p>
-                </div>
+              <div className="flex justify-between items-center px-1 pb-2 border-b border-[#ECEEF2]">
+                <h3 className="text-xs font-semibold text-[#111215]">Utilitários do Setor</h3>
                 <button
+                  type="button"
                   onClick={() => setIsDrawerOpen(false)}
-                  className="p-1 rounded-full bg-black/5 hover:bg-black/10 text-[#86868b] hover:text-[#1d1d1f] transition-colors cursor-pointer outline-none border-0 flex items-center justify-center"
+                  className="btn-ceramic p-1.5 rounded-full text-[#525866] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              {/* Grid Actions List */}
-              <div className="grid grid-cols-2 gap-3 mt-1">
-                {/* Tab: Fluxos */}
+              <div className="grid grid-cols-1 gap-2">
                 <button
-                  onClick={() => handleSecondaryClick(() => setActiveTab("fluxos"))}
-                  className={`flex items-center gap-3 p-3 rounded-[14px] bg-white border text-left cursor-pointer outline-none transition-all ${
-                    activeTab === "fluxos"
-                      ? "border-[#28cd41] bg-[#28cd41]/5 text-[#28cd41]"
-                      : "border-black/[0.04] text-[#1d1d1f] hover:bg-black/[0.01]"
-                  }`}
-                >
-                  <div className={`p-2 rounded-lg ${activeTab === "fluxos" ? "bg-[#28cd41]/15 text-[#28cd41]" : "bg-black/[0.03] text-[#6b7280]"}`}>
-                    <GitFork className="w-4 h-4 stroke-[2.2px]" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-bold truncate">Fluxos</span>
-                    <span className="text-[9px] font-semibold text-[#86868b] leading-tight">Fluxogramas</span>
-                  </div>
-                </button>
-
-                {/* Tab: Notificações */}
-                <button
-                  onClick={() => handleSecondaryClick(() => setActiveTab("notificacoes"))}
-                  className={`flex items-center gap-3 p-3 rounded-[14px] bg-white border text-left cursor-pointer outline-none transition-all ${
-                    activeTab === "notificacoes"
-                      ? "border-[#28cd41] bg-[#28cd41]/5 text-[#28cd41]"
-                      : "border-black/[0.04] text-[#1d1d1f] hover:bg-black/[0.01]"
-                  }`}
-                >
-                  <div className={`p-2 rounded-lg ${activeTab === "notificacoes" ? "bg-[#28cd41]/15 text-[#28cd41]" : "bg-black/[0.03] text-[#6b7280]"}`}>
-                    <Bell className="w-4 h-4 stroke-[2.2px]" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-bold truncate">Notificações</span>
-                    <span className="text-[9px] font-semibold text-[#86868b] leading-tight">Processos do TCE</span>
-                  </div>
-                </button>
-
-                {/* Action: Viagens Modal */}
-                <button
+                  type="button"
                   onClick={() => handleSecondaryClick(() => setIsViagensOpen(true))}
-                  className="flex items-center gap-3 p-3 rounded-[14px] bg-white border border-black/[0.04] text-[#1d1d1f] hover:bg-black/[0.01] text-left cursor-pointer outline-none transition-all"
+                  className="matte-pedestal flex items-center gap-3 p-3.5 text-left cursor-pointer border-0"
                 >
-                  <div className="p-2 rounded-lg bg-black/[0.03] text-[#6b7280]">
-                    <Car className="w-4 h-4 stroke-[2.2px]" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-bold truncate">Viagens</span>
-                    <span className="text-[9px] font-semibold text-[#86868b] leading-tight">Relação mensal</span>
+                  <Car className="w-4 h-4 text-[#111215]" />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-[#111215]">
+                      Relação de Viagens
+                    </span>
+                    <span className="text-[10.5px] text-[#7C828F]">
+                      Programação mensal de campo
+                    </span>
                   </div>
                 </button>
 
-                {/* Action: Sincronização Sheets */}
                 <button
+                  type="button"
                   onClick={() => handleSecondaryClick(() => setIsSyncOpen(true))}
-                  className="flex items-center gap-3 p-3 rounded-[14px] bg-white border border-black/[0.04] text-[#1d1d1f] hover:bg-black/[0.01] text-left cursor-pointer outline-none transition-all"
+                  className="matte-pedestal flex items-center gap-3 p-3.5 text-left cursor-pointer border-0"
                 >
-                  <div className="p-2 rounded-lg bg-black/[0.03] text-[#6b7280]">
-                    <Settings className="w-4 h-4 stroke-[2.2px]" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-bold truncate">Integração</span>
-                    <span className="text-[9px] font-semibold text-[#86868b] leading-tight">Google Sheets</span>
+                  <Settings className="w-4 h-4 text-[#111215]" />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-[#111215]">
+                      Sincronização Google Sheets
+                    </span>
+                    <span className="text-[10.5px] text-[#7C828F]">
+                      Configurar integração bilateral
+                    </span>
                   </div>
                 </button>
 
-                {/* External link: SETAFs Map */}
                 <button
+                  type="button"
                   onClick={() =>
                     handleSecondaryClick(() => {
                       window.open(
@@ -207,15 +161,15 @@ export default function BottomTabBar() {
                       );
                     })
                   }
-                  className="flex items-center gap-3 p-3 rounded-[14px] bg-white border border-black/[0.04] text-[#1d1d1f] hover:bg-black/[0.01] text-left cursor-pointer outline-none transition-all col-span-2"
+                  className="matte-pedestal flex items-center gap-3 p-3.5 text-left cursor-pointer border-0"
                 >
-                  <div className="p-2 rounded-lg bg-black/[0.03] text-[#6b7280]">
-                    <Building2 className="w-4 h-4 stroke-[2.2px]" />
-                  </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] font-bold truncate">SETAFs</span>
-                    <span className="text-[9px] font-semibold text-[#86868b] leading-tight">
-                      Mapa de territórios e divisões da Bahia
+                  <MapPin className="w-4 h-4 text-[#111215]" />
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-[#111215]">
+                      Territórios SETAFs
+                    </span>
+                    <span className="text-[10.5px] text-[#7C828F]">
+                      Mapa territorial do Estado da Bahia
                     </span>
                   </div>
                 </button>

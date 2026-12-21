@@ -13,9 +13,12 @@ import {
 } from "@/lib/utils";
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Filter,
-  Trash2
+  Plus,
+  Trash2,
 } from "lucide-react";
 
 const placeholders = [
@@ -240,38 +243,49 @@ function CellEditor({
             finish("Finalizado");
           }
         }}
-        className="absolute inset-0 bg-white z-30 flex items-center justify-center box-border ring-2 ring-[#28cd41] rounded-[6px] outline-none overflow-visible cursor-pointer"
+        className="absolute inset-0 bg-white z-30 flex items-center justify-center box-border ring-2 ring-emerald-500 rounded-[8px] outline-none overflow-visible cursor-pointer"
         style={{ width: widthStyle }}
       >
-        <div className="w-full h-full px-3 py-1.5 flex items-center justify-center font-semibold text-[11px] text-[#1F2937] select-none">
-          {val ? (val === "Finalizado" ? "✅ Finalizado" : "⏳ Pendente") : "Selecione..."}
+        <div className="w-full h-full px-3 py-1.5 flex items-center justify-center font-bold text-[11px] text-[#15171a] select-none">
+          {val ? (
+            <span className={`soft-3d-pill ${val === "Finalizado" ? "pill-emerald" : "pill-orange"}`}>
+              <span className="soft-3d-dot" />
+              <span>{val}</span>
+            </span>
+          ) : (
+            "Selecione..."
+          )}
         </div>
 
         {/* Dropdown panel */}
         <div 
-          className="absolute left-1/2 -translate-x-1/2 top-full mt-1 bg-white border border-[#E5E7EB] rounded-[12px] shadow-[0_12px_30px_rgba(0,0,0,0.12)] p-2 z-[100] w-[150px] flex flex-col gap-1.5 animate-in fade-in slide-in-from-top-2 duration-150"
+          className="apple-card absolute left-1/2 -translate-x-1/2 top-full mt-1.5 rounded-[14px] shadow-[0_14px_34px_rgba(15,23,42,0.14)] p-2 z-[100] w-[158px] flex flex-col gap-1.5 animate-in fade-in slide-in-from-top-2 duration-150"
           onMouseDown={(e) => {
-            // Prevent container from losing focus when clicking inside the dropdown
             e.preventDefault();
           }}
         >
           <button
+            type="button"
             onClick={() => finish("Pendente")}
-            className="w-full h-8 flex items-center justify-center gap-1.5 rounded-[8px] bg-[#FFF7ED] border border-[#F97316]/30 text-[#C2410C] hover:bg-[#FFEDD5] hover:border-[#F97316]/60 font-bold text-xs transition-all active:scale-[0.97] cursor-pointer outline-none"
+            className="soft-3d-pill pill-orange w-full h-8 justify-center text-xs cursor-pointer outline-none"
           >
-            ⏳ Pendente
+            <span className="soft-3d-dot" />
+            <span>Pendente</span>
           </button>
           
           <button
+            type="button"
             onClick={() => finish("Finalizado")}
-            className="w-full h-8 flex items-center justify-center gap-1.5 rounded-[8px] bg-[#E6F8F3] border border-[#10B981]/30 text-[#047857] hover:bg-[#D1F2E8] hover:border-[#10B981]/60 font-bold text-xs transition-all active:scale-[0.97] cursor-pointer outline-none"
+            className="soft-3d-pill pill-emerald w-full h-8 justify-center text-xs cursor-pointer outline-none"
           >
-            ✅ Finalizado
+            <span className="soft-3d-dot" />
+            <span>Finalizado</span>
           </button>
 
           <button
+            type="button"
             onClick={() => finish("")}
-            className="w-full h-7 flex items-center justify-center gap-1 rounded-[8px] bg-[#F9FAFB] border border-[#9CA3AF]/20 text-[#4B5563] hover:bg-[#F3F4F6] hover:border-[#9CA3AF]/50 font-semibold text-[10px] transition-all active:scale-[0.97] cursor-pointer outline-none"
+            className="btn-ceramic w-full h-7 flex items-center justify-center rounded-full text-[#525866] font-semibold text-[10.5px] cursor-pointer outline-none"
           >
             Limpar Status
           </button>
@@ -282,7 +296,7 @@ function CellEditor({
 
   return (
     <div 
-      className="absolute inset-0 bg-white z-30 flex items-center box-border ring-2 ring-[#28cd41] overflow-visible" 
+      className="absolute inset-0 bg-white z-30 flex items-center box-border ring-2 ring-[#18181B] rounded-[6px] overflow-visible" 
       style={{ width: widthStyle }}
     >
       <input
@@ -372,6 +386,8 @@ export default function Spreadsheet() {
   const [editingValue, setEditingValue] = useState("");
   const [rowSaveFlash, setRowSaveFlash] = useState<Record<string, boolean>>({});
   const [sortConfig, setSortConfig] = useState<{ col: number; dir: "asc" | "desc" } | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(50);
 
   const filterBtnRefs = useRef<Record<number, HTMLButtonElement | null>>({});
   const cellInputRefs = useRef<HTMLDivElement | null>(null);
@@ -383,18 +399,19 @@ export default function Spreadsheet() {
     }
     const newKey = addRecord();
     if (newKey) {
-      // Start editing the first cell (Convênio, index 0)
+      const nextTotal = mergedData.length + 1;
+      const lastPage = pageSize > 0 ? Math.max(1, Math.ceil(nextTotal / pageSize)) : 1;
+      setPage(lastPage);
       startEditing(newKey, 0, "");
       setTimeout(() => {
         if (tbodyRef.current) {
           const rows = tbodyRef.current.querySelectorAll("tr");
           if (rows.length > 0) {
-            // New row is right before the bottom Add Button row
-            const lastRow = rows[rows.length - 2] || rows[rows.length - 1];
+            const lastRow = rows[rows.length - 1];
             lastRow.scrollIntoView({ behavior: "smooth", block: "nearest" });
           }
         }
-      }, 100);
+      }, 80);
     }
   };
 
@@ -562,47 +579,50 @@ export default function Spreadsheet() {
     }, 12000);
   };
 
-  // Render status badge (Andamento) in premium pill style
+  // Render status badge (Andamento) in Soft 3D cushion pill style
   const renderStatusBadge = (val: string) => {
     const s = (val || "").trim();
     if (!s) return null;
     const sLower = s.toLowerCase();
 
-    let badgeClass = "badge-orange";
+    let badgeClass = "pill-orange";
     let label = "Pendente";
 
     if (sLower.includes("finalizado") || sLower.includes("concluido")) {
-      badgeClass = "badge-green";
+      badgeClass = "pill-emerald";
       label = "Finalizado";
+    } else if (sLower.includes("analise")) {
+      badgeClass = "pill-blue";
+      label = "Em Análise";
     }
 
     return (
-      <span className={`premium-pill-badge ${badgeClass}`}>
-        {label}
+      <span className={`soft-3d-pill ${badgeClass}`}>
+        <span className="soft-3d-dot" />
+        <span>{label}</span>
       </span>
     );
   };
 
-  // Render days passed badge (Dias Passados) in premium pill style
+  // Render days passed badge (Dias Passados) in Soft 3D cushion pill style
   const renderDiasBadge = (val: string) => {
     const num = parseInt(val, 10);
     if (isNaN(num)) return val || "";
 
-    let badgeClass = "badge-green";
+    let badgeClass = "pill-emerald";
     let label = `${num} dias`;
 
     if (num > 90) {
-      badgeClass = "badge-red"; // Maior que 90 dias -> Vermelho
-    } else {
-      badgeClass = "badge-green"; // Menos ou igual -> Verde
-      if (num < 0) {
-        label = `${Math.abs(num)} dias antes`;
-      }
+      badgeClass = "pill-crimson";
+    } else if (num < 0) {
+      badgeClass = "pill-teal";
+      label = `${Math.abs(num)} dias antes`;
     }
 
     return (
-      <span className={`premium-pill-badge ${badgeClass}`}>
-        {label}
+      <span className={`soft-3d-pill tabular-nums ${badgeClass}`}>
+        <span className="soft-3d-dot" />
+        <span>{label}</span>
       </span>
     );
   };
@@ -739,71 +759,101 @@ export default function Spreadsheet() {
     };
   };
 
-  const displayData = getSortedData(mergedData);
+  const displayData = useMemo(() => getSortedData(mergedData), [mergedData, sortConfig]);
+
+  // Reset to page 1 when filters/search/sort change
+  useEffect(() => {
+    setPage(1);
+  }, [mergedData.length, sortConfig, pageSize]);
+
+  const totalRows = displayData.length;
+  const totalPages = pageSize > 0 ? Math.max(1, Math.ceil(totalRows / pageSize)) : 1;
+  const safePage = Math.min(page, totalPages);
+
+  const paginatedData = useMemo(() => {
+    if (pageSize <= 0) return displayData;
+    const start = (safePage - 1) * pageSize;
+    return displayData.slice(start, start + pageSize);
+  }, [displayData, safePage, pageSize]);
+
+  const startIdx = totalRows === 0 ? 0 : pageSize <= 0 ? 1 : (safePage - 1) * pageSize + 1;
+  const endIdx = pageSize <= 0 ? totalRows : Math.min(totalRows, safePage * pageSize);
 
   return (
-    <div className="manual-spreadsheet flex-1 min-h-0 overflow-auto bg-white border border-[#E5E7EB] rounded-[14px] mt-2 custom-scrollbar relative shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-      <table className="spreadsheet-table w-full border-collapse separate border-spacing-0 text-[11.5px] leading-[1.5]">
-        <thead>
-          <tr>
-            {placeholders.map((colName, idx) => {
-              const hasFilterActive = activeFilters[idx] !== undefined;
-              const widthStyle = columnWidths[idx] || "120px";
-              const isSortable = SORTABLE_COLUMNS.has(idx);
-              const isSorted = sortConfig?.col === idx;
-              return (
-                <th
-                  key={idx}
-                  style={{ width: widthStyle, minWidth: widthStyle, maxWidth: widthStyle }}
-                  className="sticky top-0 bg-[#FAFBFC] backdrop-blur-[10px] text-[#6B7280] font-semibold text-left px-3 py-2.5 border-b border-[#E5E7EB] z-10 select-none leading-tight tracking-[-0.01em] text-[10px] uppercase"
-                >
-                  <div className="flex items-center gap-1 pr-4 relative">
-                    <span className="whitespace-normal break-words leading-[1.3]">{colName}</span>
+    <div className="flex-1 min-h-0 flex flex-col border border-[#ECEEF2] rounded-[16px] bg-white overflow-hidden">
+      <div className="manual-spreadsheet flex-1 min-h-0 overflow-auto custom-scrollbar relative">
+        <table className="spreadsheet-table w-full border-collapse separate border-spacing-0 text-[12.5px] leading-[1.45]">
+          <thead>
+            <tr>
+              {placeholders.map((colName, idx) => {
+                const hasFilterActive = activeFilters[idx] !== undefined;
+                const widthStyle = columnWidths[idx] || "120px";
+                const isSortable = SORTABLE_COLUMNS.has(idx);
+                const isSorted = sortConfig?.col === idx;
+                return (
+                  <th
+                    key={idx}
+                    style={{ width: widthStyle, minWidth: widthStyle, maxWidth: widthStyle }}
+                    className="sticky top-0 bg-[#F8F9FB] text-[#6B7280] font-semibold text-left px-3 py-2.5 border-b border-[#ECEEF2] z-10 select-none leading-tight tracking-[-0.01em] text-[11.5px]"
+                  >
+                    <div className="flex items-center gap-1 pr-4 relative">
+                      <span className="whitespace-normal break-words leading-[1.3]">{colName}</span>
 
-                    {/* Sort arrows for sortable columns */}
-                    {isSortable && (
-                      <button
-                        onClick={() => handleSort(idx)}
-                        className={`sort-btn flex flex-col items-center justify-center -space-y-1 ml-0.5 p-0.5 rounded transition-colors cursor-pointer outline-none border-0 bg-transparent ${isSorted ? "text-[#28cd41]" : "text-[#C4C9D2] hover:text-[#6B7280]"
+                      {isSortable && (
+                        <button
+                          onClick={() => handleSort(idx)}
+                          className={`sort-btn flex flex-col items-center justify-center -space-y-1 ml-0.5 p-0.5 rounded transition-colors cursor-pointer outline-none border-0 bg-transparent ${
+                            isSorted ? "text-[#111215]" : "text-[#B0B6C2] hover:text-[#525866]"
                           }`}
-                        title={isSorted ? (sortConfig?.dir === "asc" ? "Mais antigo → mais novo" : "Mais novo → mais antigo") : "Ordenar"}
-                      >
-                        <ChevronUp className={`w-2.5 h-2.5 transition-opacity ${isSorted && sortConfig?.dir === "desc" ? "opacity-30" : "opacity-100"}`} />
-                        <ChevronDown className={`w-2.5 h-2.5 transition-opacity ${isSorted && sortConfig?.dir === "asc" ? "opacity-30" : "opacity-100"}`} />
-                      </button>
-                    )}
+                          title="Ordenar coluna"
+                        >
+                          <ChevronUp
+                            className={`w-2.5 h-2.5 transition-opacity ${
+                              isSorted && sortConfig?.dir === "desc" ? "opacity-30" : "opacity-100"
+                            }`}
+                          />
+                          <ChevronDown
+                            className={`w-2.5 h-2.5 transition-opacity ${
+                              isSorted && sortConfig?.dir === "asc" ? "opacity-30" : "opacity-100"
+                            }`}
+                          />
+                        </button>
+                      )}
 
-                    {/* Filter button */}
-                    <button
-                      ref={(el) => { filterBtnRefs.current[idx] = el; }}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (activeDropdown === idx) {
-                          setActiveDropdown(null);
-                        } else {
-                          openFilterDropdown(idx);
-                        }
-                      }}
-                      className={`filter-btn p-1 rounded hover:bg-black/5 outline-none cursor-pointer text-[#C4C9D2] hover:text-[#6B7280] transition-colors border-0 bg-transparent ${hasFilterActive ? "text-[#28cd41]! bg-emerald-50" : ""
+                      <button
+                        ref={(el) => {
+                          filterBtnRefs.current[idx] = el;
+                        }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (activeDropdown === idx) {
+                            setActiveDropdown(null);
+                          } else {
+                            openFilterDropdown(idx);
+                          }
+                        }}
+                        className={`filter-btn p-1 rounded-md hover:bg-black/5 outline-none cursor-pointer text-[#B0B6C2] hover:text-[#525866] transition-colors border-0 bg-transparent ${
+                          hasFilterActive
+                            ? "text-[#111215]! bg-[#111215]/8 ring-1 ring-[#111215]/15"
+                            : ""
                         }`}
-                    >
-                      <Filter className="w-2.5 h-2.5" />
-                    </button>
-                  </div>
+                      >
+                        <Filter className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
 
-                  {/* Drag Resize Handle */}
-                  <div
-                    onMouseDown={(e) => handleResizeStart(e, idx)}
-                    className="resize-handle absolute top-0 right-0 bottom-0 w-1.5 cursor-col-resize z-20 hover:bg-emerald-400/40 transition-colors"
-                  />
-                </th>
-              );
-            })}
-            <th className="sticky top-0 bg-[#FAFBFC] backdrop-blur-[10px] text-[#6B7280] font-semibold text-center px-3 py-2.5 border-b border-[#E5E7EB] z-10 select-none leading-tight tracking-[-0.01em] text-[10px] uppercase w-[60px] min-w-[60px]">
-              Excluir
-            </th>
-          </tr>
-        </thead>
+                    <div
+                      onMouseDown={(e) => handleResizeStart(e, idx)}
+                      className="resize-handle absolute top-0 right-0 bottom-0 w-1.5 cursor-col-resize z-20 hover:bg-slate-400/40 transition-colors"
+                    />
+                  </th>
+                );
+              })}
+              <th className="sticky top-0 bg-[#F8F9FB] text-[#6B7280] font-semibold text-center px-3 py-2.5 border-b border-[#ECEEF2] z-10 select-none leading-tight tracking-[-0.01em] text-[11.5px] w-[56px] min-w-[56px]">
+                Ação
+              </th>
+            </tr>
+          </thead>
         <tbody ref={tbodyRef}>
           {isLoading ? (
             <tr>
@@ -818,15 +868,15 @@ export default function Spreadsheet() {
               </td>
             </tr>
           ) : (
-            displayData.map((row, idx) => {
+            paginatedData.map((row, idx) => {
               const rowKey = String(row[0]);
               const isFlashActive = rowSaveFlash[rowKey];
-              const isEven = idx % 2 === 1;
               return (
                 <tr
                   key={`${rowKey}_${idx}`}
-                  className={`transition-colors duration-100 relative hover:z-20 hover:bg-[#F0FDF4]/60 ${isFlashActive ? "row-save-flash" : ""
-                    } ${isEven ? "bg-[#FAFBFC]" : "bg-white"}`}
+                  className={`transition-colors duration-100 relative hover:z-20 bg-white hover:bg-[#F7F8FA] ${
+                    isFlashActive ? "row-save-flash" : ""
+                  }`}
                 >
                   {row.slice(0, 13).map((cellValue: any, colIdx: number) => {
                     const isEditing = editingCell?.rowKey === rowKey && editingCell?.colIdx === colIdx;
@@ -874,19 +924,35 @@ export default function Spreadsheet() {
                         ) : (
                           <div
                             onClick={() => startEditing(rowKey, colIdx, displayVal)}
-                            className={`cell-value select-none w-full min-h-[34px] px-3 py-2 box-border font-medium cursor-text leading-[1.45] text-[#1F2937] ${(colIdx === 0 || colIdx === 5 || colIdx === 6 || colIdx === 7 || colIdx === 8 || colIdx === 10)
-                              ? "flex items-center justify-center text-center"
-                              : (colIdx === 1 || colIdx === 3 || colIdx === 4 || colIdx === 11 || colIdx === 12)
-                                ? "overflow-visible"
-                                : "truncate"
-                              } ${colIdx === 0 ? "tabular-nums" : ""
-                              }`}
+                            className={`cell-value select-none w-full min-h-[38px] px-3 py-2 box-border font-medium cursor-text leading-[1.45] text-[#1e293b] ${
+                              colIdx === 0 ||
+                              colIdx === 5 ||
+                              colIdx === 6 ||
+                              colIdx === 7 ||
+                              colIdx === 8 ||
+                              colIdx === 9 ||
+                              colIdx === 10
+                                ? "flex items-center justify-center text-center"
+                                : colIdx === 1 ||
+                                    colIdx === 3 ||
+                                    colIdx === 4 ||
+                                    colIdx === 11 ||
+                                    colIdx === 12
+                                  ? "overflow-visible"
+                                  : "truncate"
+                            } ${colIdx === 3 ? "font-semibold text-[#15171a]" : ""}`}
                             style={{
                               width: widthStyle,
                               minWidth: widthStyle,
                               maxWidth: widthStyle,
-                              whiteSpace: (colIdx === 1 || colIdx === 3 || colIdx === 4 || colIdx === 11) ? "normal" : "nowrap",
-                              overflow: (colIdx === 12 || colIdx === 6) ? "visible" : "hidden"
+                              whiteSpace:
+                                colIdx === 1 || colIdx === 3 || colIdx === 4 || colIdx === 11
+                                  ? "normal"
+                                  : "nowrap",
+                              overflow:
+                                colIdx === 12 || colIdx === 6 || colIdx === 9
+                                  ? "visible"
+                                  : "hidden",
                             }}
                           >
                             {colIdx === 12 ? (
@@ -894,38 +960,54 @@ export default function Spreadsheet() {
                                 const commissionText = displayVal || String(row[11] || "");
                                 const avatars = getCommissionAvatars(commissionText);
                                 return avatars.length > 0 ? (
-                                  <div className="inline-flex items-center justify-center gap-0 overflow-visible relative py-1">
-                                    {avatars.map((member, avIdx) => (
-                                      <div
-                                        key={avIdx}
-                                        className="relative w-[32px] h-[32px] -ml-1.5 cursor-pointer first:ml-0 group"
-                                        data-tooltip={member.name}
-                                      >
-                                        <div className="w-[32px] h-[32px] flex items-center justify-center group-hover:scale-110 group-hover:-translate-y-0.5 transition-transform duration-150 ease-out">
-                                          <img
-                                            src={member.img}
-                                            alt={member.name}
-                                            className="object-contain w-full h-full"
-                                          />
-                                        </div>
-                                        {/* Tooltip */}
-                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 scale-95 opacity-0 group-hover:opacity-100 group-hover:scale-100 transition-all duration-150 ease-out bg-[#1F2937] text-white font-semibold text-[10px] px-2 py-1 rounded-md shadow-lg pointer-events-none whitespace-nowrap z-50 leading-none">
-                                          {member.name}
-                                          <div className="absolute top-full left-1/2 -translate-x-1/2 border-x-[4px] border-t-[4px] border-x-transparent border-t-[#1F2937]" />
-                                        </div>
-                                      </div>
-                                    ))}
+                                  <div className="inline-flex items-center justify-center gap-1.5 overflow-visible relative py-0.5">
+                                    <div className="flex items-center -space-x-1">
+                                      {avatars.map((member, avIdx) => (
+                                        <span
+                                          key={avIdx}
+                                          title={member.name}
+                                          className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-[9.5px] font-bold ring-2 ring-white shadow-2xs"
+                                          style={{
+                                            backgroundColor: member.bg,
+                                            color: member.text,
+                                          }}
+                                        >
+                                          {member.initials}
+                                        </span>
+                                      ))}
+                                    </div>
+                                    {avatars.length === 1 && (
+                                      <span className="text-[11.5px] font-medium text-[#3F4654] truncate max-w-[90px]">
+                                        {avatars[0].name.split(" ")[0]}
+                                      </span>
+                                    )}
                                   </div>
                                 ) : (
                                   displayVal
                                 );
                               })()
+                            ) : colIdx === 0 ? (
+                              displayVal ? (
+                                <span className="soft-protocol-chip">{displayVal}</span>
+                              ) : (
+                                ""
+                              )
                             ) : colIdx === 6 ? (
                               renderDiasBadge(displayVal)
                             ) : colIdx === 9 ? (
                               renderStatusBadge(displayVal)
-                            ) : (colIdx === 0 || colIdx === 5 || colIdx === 7 || colIdx === 8 || colIdx === 10) ? (
-                              <span className="truncate max-w-full text-left">{displayVal}</span>
+                            ) : colIdx === 10 ? (
+                              displayVal ? (
+                                <span className="soft-3d-pill pill-slate font-mono text-[10.5px] px-2.5 py-0.5">
+                                  {displayVal}
+                                </span>
+                              ) : (
+                                ""
+                              )
+                            ) : colIdx === 5 || colIdx === 7 || colIdx === 8 ? (
+                              <span className="truncate max-w-full font-mono text-[11.5px] font-medium text-[#334155] tabular-nums">
+                                {displayVal}
+                              </span>
                             ) : (
                               displayVal
                             )}
@@ -957,19 +1039,70 @@ export default function Spreadsheet() {
             })
           )}
 
-          {/* Inline bottom Add Button */}
-          <tr className="no-print bg-[#FAFBFC]">
-            <td colSpan={13} className="text-center p-3">
-              <button
-                onClick={handleAddRecord}
-                className="inline-flex items-center justify-center gap-1.5 px-4 h-8 bg-emerald-50 text-[#28cd41] border border-dashed border-emerald-300 rounded-[6px] text-[11px] font-semibold hover:bg-emerald-100/70 transition-colors cursor-pointer"
-              >
-                + Adicionar Nova Tomada
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
+      </div>
+
+      {/* Clean Sticky Pagination & Action Footer (60fps Performance) */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-t border-[#ECEEF2] bg-[#FAFBFD] text-[12px] text-[#646A77] flex-shrink-0 select-none">
+        <div className="flex items-center gap-3">
+          <span>
+            Exibindo{" "}
+            <strong className="font-semibold text-[#111215] tabular-nums">
+              {startIdx}–{endIdx}
+            </strong>{" "}
+            de <strong className="font-semibold text-[#111215] tabular-nums">{totalRows}</strong>{" "}
+            processos
+          </span>
+          <button
+            type="button"
+            onClick={handleAddRecord}
+            className="btn-ceramic h-7 px-2.5 rounded-[7px] inline-flex items-center gap-1 text-[11.5px] font-medium text-[#111215] cursor-pointer"
+          >
+            <Plus className="w-3 h-3" />
+            <span>Nova linha</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            aria-label="Linhas por página"
+            className="btn-ceramic h-7 px-2 rounded-[7px] text-[11.5px] font-medium text-[#111215] outline-none cursor-pointer"
+          >
+            <option value={50}>50 / pág.</option>
+            <option value={100}>100 / pág.</option>
+            <option value={0}>Todos ({totalRows})</option>
+          </select>
+
+          {pageSize > 0 && totalPages > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="btn-ceramic h-7 w-7 rounded-[7px] inline-flex items-center justify-center disabled:opacity-35 cursor-pointer"
+                title="Página anterior"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <span className="px-2 text-[11.5px] font-medium text-[#111215] tabular-nums">
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="btn-ceramic h-7 w-7 rounded-[7px] inline-flex items-center justify-center disabled:opacity-35 cursor-pointer"
+                title="Próxima página"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
 
       {activeDropdown !== null && (
         <div
@@ -990,19 +1123,19 @@ export default function Spreadsheet() {
                 setActiveDropdown(null);
               }
             }}
-            className="w-full h-7 px-2 border border-[#E5E7EB] rounded-[6px] outline-none text-[11px] focus:border-[#28cd41]"
+            className="w-full h-7 px-2 border border-[#E4E6EC] rounded-[7px] outline-none text-[11.5px] focus:border-[#18181B]"
           />
 
-          <div className="flex justify-between border-b border-[#F1F3F5] pb-1.5 text-[10px]">
+          <div className="flex justify-between border-b border-[#F1F3F5] pb-1.5 text-[10.5px]">
             <button
               onClick={() => handleToggleSelectAll(activeDropdown, true)}
-              className="text-[#28cd41] font-bold hover:underline cursor-pointer bg-transparent border-0 outline-none"
+              className="text-[#111215] font-semibold hover:underline cursor-pointer bg-transparent border-0 outline-none"
             >
               Selecionar tudo
             </button>
             <button
               onClick={() => handleToggleSelectAll(activeDropdown, false)}
-              className="text-[#28cd41] font-bold hover:underline cursor-pointer bg-transparent border-0 outline-none"
+              className="text-[#646A77] font-semibold hover:text-[#111215] hover:underline cursor-pointer bg-transparent border-0 outline-none"
             >
               Limpar
             </button>
@@ -1025,7 +1158,7 @@ export default function Spreadsheet() {
                             isChecked ? prev.filter(v => v !== val) : [...prev, val]
                           );
                         }}
-                        className="m-0 cursor-pointer accent-[#28cd41]"
+                        className="m-0 cursor-pointer accent-[#18181B]"
                       />
                       <span className="truncate" title={val}>{val}</span>
                     </label>
@@ -1035,9 +1168,9 @@ export default function Spreadsheet() {
                         e.stopPropagation();
                         setTempCheckedValues([val]);
                       }}
-                      className="hidden group-hover/item:block text-[9px] font-bold text-[#28cd41] hover:underline cursor-pointer bg-transparent border-0 outline-none p-0 mr-1"
+                      className="hidden group-hover/item:block text-[9.5px] font-semibold text-[#111215] hover:underline cursor-pointer bg-transparent border-0 outline-none p-0 mr-1"
                     >
-                      Apenas este
+                      Apenas
                     </button>
                   </div>
                 );
@@ -1053,9 +1186,9 @@ export default function Spreadsheet() {
             </button>
             <button
               onClick={() => submitFilter(activeDropdown)}
-              className="h-7 px-2.5 text-xs font-semibold bg-[#28cd41] text-white hover:bg-[#20a632] rounded-[6px] border-0 cursor-pointer shadow-[0_2px_6px_rgba(40,205,65,0.2)]"
+              className="btn-obsidian h-7 px-3 text-xs font-medium rounded-[7px] cursor-pointer"
             >
-              OK
+              Aplicar
             </button>
           </div>
         </div>

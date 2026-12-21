@@ -111,7 +111,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activeYearFolder, setActiveYearFolder] = useState<string>("all");
   const [activeStatusFolder, setActiveStatusFolder] = useState<string>("all");
   const [scriptUrl, setScriptUrl] = useState("");
-  const [activeTab, setActiveTab] = useState("inicio");
+  const [activeTab, setActiveTab] = useState("dashboard");
   const [isViagensOpen, setIsViagensOpen] = useState(false);
   const [isSyncOpen, setIsSyncOpen] = useState(false);
   const [viagensData, setViagensData] = useState<ViagensData>({ month: "", rows: [] });
