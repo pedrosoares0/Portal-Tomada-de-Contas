@@ -180,7 +180,7 @@ export function ConveniosTable({
         <div
           ref={scrollRef}
           onScroll={atualizarIndicadorScroll}
-          className="custom-scrollbar max-h-[62vh] overflow-auto"
+          className="custom-scrollbar max-h-[62vh] overflow-auto [contain:layout_style]"
         >
           <table className="w-full border-collapse text-left font-sans">
             <thead>

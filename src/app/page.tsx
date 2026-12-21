@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { AppProvider, useApp } from "@/context/AppContext";
 import Sidebar from "@/components/Sidebar";
 import SpotlightSearch from "@/components/SpotlightSearch";
@@ -29,12 +29,24 @@ function DashboardContent() {
     activeYearFolder,
     addRecord,
     fetchSheetData,
+    isViagensOpen,
+    isSyncOpen,
     toastMessage,
     isLoading,
   } = useApp();
 
   const [mostrarIntro, setMostrarIntro] = useState(true);
   const finalizarIntro = useCallback(() => setMostrarIntro(false), []);
+
+  // Lazy keep-alive mount: mount each heavy tab only on first visit, then keep cached in DOM
+  // so navigating back & forth is instantaneous with zero remount stutter.
+  const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>({
+    dashboard: true,
+  });
+
+  useEffect(() => {
+    setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
+  }, [activeTab]);
 
   const handleNewRecord = () => {
     addRecord();
@@ -97,7 +109,7 @@ function DashboardContent() {
               </div>
 
               {/* Right Contextual Controls */}
-              {activeTab === "inicio" ? (
+              {activeTab === "inicio" && (
                 <div className="flex items-center gap-2 min-w-0 justify-end flex-1 max-w-[680px]">
                   <SpotlightSearch />
 
@@ -124,27 +136,66 @@ function DashboardContent() {
                     <span className="hidden sm:inline">Nova Tomada</span>
                   </button>
                 </div>
-              ) : (
-                <div
-                  id="topbar-actions-slot"
-                  className="flex items-center gap-2 ml-auto min-w-0 overflow-x-auto hide-scrollbar flex-nowrap"
-                />
               )}
+              <div
+                id="topbar-actions-slot"
+                className={
+                  activeTab === "inicio"
+                    ? "hidden"
+                    : "flex items-center gap-2 ml-auto min-w-0 overflow-x-auto hide-scrollbar flex-nowrap"
+                }
+              />
             </header>
 
-            {/* Primary View Container */}
+            {/* Primary View Container — Keep-Alive Cached Tabs for Instant Navigation */}
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden px-4 md:px-6 py-4 print:p-0 print:overflow-visible">
-              {activeTab === "dashboard" ? (
-                <DashboardView />
-              ) : activeTab === "levantamento" ? (
-                <LevantamentoView />
-              ) : activeTab === "portarias" ? (
-                <PortariasView />
-              ) : (
-                <>
+              {visitedTabs.dashboard && (
+                <div
+                  className={
+                    activeTab === "dashboard"
+                      ? "flex-1 min-h-0 flex flex-col overflow-hidden"
+                      : "hidden"
+                  }
+                >
+                  <DashboardView isActive={activeTab === "dashboard"} />
+                </div>
+              )}
+
+              {visitedTabs.levantamento && (
+                <div
+                  className={
+                    activeTab === "levantamento"
+                      ? "flex-1 min-h-0 flex flex-col overflow-hidden"
+                      : "hidden"
+                  }
+                >
+                  <LevantamentoView isActive={activeTab === "levantamento"} />
+                </div>
+              )}
+
+              {visitedTabs.portarias && (
+                <div
+                  className={
+                    activeTab === "portarias"
+                      ? "flex-1 min-h-0 flex flex-col overflow-hidden"
+                      : "hidden"
+                  }
+                >
+                  <PortariasView isActive={activeTab === "portarias"} />
+                </div>
+              )}
+
+              {visitedTabs.inicio && (
+                <div
+                  className={
+                    activeTab === "inicio"
+                      ? "flex-1 min-h-0 flex flex-col overflow-hidden"
+                      : "hidden"
+                  }
+                >
                   <YearFolders />
                   <Spreadsheet />
-                </>
+                </div>
               )}
             </div>
           </main>
@@ -153,9 +204,9 @@ function DashboardContent() {
         {/* Mobile Bottom Navigation */}
         <BottomTabBar />
 
-        {/* Slide-over Sheets */}
-        <ViagensModal />
-        <SyncModal />
+        {/* Slide-over Sheets — Mounted lazily only when opened */}
+        {isViagensOpen && <ViagensModal />}
+        {isSyncOpen && <SyncModal />}
 
         {/* Refined Ceramic Toast Notification */}
         {toastMessage && (

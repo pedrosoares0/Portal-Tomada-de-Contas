@@ -199,12 +199,9 @@ export function Folder3D({
 
   return (
     <div
-      className={`group/folder relative mx-auto select-none ${
+      className={`group/folder relative mx-auto select-none [contain:layout_style] ${
         compact ? "w-[116px] h-[88px]" : "w-[144px] h-[108px]"
       }`}
-      style={{
-        filter: `drop-shadow(0 10px 14px ${p.shadow})`,
-      }}
     >
       {/* Back Folder Tab + Cavity */}
       <div
@@ -243,14 +240,17 @@ export function Folder3D({
         className="absolute inset-x-0 bottom-0 h-[67%] rounded-[16px] overflow-hidden flex flex-col justify-between p-2.5"
         style={{
           background: `radial-gradient(95% 85% at 50% 8%, ${p.frontTop} 0%, ${p.frontMid} 52%, ${p.frontBottom} 100%)`,
-          boxShadow: `inset 0 1.5px 1px ${p.rim}, inset 0 -3px 6px rgba(0,0,0,0.18)`,
+          boxShadow: `inset 0 1.5px 1px ${p.rim}, inset 0 -3px 6px rgba(0,0,0,0.18), 0 10px 16px -6px ${p.shadow}`,
         }}
       >
-        {/* Soft Pillow Specular Highlight Sheen */}
+        {/* Soft Pillow Specular Highlight Sheen (pure gradient, zero blur pass) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-2 top-0.5 h-[36%] rounded-full blur-[6px]"
-          style={{ background: p.sheen, opacity: 0.45 }}
+          className="pointer-events-none absolute inset-x-2 top-0.5 h-[42%] rounded-full"
+          style={{
+            background: `radial-gradient(75% 80% at 50% 15%, ${p.sheen} 0%, transparent 100%)`,
+            opacity: 0.5,
+          }}
         />
 
         {/* Optional subtle centered watermark */}
@@ -295,7 +295,7 @@ export function Folder3D({
 
           {tag && (
             <span
-              className="rounded-full px-2 py-0.5 text-[9px] font-semibold backdrop-blur-md leading-tight whitespace-nowrap"
+              className="rounded-full px-2 py-0.5 text-[9px] font-semibold leading-tight whitespace-nowrap"
               style={{
                 backgroundColor: p.pillBg,
                 color: p.pillText,
@@ -331,12 +331,9 @@ export function ChartTile3D({
 
   return (
     <div
-      className={`group/chart relative mx-auto select-none flex items-center justify-center ${
+      className={`group/chart relative mx-auto select-none flex items-center justify-center [contain:layout_style] ${
         compact ? "w-[94px] h-[78px]" : "w-[116px] h-[98px]"
       }`}
-      style={{
-        filter: "drop-shadow(0 10px 13px rgba(15, 23, 42, 0.14))",
-      }}
     >
       <div
         className={`relative rounded-[18px] p-2 flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/chart:-translate-y-1 ${
@@ -345,7 +342,7 @@ export function ChartTile3D({
         style={{
           background: "linear-gradient(170deg, #FFFFFF 0%, #F1F4FA 60%, #E4E9F4 100%)",
           boxShadow:
-            "inset 0 1.5px 1px #FFFFFF, inset 0 -3px 5px rgba(37,99,235,0.09), 0 0 0 1px rgba(15,23,42,0.07)",
+            "inset 0 1.5px 1px #FFFFFF, inset 0 -3px 5px rgba(37,99,235,0.09), 0 0 0 1px rgba(15,23,42,0.07), 0 10px 16px -6px rgba(15,23,42,0.16)",
         }}
       >
         {/* Top subtle header strip + live badge */}
@@ -420,17 +417,14 @@ export function ChartTile3D({
 export function Ledger3D({ badge = "87" }: { badge?: string }) {
   return (
     <div
-      className="group/calc relative mx-auto w-[112px] h-[96px] select-none flex items-center justify-center"
-      style={{
-        filter: "drop-shadow(0 12px 14px rgba(15, 23, 42, 0.22))",
-      }}
+      className="group/calc relative mx-auto w-[112px] h-[96px] select-none flex items-center justify-center [contain:layout_style]"
     >
       <div
         className="w-[96px] h-[84px] rounded-[18px] p-2.5 flex flex-col justify-between transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/calc:-translate-y-1"
         style={{
           background: "linear-gradient(165deg, #353842 0%, #1F2128 55%, #121318 100%)",
           boxShadow:
-            "inset 0 1.5px 1px rgba(255,255,255,0.28), inset 0 -3px 5px rgba(0,0,0,0.45)",
+            "inset 0 1.5px 1px rgba(255,255,255,0.28), inset 0 -3px 5px rgba(0,0,0,0.45), 0 12px 16px -6px rgba(15,23,42,0.28)",
         }}
       >
         {/* LCD Readout */}
@@ -493,12 +487,9 @@ export function DispatchTile3D({
 }) {
   return (
     <div
-      className={`group/disp relative mx-auto select-none flex items-center justify-center ${
+      className={`group/disp relative mx-auto select-none flex items-center justify-center [contain:layout_style] ${
         compact ? "w-[92px] h-[78px]" : "w-[108px] h-[96px]"
       }`}
-      style={{
-        filter: "drop-shadow(0 10px 13px rgba(15, 23, 42, 0.14))",
-      }}
     >
       <div
         className={`rounded-[18px] overflow-hidden flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/disp:-translate-y-1 ${
@@ -507,7 +498,7 @@ export function DispatchTile3D({
         style={{
           background: "linear-gradient(180deg, #FFFFFF 0%, #EAECEF 100%)",
           boxShadow:
-            "inset 0 1.5px 1px #FFFFFF, inset 0 -2.5px 4px rgba(15,23,42,0.12), 0 0 0 1px rgba(15,23,42,0.06)",
+            "inset 0 1.5px 1px #FFFFFF, inset 0 -2.5px 4px rgba(15,23,42,0.12), 0 0 0 1px rgba(15,23,42,0.06), 0 10px 16px -6px rgba(15,23,42,0.16)",
         }}
       >
         {/* Top Crimson-Coral Studio Crown */}

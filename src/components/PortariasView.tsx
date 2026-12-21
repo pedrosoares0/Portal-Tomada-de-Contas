@@ -193,7 +193,7 @@ const getDeadlineStats = (dataTomadaStr: string) => {
   let title = "Prazo Regular";
 
   if (isOverdue) {
-    colorClass = "bg-red-50/90 border-red-500/15 text-red-800 animate-pulse";
+    colorClass = "bg-red-50/90 border-red-500/15 text-red-800";
     progressColor = "bg-red-600";
     title = "Prazo Excedido!";
   } else if (elapsed > 150) {
@@ -217,7 +217,7 @@ const getDeadlineStats = (dataTomadaStr: string) => {
   };
 };
 
-export default function PortariasView() {
+function PortariasViewInner({ isActive = true }: { isActive?: boolean }) {
   const { sheetData, localEdits, updateRecord, isLoading, activeCommissionFilter, toggleCommissionFilter } = useApp();
 
   // Local state
@@ -498,7 +498,7 @@ export default function PortariasView() {
 
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1">
-      {mounted && typeof document !== "undefined" && document.getElementById("topbar-actions-slot") && createPortal(
+      {isActive && mounted && typeof document !== "undefined" && document.getElementById("topbar-actions-slot") && createPortal(
         <div className="flex items-center gap-2 flex-shrink-0">
           {/* Search bar input */}
           <div className="relative w-44 sm:w-56">
@@ -1117,3 +1117,6 @@ export default function PortariasView() {
     </div>
   );
 }
+
+const PortariasView = React.memo(PortariasViewInner);
+export default PortariasView;

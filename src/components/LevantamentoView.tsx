@@ -233,7 +233,7 @@ function ordenarEFiltrarFaixaConvenios(
   });
 }
 
-export default function LevantamentoView() {
+function LevantamentoViewInner({ isActive = true }: { isActive?: boolean }) {
   const [mounted, setMounted] = useState(false);
   const [paginaAtiva, setPaginaAtiva] = useState<PaginaRelatorio>("convenios");
   const [abasMontadas, setAbasMontadas] = useState<Record<PaginaRelatorio, boolean>>({
@@ -246,10 +246,6 @@ export default function LevantamentoView() {
 
   useEffect(() => {
     setMounted(true);
-    const timer = window.setTimeout(() => {
-      setAbasMontadas({ convenios: true, associacoes: true, prd: true });
-    }, 350);
-    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -723,7 +719,7 @@ export default function LevantamentoView() {
 
   return (
     <div className="custom-scrollbar flex flex-1 min-h-0 flex-col overflow-y-auto pr-1">
-      {topbarSlot &&
+      {isActive && topbarSlot &&
         createPortal(
           <div className="no-print flex items-center gap-2 flex-nowrap">
             <PillNav
@@ -1014,3 +1010,6 @@ export default function LevantamentoView() {
     </div>
   );
 }
+
+const LevantamentoView = React.memo(LevantamentoViewInner);
+export default LevantamentoView;

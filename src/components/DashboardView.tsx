@@ -37,7 +37,7 @@ const YEAR_OPTIONS = [
   { id: "2020-2016", label: "2020 – 2016" },
 ];
 
-export default function DashboardView() {
+function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
   const {
     sheetData,
     mergedData,
@@ -413,7 +413,7 @@ export default function DashboardView() {
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-3.5 select-none">
-      {topbarSlot &&
+      {isActive && topbarSlot &&
         createPortal(
           <div className="flex items-center gap-2">
             <select
@@ -584,7 +584,11 @@ export default function DashboardView() {
                       >
                         <div
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-1 top-[2px] h-[5px] rounded-full bg-white/40 blur-[1.5px]"
+                          className="pointer-events-none absolute inset-x-1 top-[2px] h-[5px] rounded-full"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 100%)",
+                          }}
                         />
                         <svg className="absolute inset-0 w-full h-full">
                           <rect width="100%" height="100%" fill="url(#zentra-hatch-blue)" />
@@ -702,13 +706,13 @@ export default function DashboardView() {
               <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#18913B]" strokeWidth={2.6} />
               </span>
-              <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] truncate">
+              <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.12)] truncate">
                 Conclusão
               </span>
             </div>
 
             <div className="my-1">
-              <span className="block text-[31px] font-black tracking-[-0.025em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.14)]">
+              <span className="block text-[31px] font-black tracking-[-0.025em] text-white tabular-nums leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.14)]">
                 {stats.finalizadasPercent}%
               </span>
               <span className="mt-1 block text-[11px] font-bold text-white/90 tabular-nums">
@@ -761,7 +765,7 @@ export default function DashboardView() {
                 <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                   <Clock className="h-3.5 w-3.5 text-[#1C58E0]" strokeWidth={2.6} />
                 </span>
-                <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] truncate">
+                <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.12)] truncate">
                   Média
                 </span>
               </div>
@@ -1055,7 +1059,7 @@ export default function DashboardView() {
             {/* Hero Count */}
             <div className="my-2 flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-2">
-                <span className="text-[32px] font-black tracking-[-0.025em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.14)]">
+                <span className="text-[32px] font-black tracking-[-0.025em] text-white tabular-nums leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.14)]">
                   {prefeiturasAlertas.total}
                 </span>
                 <span className="text-[12px] font-bold text-white/90">
@@ -1163,3 +1167,6 @@ export default function DashboardView() {
     </div>
   );
 }
+
+const DashboardView = React.memo(DashboardViewInner);
+export default DashboardView;

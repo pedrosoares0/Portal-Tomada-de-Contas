@@ -106,7 +106,7 @@ export function PrdTable({
 
   return (
     <div className="surface-card overflow-hidden rounded-2xl">
-      <div className="custom-scrollbar max-h-[60vh] overflow-auto">
+      <div className="custom-scrollbar max-h-[60vh] overflow-auto [contain:layout_style]">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-black/[0.08] bg-[#FBFBFD]">

@@ -203,10 +203,7 @@ export function SoftKpiCard({
             >
               <Icon
                 className="h-3.5 w-3.5"
-                style={{
-                  color: s.iconColor,
-                  filter: isLight ? undefined : "drop-shadow(0 1px 1px rgba(0,0,0,0.16))",
-                }}
+                style={{ color: s.iconColor }}
                 strokeWidth={2.6}
               />
             </span>
@@ -214,7 +211,7 @@ export function SoftKpiCard({
               className={`line-clamp-2 min-w-0 flex-1 text-[10px] leading-tight font-extrabold tracking-[0.04em] uppercase sm:text-[11.5px] sm:leading-normal ${
                 isLight
                   ? "text-[#3A3A3C]"
-                  : "text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.10)]"
+                  : "text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.10)]"
               }`}
             >
               {label}
@@ -240,7 +237,7 @@ export function SoftKpiCard({
           <AnimatedNumber
             value={value}
             className={`block text-[36px] leading-none font-black tracking-[-0.02em] tabular-nums sm:text-[40px] ${
-              isLight ? "text-[#1D1D1F]" : "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+              isLight ? "text-[#1D1D1F]" : "text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.12)]"
             }`}
           />
           {subtitle && (
@@ -374,10 +371,7 @@ function AllocationGaugeCard({
             <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
               <Clock
                 className="h-3.5 w-3.5"
-                style={{
-                  color: s.iconColor,
-                  filter: "drop-shadow(0 1px 1px rgba(0,0,0,0.16))",
-                }}
+                style={{ color: s.iconColor }}
                 strokeWidth={2.6}
               />
             </span>

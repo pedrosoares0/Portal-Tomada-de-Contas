@@ -97,6 +97,23 @@ const reconcileLocalEdits = (freshSheetData: any[][], currentEdits: LocalEdits):
   return nextEdits;
 };
 
+const getMergedData = (base: any[][], edits: LocalEdits): any[][] => {
+  let merged = base.filter(row => {
+    const convenio = String(row[0]);
+    return !edits.deleted.includes(convenio);
+  });
+
+  merged = merged.map(row => {
+    const convenio = String(row[0]);
+    if (edits.updated[convenio]) {
+      return edits.updated[convenio];
+    }
+    return row;
+  });
+
+  return [...merged, ...edits.added];
+};
+
 const SHEET_URL = "https://docs.google.com/spreadsheets/d/1KAraKreIDk0gdAOMHnBL8fiZll0FaYsej_aHmGBFnUQ/gviz/tq?tqx=out:json";
 
 const AppContext = createContext<AppContextProps | undefined>(undefined);
@@ -173,28 +190,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Save edits to LocalStorage when they change
-  const saveLocalEdits = (newEdits: LocalEdits) => {
+  const saveLocalEdits = useCallback((newEdits: LocalEdits) => {
     setLocalEdits(newEdits);
     localStorage.setItem("sheet_local_edits", JSON.stringify(newEdits));
-  };
+  }, []);
 
-  // Helper to merge sheetData with local edits
-  const getMergedData = (base: any[][], edits: LocalEdits): any[][] => {
-    let merged = base.filter(row => {
-      const convenio = String(row[0]);
-      return !edits.deleted.includes(convenio);
-    });
-
-    merged = merged.map(row => {
-      const convenio = String(row[0]);
-      if (edits.updated[convenio]) {
-        return edits.updated[convenio];
-      }
-      return row;
-    });
-
-    return [...merged, ...edits.added];
-  };
+  // Pre-memoize merged rows so filtering/search never re-merges from scratch
+  const baseMerged = useMemo(
+    () => getMergedData(sheetData, localEdits),
+    [sheetData, localEdits]
+  );
 
   // Sync to Google Sheets via Apps Script Web App
   const triggerBilateralSync = useCallback(async (currentEdits?: LocalEdits, currentData?: any[][]) => {
@@ -288,8 +293,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 localStorage.setItem("sheet_csv_cache", newJson);
               }
               setLocalEdits(current => {
+                if (
+                  current.added.length === 0 &&
+                  current.deleted.length === 0 &&
+                  Object.keys(current.updated).length === 0
+                ) {
+                  return current;
+                }
                 const reconciled = reconcileLocalEdits(finalRows, current);
-                localStorage.setItem("sheet_local_edits", JSON.stringify(reconciled));
+                const prevJson = JSON.stringify(current);
+                const nextJson = JSON.stringify(reconciled);
+                if (prevJson === nextJson) return current;
+                localStorage.setItem("sheet_local_edits", nextJson);
                 return reconciled;
               });
               loaded = true;
@@ -360,11 +375,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activeEl.tagName === "TEXTAREA"
       );
 
-      if (!isEditing) {
-        console.log("Revalidando dados da planilha do Google em segundo plano...");
+      if (!isEditing && !document.hidden) {
         fetchSheetData(true, true);
       }
-    }, 12000); // 12 seconds revalidation window
+    }, 60000); // 60 seconds calm background revalidation window
 
     return () => clearInterval(interval);
   }, [fetchSheetData]);
@@ -472,9 +486,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Compute active merged data filtered by Search and Filters — useMemo instead of useCallback
+  // Compute active merged data filtered by Search and Filters — uses pre-memoized baseMerged
   const filteredData = useMemo(() => {
-    const baseMerged = getMergedData(sheetData, localEdits);
     const cleanQuery = searchQuery.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
     return baseMerged.filter(row => {
@@ -564,45 +577,75 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       return matchSearch && matchFilters && matchCommission && matchYearFolder && matchStatusFolder;
     });
-  }, [sheetData, localEdits, searchQuery, activeFilters, activeCommissionFilter, activeYearFolder, activeStatusFolder]);
+  }, [baseMerged, searchQuery, activeFilters, activeCommissionFilter, activeYearFolder, activeStatusFolder]);
+
+  const contextValue = useMemo<AppContextProps>(
+    () => ({
+      sheetData,
+      mergedData: filteredData,
+      localEdits,
+      isLoading,
+      searchQuery,
+      setSearchQuery,
+      activeCommissionFilter,
+      toggleCommissionFilter,
+      activeFilters,
+      setColumnFilter,
+      activeYearFolder,
+      setActiveYearFolder,
+      activeStatusFolder,
+      setActiveStatusFolder,
+      scriptUrl,
+      saveScriptUrl,
+      activeTab,
+      setActiveTab,
+      isViagensOpen,
+      setIsViagensOpen,
+      isSyncOpen,
+      setIsSyncOpen,
+      viagensData,
+      saveViagensData,
+      addRecord,
+      updateRecord,
+      deleteRecord,
+      fetchSheetData,
+      triggerBilateralSync,
+      showToast,
+      toastMessage,
+      isSyncing,
+    }),
+    [
+      sheetData,
+      filteredData,
+      localEdits,
+      isLoading,
+      searchQuery,
+      activeCommissionFilter,
+      toggleCommissionFilter,
+      activeFilters,
+      setColumnFilter,
+      activeYearFolder,
+      activeStatusFolder,
+      scriptUrl,
+      saveScriptUrl,
+      activeTab,
+      isViagensOpen,
+      isSyncOpen,
+      viagensData,
+      saveViagensData,
+      addRecord,
+      updateRecord,
+      deleteRecord,
+      fetchSheetData,
+      triggerBilateralSync,
+      showToast,
+      toastMessage,
+      isSyncing,
+    ]
+  );
 
   return (
-    <AppContext.Provider
-      value={{
-        sheetData,
-        mergedData: filteredData,
-        localEdits,
-        isLoading,
-        searchQuery,
-        setSearchQuery,
-        activeCommissionFilter,
-        toggleCommissionFilter,
-        activeFilters,
-        setColumnFilter,
-        activeYearFolder,
-        setActiveYearFolder,
-        activeStatusFolder,
-        setActiveStatusFolder,
-        scriptUrl,
-        saveScriptUrl,
-        activeTab,
-        setActiveTab,
-        isViagensOpen,
-        setIsViagensOpen,
-        isSyncOpen,
-        setIsSyncOpen,
-        viagensData,
-        saveViagensData,
-        addRecord,
-        updateRecord,
-        deleteRecord,
-        fetchSheetData,
-        triggerBilateralSync,
-        showToast,
-        toastMessage,
-        isSyncing
-      }}
-    >
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );
