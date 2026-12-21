@@ -186,21 +186,21 @@ export const PEOPLE: PersonData[] = [
     initials: "PS",
     role: "Relator",
     avatar: "/imagens/pedro-icon.jpg",
-    badgeBg: "#E2ECFE",
-    badgeText: "#1E4799",
-    badgeBorder: "#C5D8FC",
-    barClass: "striped-bar-blue",
-    dashAccentFrom: "from-slate-50 to-slate-100/50",
-    dashAccentBorder: "border-slate-200",
-    dashAccentBar: "bg-slate-600",
-    dashAccentText: "text-slate-800",
-    dashAccentDot: "bg-slate-600",
-    dashAccentPill: "bg-slate-100",
-    sideAccentFrom: "#E2ECFE",
-    sideAccentTo: "#C5D8FC",
-    sideAccentBorder: "#93B4FA",
-    sideAccentDot: "#2563EB",
-    sideAccentText: "#1E40AF"
+    badgeBg: "#E6E8EE",
+    badgeText: "#111215",
+    badgeBorder: "#C5C9D3",
+    barClass: "striped-bar-obsidian",
+    dashAccentFrom: "from-zinc-100 to-zinc-200/60",
+    dashAccentBorder: "border-zinc-300",
+    dashAccentBar: "bg-[#141518]",
+    dashAccentText: "text-[#111215]",
+    dashAccentDot: "bg-[#141518]",
+    dashAccentPill: "bg-zinc-200",
+    sideAccentFrom: "#F1F2F6",
+    sideAccentTo: "#E4E6EC",
+    sideAccentBorder: "#9FA5B2",
+    sideAccentDot: "#141518",
+    sideAccentText: "#111215"
   }
 ];
 
@@ -243,9 +243,9 @@ export const getCommissionAvatars = (text: string): CommissionMemberBadge[] => {
       name: "Pedro Soares",
       initials: "PS",
       img: "/imagens/pedro-icon.jpg",
-      bg: "#E2ECFE",
-      text: "#1E4799",
-      border: "#C5D8FC",
+      bg: "#E6E8EE",
+      text: "#111215",
+      border: "#C5C9D3",
     });
   }
   if (n.includes("pablo")) {
