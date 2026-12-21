@@ -755,9 +755,9 @@ export default function DashboardView() {
           className="soft-pillow-card rounded-[20px]! font-nunito min-h-[150px] text-white select-none"
         >
           <div aria-hidden className="soft-pillow-glow" />
-          <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
+          <div className="relative z-10 flex h-full flex-col justify-between p-3">
             <div className="flex items-center justify-between gap-1.5">
-              <div className="flex items-center gap-2 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                   <Clock className="h-3.5 w-3.5 text-[#1C58E0]" strokeWidth={2.6} />
                 </span>
@@ -765,44 +765,40 @@ export default function DashboardView() {
                   Média
                 </span>
               </div>
-              <span className="fb-chip font-nunito! font-bold! text-[10px]! h-[20px]! px-2!">
-                180d
+              <span className="fb-chip font-nunito! font-bold! text-[9.5px]! h-[20px]! px-2! whitespace-nowrap shrink-0">
+                Limite 180
               </span>
             </div>
 
-            <div className="mx-auto relative w-[106px] h-[64px] flex-shrink-0">
-              <svg viewBox="0 0 120 72" className="w-full h-full overflow-visible">
-                {radialTicks.map((t, idx) => (
-                  <line
-                    key={idx}
-                    x1={t.x1}
-                    y1={t.y1}
-                    x2={t.x2}
-                    y2={t.y2}
-                    stroke={t.lit ? "#FFFFFF" : "rgba(255,255,255,0.28)"}
-                    strokeWidth="2.6"
-                    strokeLinecap="round"
-                  />
-                ))}
-                <text
-                  x="60"
-                  y="52"
-                  textAnchor="middle"
-                  className="fill-white font-black tabular-nums"
-                  fontSize="26"
-                >
-                  {stats.averageDays}
-                </text>
-                <text
-                  x="60"
-                  y="65"
-                  textAnchor="middle"
-                  className="fill-white/85 font-bold"
-                  fontSize="9.5"
-                >
-                  dias médios
-                </text>
-              </svg>
+            <div className="flex flex-col items-center">
+              <div className="relative w-[96px] h-[54px] flex-shrink-0">
+                <svg viewBox="0 0 120 68" className="w-full h-full overflow-visible">
+                  {radialTicks.map((t, idx) => (
+                    <line
+                      key={idx}
+                      x1={t.x1}
+                      y1={t.y1}
+                      x2={t.x2}
+                      y2={t.y2}
+                      stroke={t.lit ? "#FFFFFF" : "rgba(255,255,255,0.28)"}
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                    />
+                  ))}
+                  <text
+                    x="60"
+                    y="54"
+                    textAnchor="middle"
+                    className="fill-white font-black tabular-nums"
+                    fontSize="28"
+                  >
+                    {stats.averageDays}
+                  </text>
+                </svg>
+              </div>
+              <span className="mt-0.5 text-[10px] font-bold text-white/90 text-center leading-tight">
+                média de dias para finalizar
+              </span>
             </div>
 
             <div className="flex justify-center">
@@ -813,7 +809,7 @@ export default function DashboardView() {
               >
                 <span className="soft-3d-dot" />
                 <span>
-                  {Math.min(100, Math.round((stats.averageDays / 180) * 100))}% do teto
+                  {Math.min(100, Math.round((stats.averageDays / 180) * 100))}% de aproveitamento
                 </span>
               </span>
             </div>
