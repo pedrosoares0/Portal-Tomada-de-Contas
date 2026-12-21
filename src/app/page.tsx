@@ -21,7 +21,6 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { TAB_LABELS } from "@/lib/utils";
-import { PortalLayersGlyph } from "@/components/Soft3DAssets";
 
 function DashboardContent() {
   const {
@@ -64,9 +63,14 @@ function DashboardContent() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("dashboard")}
-                  className="md:hidden w-7 h-7 rounded-[8px] bg-[#141518] text-white flex items-center justify-center flex-shrink-0 border-0 cursor-pointer"
+                  className="md:hidden w-7 h-7 flex items-center justify-center flex-shrink-0 border-0 bg-transparent p-0 cursor-pointer"
+                  aria-label="Ir para Visão Geral"
                 >
-                  <PortalLayersGlyph className="w-3.5 h-3.5" />
+                  <img
+                    src="/imagens/logo.webp"
+                    alt="Tomada de Contas"
+                    className="w-7 h-7 object-contain drop-shadow-[0_1px_3px_rgba(15,23,42,0.16)]"
+                  />
                 </button>
 
                 <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">

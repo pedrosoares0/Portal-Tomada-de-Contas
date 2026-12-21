@@ -18,7 +18,7 @@ import {
   Plus,
   X,
 } from "lucide-react";
-import { PortalLayersGlyph, MiniFolderIcon } from "@/components/Soft3DAssets";
+import { MiniFolderIcon } from "@/components/Soft3DAssets";
 import { CONVENIOS } from "@/components/levantamento/data/convenios";
 import { ASSOCIACOES } from "@/components/levantamento/data/associacoes";
 
@@ -155,9 +155,11 @@ export default function Sidebar() {
               onClick={() => setActiveTab("dashboard")}
               className="flex items-center gap-2.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer outline-none group"
             >
-              <div className="w-8 h-8 rounded-[9px] bg-[#141518] text-white flex items-center justify-center flex-shrink-0 shadow-[0_2px_5px_rgba(0,0,0,0.16),inset_0_1px_0_rgba(255,255,255,0.18)] group-hover:scale-[1.03] transition-transform">
-                <PortalLayersGlyph className="w-4 h-4" />
-              </div>
+              <img
+                src="/imagens/logo.webp"
+                alt="Tomada de Contas"
+                className="w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_2px_5px_rgba(15,23,42,0.18)] group-hover:scale-[1.04] transition-transform"
+              />
               <div className="flex flex-col min-w-0 leading-tight">
                 <span className="text-[13px] font-semibold text-[#111215] tracking-[-0.015em] truncate">
                   Tomada de Contas

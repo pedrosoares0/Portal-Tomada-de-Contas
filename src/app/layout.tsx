@@ -24,7 +24,11 @@ export const metadata: Metadata = {
   title: "Portal • Tomada de Contas Especial — CAR",
   description: "Sistema Executivo de Controle de Tomada de Contas e Levantamento Mensal — CAR / SDR",
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/favicon.png?v=2", type: "image/png" },
+    ],
+    shortcut: "/favicon.png?v=2",
+    apple: "/favicon.png?v=2",
   },
 };
 

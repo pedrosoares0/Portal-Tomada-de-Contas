@@ -1183,13 +1183,13 @@ export type GlassReveal21stProps = Omit<GlassIconRevealProps, "logo">;
 export function GlassReveal21st({ tuning, ...props }: GlassReveal21stProps) {
   return (
     <GlassIconReveal
-      logo="/imagens/logo-intro.webp"
+      logo="/imagens/logo-intro.webp?v=2"
       label="Portal Tomada de Contas"
       look="light"
-      background="#f2f4f8"
+      background="#f4f5f8"
       originalColors
-      logoScale={0.66}
-      finalScale={0.78}
+      logoScale={0.72}
+      finalScale={0.84}
       {...props}
       tuning={{
         startZoom: 2.35,
@@ -1242,14 +1242,14 @@ export function LogoIntroOverlay({ visivel, onFinalizar }: LogoIntroOverlayProps
           aria-label="Carregando Portal Tomada de Contas"
         >
           <GlassIconReveal
-            logo="/imagens/logo-intro.webp"
+            logo="/imagens/logo-intro.webp?v=2"
             label="Tomada de Contas Especial"
             look="light"
             background="#f4f5f8"
             originalColors
             tileSize={244}
-            logoScale={0.66}
-            finalScale={0.78}
+            logoScale={0.72}
+            finalScale={0.84}
             loop={false}
             speed={1.4}
             tuning={{
