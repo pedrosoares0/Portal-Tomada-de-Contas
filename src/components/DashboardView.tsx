@@ -5,13 +5,25 @@ import { createPortal } from "react-dom";
 import { useApp } from "@/context/AppContext";
 import {
   ArrowUpRight,
+  Building2,
+  CheckCircle2,
+  Clock,
   Plus,
   RefreshCw,
   RotateCcw,
 } from "lucide-react";
-import { parseDate, parseFinalizationDate, PEOPLE, getCellDisplayValue } from "@/lib/utils";
+import {
+  parseDate,
+  parseFinalizationDate,
+  PEOPLE,
+  getCellDisplayValue,
+  getCommissionAvatars,
+} from "@/lib/utils";
 import { Folder3D, ChartTile3D, DispatchTile3D } from "@/components/Soft3DAssets";
-import { obterConveniosAtualizados } from "@/components/levantamento/data/convenios";
+import {
+  formatarTermo,
+  obterConveniosAtualizados,
+} from "@/components/levantamento/data/convenios";
 import { obterAssociacoesAtualizadas } from "@/components/levantamento/data/associacoes";
 
 const YEAR_OPTIONS = [
@@ -31,6 +43,7 @@ export default function DashboardView() {
     mergedData,
     localEdits,
     searchQuery,
+    setSearchQuery,
     activeCommissionFilter,
     toggleCommissionFilter,
     activeFilters,
@@ -53,12 +66,39 @@ export default function DashboardView() {
 
   const currentDate = useMemo(() => new Date(), []);
 
-  // Live Levantamento Mensal total count for the 3D chart button badge
-  const levantamentoTotal = useMemo(() => {
-    const prefs = obterConveniosAtualizados(currentDate);
-    const assocs = obterAssociacoesAtualizadas(currentDate);
-    return prefs.length + assocs.length;
+  // Live Levantamento Mensal data: Prefeituras & Consórcios alerts + total count for 3D chart button
+  const prefeiturasAlertas = useMemo(() => {
+    const lista = obterConveniosAtualizados(currentDate);
+    const prefeituras = lista.filter((c) => c.tipo === "Prefeitura").length;
+    const consorcios = lista.filter((c) => c.tipo === "Consórcio").length;
+    const mais90 = lista.filter((c) => c.faixaPrazo === "vermelho").length;
+    const de30a89 = lista.filter(
+      (c) => c.faixaPrazo === "laranja" || c.faixaPrazo === "amarelo"
+    ).length;
+    const menos30 = lista.filter((c) => c.faixaPrazo === "verde").length;
+    const maiorAtraso = lista.reduce(
+      (top, cur) => (!top || cur.prazo > top.prazo ? cur : top),
+      null as (typeof lista)[number] | null
+    );
+    const total = lista.length;
+    return {
+      total,
+      prefeituras,
+      consorcios,
+      mais90,
+      de30a89,
+      menos30,
+      pctMais90: total > 0 ? Math.round((mais90 / total) * 100) : 0,
+      pct30a89: total > 0 ? Math.round((de30a89 / total) * 100) : 0,
+      pctMenos30: total > 0 ? Math.round((menos30 / total) * 100) : 0,
+      maiorAtraso,
+    };
   }, [currentDate]);
+
+  const levantamentoTotal = useMemo(() => {
+    const assocs = obterAssociacoesAtualizadas(currentDate);
+    return prefeiturasAlertas.total + assocs.length;
+  }, [currentDate, prefeiturasAlertas.total]);
 
   // Base merged Google Sheet data without year filter
   const baseMergedData = useMemo(() => {
@@ -285,22 +325,67 @@ export default function DashboardView() {
     }));
   }, [coreFilteredData]);
 
-  // Bevel 30-tick compact radial dial geometry for Average Days vs 180d legal limit
+  // Radar de Pendentes (somente 2025 e 2026 em diante) ordenados por urgência de prazo (180d)
+  const pendingRadar2025Plus = useMemo(() => {
+    const nowMs = currentDate.getTime();
+    const items: {
+      id: string;
+      convenio: string;
+      municipio: string;
+      entidade: string;
+      ano: string;
+      elapsedDays: number;
+      avatars: ReturnType<typeof getCommissionAvatars>;
+    }[] = [];
+
+    coreFilteredData.forEach((row) => {
+      if (!row || !Array.isArray(row) || row.length < 10) return;
+      const anoStr = String(row[8] || "").trim();
+      const anoNum = parseInt(anoStr, 10);
+      if (isNaN(anoNum) || anoNum < 2025) return;
+
+      const andamento = String(row[9] || "Pendente").trim().toLowerCase();
+      const isFinalized = andamento.includes("finalizado") || andamento.includes("concluido");
+      if (isFinalized) return;
+
+      const dataTomada = parseDate(String(row[7] || ""));
+      const dataVigencia = parseDate(String(row[5] || ""));
+      const refDate = dataTomada || dataVigencia;
+      const elapsedDays = refDate
+        ? Math.max(0, Math.ceil((nowMs - refDate.getTime()) / (1000 * 60 * 60 * 24)))
+        : 0;
+
+      items.push({
+        id: String(row[0] || `${anoStr}-${items.length}`),
+        convenio: String(row[0] || "—").trim(),
+        municipio: String(row[2] || "—").trim(),
+        entidade: String(row[3] || "—").trim(),
+        ano: anoStr,
+        elapsedDays,
+        avatars: getCommissionAvatars(String(row[12] || row[11] || "")),
+      });
+    });
+
+    items.sort((a, b) => b.elapsedDays - a.elapsedDays);
+    return items;
+  }, [coreFilteredData, currentDate]);
+
+  // Bevel 26-tick compact radial dial geometry for Average Days vs 180d legal limit
   const radialTicks = useMemo(() => {
-    const count = 30;
+    const count = 26;
     const ratio = Math.min(1, Math.max(0, stats.averageDays / 180));
     return Array.from({ length: count + 1 }, (_, i) => {
       const f = i / count;
       const deg = -200 + f * 220;
       const rad = (deg * Math.PI) / 180;
-      const rOut = 44;
-      const rIn = i % 6 === 0 ? 34.5 : 37.5;
+      const rOut = 42;
+      const rIn = i % 5 === 0 ? 33 : 36;
       const lit = stats.averageDays > 0 && f <= ratio;
       return {
         x1: 60 + rOut * Math.cos(rad),
-        y1: 56 + rOut * Math.sin(rad),
+        y1: 54 + rOut * Math.sin(rad),
         x2: 60 + rIn * Math.cos(rad),
-        y2: 56 + rIn * Math.sin(rad),
+        y2: 54 + rIn * Math.sin(rad),
         lit,
       };
     });
@@ -373,7 +458,7 @@ export default function DashboardView() {
               setActiveYearFolder("all");
               if (activeCommissionFilter) toggleCommissionFilter(null);
             }}
-            className="btn-ceramic h-7 px-2.5 rounded-full inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#525866] cursor-pointer"
+            className="soft-3d-pill pill-slate py-1 px-3 text-[11px] cursor-pointer active:scale-[0.97] transition-transform"
           >
             <RotateCcw className="w-3 h-3" />
             <span>
@@ -393,8 +478,8 @@ export default function DashboardView() {
       {/* Row 1: Volume por Ano + Relatorias e Comissões */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
         {/* Left: Clean Apple/Zentra Soft-3D Wide Blue Column Chart */}
-        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[280px]">
-          <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[252px]">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
             <div>
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
                 Volume por Ano
@@ -406,7 +491,7 @@ export default function DashboardView() {
             <button
               type="button"
               onClick={() => setActiveTab("inicio")}
-              className="btn-ceramic h-7 px-2.5 rounded-full inline-flex items-center gap-1 text-[11px] font-medium text-[#525866] cursor-pointer"
+              className="soft-3d-pill pill-slate text-[11px] py-1 px-2.5 cursor-pointer hover:brightness-[0.98] active:scale-[0.97] transition-transform"
             >
               <span>Ver planilha</span>
               <ArrowUpRight className="w-3 h-3" />
@@ -443,7 +528,7 @@ export default function DashboardView() {
                 const isHovered = hoveredBarIdx === idx;
                 const highlighted = isSelected || isHovered;
                 const dimmed = activeYearFolder !== "all" && !highlighted;
-                const barHeightPx = Math.max(18, Math.round((col.heightPct / 100) * 144));
+                const barHeightPx = Math.max(16, Math.round((col.heightPct / 100) * 124));
 
                 return (
                   <button
@@ -460,7 +545,7 @@ export default function DashboardView() {
                     }`}
                   >
                     {/* Fixed bar lane so bars never overflow onto axis labels */}
-                    <div className="w-full h-[170px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
+                    <div className="w-full h-[148px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
                       <span
                         className={`mb-1.5 text-[12.5px] font-bold tabular-nums leading-none transition-colors ${
                           highlighted ? "text-[#111215]" : "text-[#525866]"
@@ -515,7 +600,7 @@ export default function DashboardView() {
         </div>
 
         {/* Right: Relatorias e Comissões */}
-        <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[280px]">
+        <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[252px]">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
@@ -582,96 +667,142 @@ export default function DashboardView() {
         </div>
       </section>
 
-      {/* Row 2: Single Unified Horizontal Strip — 2 Compact KPIs + 4 Soft-3D Module Buttons (Equal Size & Height) */}
+      {/* Row 2: Single Unified Horizontal Strip — 2 Matching Soft-3D Pillow KPIs + 4 Soft-3D Module Buttons */}
       <section
         aria-label="Indicadores e acesso rápido"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch pb-1"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch"
       >
-        {/* Tile 1: Compact Velvet Sage-Emerald Conclusion Card */}
-        <div className="velvet-emerald-card p-3.5 flex flex-col justify-between min-h-[150px]">
-          <span className="text-[11.5px] font-semibold text-white/95 tracking-[-0.01em] leading-tight">
-            Índice de Conclusão
-          </span>
+        {/* Tile 1: Soft-3D Emerald Pillow — Índice de Conclusão */}
+        <div
+          style={{
+            background: "linear-gradient(180deg, #42CF6B 0%, #1A993F 100%)",
+            boxShadow:
+              "0 0 24px 3px rgba(26, 153, 63, 0.22), 0 10px 22px -10px rgba(26, 153, 63, 0.28)",
+          }}
+          className="soft-pillow-card rounded-[20px]! font-nunito min-h-[150px] text-white select-none"
+        >
+          <div aria-hidden className="soft-pillow-glow" />
+          <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
+            <div className="flex items-center gap-2">
+              <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#18913B]" strokeWidth={2.6} />
+              </span>
+              <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] truncate">
+                Conclusão
+              </span>
+            </div>
 
-          <div className="my-1">
-            <span className="block text-[30px] font-bold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
-              {stats.finalizadasPercent}%
-            </span>
-            <span className="mt-1 block text-[11px] font-medium text-white/90 tabular-nums">
-              {stats.total} no total
-            </span>
-          </div>
+            <div className="my-1">
+              <span className="block text-[31px] font-black tracking-[-0.025em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.14)]">
+                {stats.finalizadasPercent}%
+              </span>
+              <span className="mt-1 block text-[11px] font-bold text-white/90 tabular-nums">
+                {stats.total} no total
+              </span>
+            </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveStatusFolder("finalized");
-                setActiveTab("inicio");
-              }}
-              className="flex-1 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#156839] shadow-[0_2px_6px_rgba(15,23,42,0.08)] border-0 cursor-pointer hover:bg-white transition-colors tabular-nums whitespace-nowrap text-center"
-              title="Ver processos concluídos"
-            >
-              {stats.finalizadas} concl.
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveStatusFolder("pending");
-                setActiveTab("inicio");
-              }}
-              className="flex-1 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#B45309] shadow-[0_2px_6px_rgba(15,23,42,0.08)] border-0 cursor-pointer hover:bg-white transition-colors tabular-nums whitespace-nowrap text-center"
-              title="Ver processos em aberto"
-            >
-              {stats.pendentes} abertos
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveStatusFolder("finalized");
+                  setActiveTab("inicio");
+                }}
+                className="soft-3d-pill pill-emerald flex-1 justify-center py-0.5 px-1.5 text-[10px] cursor-pointer active:scale-[0.97] transition-transform"
+                title="Ver processos concluídos"
+              >
+                <span className="soft-3d-dot" />
+                <span>{stats.finalizadas}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveStatusFolder("pending");
+                  setActiveTab("inicio");
+                }}
+                className="soft-3d-pill pill-amber flex-1 justify-center py-0.5 px-1.5 text-[10px] cursor-pointer active:scale-[0.97] transition-transform"
+                title="Ver processos em aberto"
+              >
+                <span className="soft-3d-dot" />
+                <span>{stats.pendentes} abertos</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Tile 2: Compact Bevel Média para Conclusão Card */}
-        <div className="surface-card p-3.5 flex flex-col items-center justify-between text-center min-h-[150px]">
-          <h2 className="text-[11.5px] font-semibold text-[#111215] tracking-[-0.01em] leading-tight">
-            Média p/ Conclusão
-          </h2>
+        {/* Tile 2: Soft-3D Cobalt Pillow — Média p/ Conclusão (matching inner glow!) */}
+        <div
+          style={{
+            background: "linear-gradient(180deg, #4C8DFF 0%, #1C58E0 100%)",
+            boxShadow:
+              "0 0 24px 3px rgba(28, 88, 224, 0.22), 0 10px 22px -10px rgba(28, 88, 224, 0.28)",
+          }}
+          className="soft-pillow-card rounded-[20px]! font-nunito min-h-[150px] text-white select-none"
+        >
+          <div aria-hidden className="soft-pillow-glow" />
+          <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
+            <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+                  <Clock className="h-3.5 w-3.5 text-[#1C58E0]" strokeWidth={2.6} />
+                </span>
+                <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)] truncate">
+                  Média
+                </span>
+              </div>
+              <span className="fb-chip font-nunito! font-bold! text-[10px]! h-[20px]! px-2!">
+                180d
+              </span>
+            </div>
 
-          <div className="relative w-[112px] h-[72px] flex-shrink-0">
-            <svg viewBox="0 0 120 76" className="w-full h-full overflow-visible">
-              {radialTicks.map((t, idx) => (
-                <line
-                  key={idx}
-                  x1={t.x1}
-                  y1={t.y1}
-                  x2={t.x2}
-                  y2={t.y2}
-                  stroke={t.lit ? "#2563EB" : "#E4E7EE"}
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              ))}
-              <text
-                x="60"
-                y="54"
-                textAnchor="middle"
-                className="fill-[#111215] font-bold tabular-nums"
-                fontSize="26"
+            <div className="mx-auto relative w-[106px] h-[64px] flex-shrink-0">
+              <svg viewBox="0 0 120 72" className="w-full h-full overflow-visible">
+                {radialTicks.map((t, idx) => (
+                  <line
+                    key={idx}
+                    x1={t.x1}
+                    y1={t.y1}
+                    x2={t.x2}
+                    y2={t.y2}
+                    stroke={t.lit ? "#FFFFFF" : "rgba(255,255,255,0.28)"}
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                  />
+                ))}
+                <text
+                  x="60"
+                  y="52"
+                  textAnchor="middle"
+                  className="fill-white font-black tabular-nums"
+                  fontSize="26"
+                >
+                  {stats.averageDays}
+                </text>
+                <text
+                  x="60"
+                  y="65"
+                  textAnchor="middle"
+                  className="fill-white/85 font-bold"
+                  fontSize="9.5"
+                >
+                  dias médios
+                </text>
+              </svg>
+            </div>
+
+            <div className="flex justify-center">
+              <span
+                className={`soft-3d-pill ${
+                  stats.averageDays <= 180 ? "pill-blue" : "pill-crimson"
+                } py-0.5 px-2.5 text-[10px]`}
               >
-                {stats.averageDays}
-              </text>
-              <text
-                x="60"
-                y="68"
-                textAnchor="middle"
-                className="fill-[#7C828F] font-semibold"
-                fontSize="9.5"
-              >
-                dias
-              </text>
-            </svg>
+                <span className="soft-3d-dot" />
+                <span>
+                  {Math.min(100, Math.round((stats.averageDays / 180) * 100))}% do teto
+                </span>
+              </span>
+            </div>
           </div>
-
-          <span className="text-[10.5px] font-medium text-[#7C828F] tabular-nums">
-            Teto legal: 180d
-          </span>
         </div>
 
         {/* Tile 3: Base de Processos */}
@@ -735,6 +866,264 @@ export default function DashboardView() {
             Relação de Viagens
           </span>
         </button>
+      </section>
+
+      {/* Row 3: Radar de Pendentes (2025+) + Alertas de Prefeituras e Consórcios */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch pb-1">
+        {/* Left 7 Cols: Radar de Pendentes (somente 2025 e 2026+) */}
+        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[218px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em] truncate">
+                Radar de Pendentes
+              </h2>
+              <span className="soft-3d-pill pill-amber text-[10.5px] py-0.5 px-2.5 tabular-nums">
+                <span className="soft-3d-dot" />
+                <span>{pendingRadar2025Plus.length} de 2025+</span>
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveYearFolder("all");
+                setActiveStatusFolder("pending");
+                setActiveTab("inicio");
+              }}
+              className="soft-3d-pill pill-slate text-[10.5px] py-0.5 px-2.5 cursor-pointer hover:brightness-[0.98] active:scale-[0.97] transition-transform"
+            >
+              <span>Ver pendentes</span>
+              <ArrowUpRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          {pendingRadar2025Plus.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-6 text-center gap-2">
+              <span className="soft-3d-pill pill-emerald text-[11.5px] py-1 px-3">
+                <span className="soft-3d-dot" />
+                <span>Nenhuma tomada pendente de 2025 em diante</span>
+              </span>
+            </div>
+          ) : (
+            <div className="flex flex-col divide-y divide-[#F1F2F6] flex-1">
+              {pendingRadar2025Plus.slice(0, 4).map((item) => {
+                const pillTone =
+                  item.elapsedDays > 180
+                    ? "pill-crimson"
+                    : item.elapsedDays >= 120
+                      ? "pill-orange"
+                      : "pill-emerald";
+                const prazoText =
+                  item.elapsedDays > 180
+                    ? `${item.elapsedDays}d · +${item.elapsedDays - 180}d`
+                    : `${item.elapsedDays}d / 180d`;
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveYearFolder("all");
+                      setActiveStatusFolder("all");
+                      setSearchQuery(item.convenio);
+                      setActiveTab("inicio");
+                    }}
+                    className="group w-full flex items-center justify-between gap-3 py-2 px-1.5 -mx-1.5 rounded-[10px] hover:bg-[#F7F8FB] transition-colors text-left bg-transparent border-0 cursor-pointer outline-none"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span className="soft-3d-pill pill-slate font-geist-mono text-[10.5px] py-0.5 px-2 shrink-0">
+                        {item.convenio}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[12.5px] font-semibold text-[#111215] truncate leading-snug">
+                          {item.municipio}
+                          <span className="font-normal text-[#7C828F]"> · {item.entidade}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="hidden sm:inline-flex soft-3d-pill pill-slate text-[10px] py-0.5 px-2 tabular-nums">
+                        {item.ano}
+                      </span>
+
+                      {item.avatars.length > 0 && (
+                        <div className="flex items-center -space-x-1.5">
+                          {item.avatars.slice(0, 2).map((av) => (
+                            <span
+                              key={av.name}
+                              title={av.name}
+                              className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white p-[1px] ring-1 ring-black/[0.08] shadow-2xs overflow-hidden"
+                            >
+                              <img
+                                src={av.img}
+                                alt={av.name}
+                                className="h-full w-full object-contain rounded-full"
+                              />
+                            </span>
+                          ))}
+                        </div>
+                      )}
+
+                      <span className={`soft-3d-pill ${pillTone} text-[10.5px] py-0.5 px-2.5 tabular-nums`}>
+                        <span className="soft-3d-dot" />
+                        <span>{prazoText}</span>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+
+              {pendingRadar2025Plus.length > 4 && (
+                <div className="pt-2 flex items-center justify-between text-[11px] text-[#7C828F]">
+                  <span>
+                    Exibindo os 4 mais urgentes de{" "}
+                    <strong className="text-[#111215] font-semibold tabular-nums">
+                      {pendingRadar2025Plus.length}
+                    </strong>{" "}
+                    em aberto (2025–2026)
+                  </span>
+                  <span className="text-[#525866] font-medium">Clique em um processo para abrir</span>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Right 5 Cols: Soft-3D Dark Graphite Pillow — Alertas Prefeituras e Consórcios */}
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => setActiveTab("levantamento")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setActiveTab("levantamento");
+            }
+          }}
+          style={{
+            background: "linear-gradient(180deg, #5F687B 0%, #363D4B 100%)",
+            boxShadow:
+              "0 0 24px 3px rgba(57, 64, 78, 0.18), 0 10px 24px -10px rgba(57, 64, 78, 0.28)",
+          }}
+          className="soft-pillow-card rounded-[20px]! font-nunito lg:col-span-5 text-white select-none cursor-pointer group min-h-[218px]"
+        >
+          <div aria-hidden className="soft-pillow-glow" />
+
+          <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:px-5">
+            {/* Header */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
+                  <Building2 className="h-3.5 w-3.5 text-[#363D4B]" strokeWidth={2.5} />
+                </span>
+                <span className="text-[11.5px] font-extrabold tracking-[0.04em] uppercase text-white truncate">
+                  Prefeituras e Consórcios
+                </span>
+              </div>
+
+              <span className="fb-chip font-nunito! font-bold! group-hover:bg-white/25! transition-colors inline-flex items-center gap-1">
+                <span>Levantamento</span>
+                <ArrowUpRight className="w-3 h-3" />
+              </span>
+            </div>
+
+            {/* Hero Count */}
+            <div className="my-2 flex items-baseline justify-between gap-2">
+              <div className="flex items-baseline gap-2">
+                <span className="text-[34px] font-black tracking-[-0.025em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
+                  {prefeiturasAlertas.total}
+                </span>
+                <span className="text-[12px] font-bold text-white/85">
+                  vencidos sem tomada
+                </span>
+              </div>
+              <span className="text-[11px] font-bold text-white/70 tabular-nums whitespace-nowrap">
+                {prefeiturasAlertas.prefeituras} Pref. · {prefeiturasAlertas.consorcios} Cons.
+              </span>
+            </div>
+
+            {/* 3 Soft-3D Mini Colored Breakdown Tiles */}
+            <div className="grid grid-cols-3 gap-2">
+              <div
+                style={{
+                  background: "linear-gradient(180deg, #F66368 0%, #CE2B33 100%)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.3)",
+                }}
+                className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
+              >
+                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/90">
+                  &gt; 90 dias
+                </span>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="text-[20px] font-black leading-none tabular-nums">
+                    {prefeiturasAlertas.mais90}
+                  </span>
+                  <span className="text-[10px] font-bold text-white/85 tabular-nums">
+                    {prefeiturasAlertas.pctMais90}%
+                  </span>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: "linear-gradient(180deg, #FFAD42 0%, #DE7409 100%)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.3)",
+                }}
+                className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
+              >
+                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/90">
+                  30–89 dias
+                </span>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="text-[20px] font-black leading-none tabular-nums">
+                    {prefeiturasAlertas.de30a89}
+                  </span>
+                  <span className="text-[10px] font-bold text-white/85 tabular-nums">
+                    {prefeiturasAlertas.pct30a89}%
+                  </span>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  background: "linear-gradient(180deg, #42CF6B 0%, #1A993F 100%)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.3)",
+                }}
+                className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
+              >
+                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/90">
+                  &lt; 30 dias
+                </span>
+                <div className="mt-1 flex items-baseline justify-between">
+                  <span className="text-[20px] font-black leading-none tabular-nums">
+                    {prefeiturasAlertas.menos30}
+                  </span>
+                  <span className="text-[10px] font-bold text-white/85 tabular-nums">
+                    {prefeiturasAlertas.pctMenos30}%
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Most Overdue Highlight */}
+            {prefeiturasAlertas.maiorAtraso && (
+              <div className="mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
+                <span className="truncate text-white/85 font-semibold">
+                  Maior atraso:{" "}
+                  <strong className="text-white font-extrabold">
+                    {prefeiturasAlertas.maiorAtraso.municipio}
+                  </strong>{" "}
+                  ({formatarTermo(prefeiturasAlertas.maiorAtraso.instrumento)})
+                </span>
+                <span className="soft-3d-pill pill-crimson text-[10px] py-0.5 px-2 shrink-0 tabular-nums">
+                  <span className="soft-3d-dot" />
+                  <span>{prefeiturasAlertas.maiorAtraso.prazo}d</span>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
       </section>
     </div>
   );
