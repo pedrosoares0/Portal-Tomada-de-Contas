@@ -6,28 +6,48 @@ import type { FaixaPrazo, TipoConvenente } from "@/types/levantamento";
 export const FAIXA_STYLES: Record<
   FaixaPrazo,
   {
-    pillVariant: string;
+    dot: string;
+    bar: string;
+    pillBg: string;
+    pillText: string;
+    activeRing: string;
     shortLabel: string;
     rangeLabel: string;
   }
 > = {
   vermelho: {
-    pillVariant: "pill-crimson",
+    dot: "bg-[#FF3B30]",
+    bar: "bg-[#FF3B30]",
+    pillBg: "bg-[#FF3B30]/10",
+    pillText: "text-[#C41E14]",
+    activeRing: "ring-2 ring-[#FF3B30] bg-[#FF3B30]/[0.07]",
     shortLabel: "Crítico",
     rangeLabel: "≥ 90 dias",
   },
   laranja: {
-    pillVariant: "pill-orange",
+    dot: "bg-[#FF9500]",
+    bar: "bg-[#FF9500]",
+    pillBg: "bg-[#FF9500]/12",
+    pillText: "text-[#B25000]",
+    activeRing: "ring-2 ring-[#FF9500] bg-[#FF9500]/[0.08]",
     shortLabel: "Alerta",
     rangeLabel: "60–89 dias",
   },
   amarelo: {
-    pillVariant: "pill-amber",
+    dot: "bg-[#F5B000]",
+    bar: "bg-[#F5B000]",
+    pillBg: "bg-[#FFCC00]/18",
+    pillText: "text-[#875F00]",
+    activeRing: "ring-2 ring-[#E0AE00] bg-[#FFCC00]/[0.12]",
     shortLabel: "Atenção",
     rangeLabel: "30–59 dias",
   },
   verde: {
-    pillVariant: "pill-emerald",
+    dot: "bg-[#34C759]",
+    bar: "bg-[#34C759]",
+    pillBg: "bg-[#34C759]/12",
+    pillText: "text-[#187933]",
+    activeRing: "ring-2 ring-[#34C759] bg-[#34C759]/[0.08]",
     shortLabel: "Recente",
     rangeLabel: "< 30 dias",
   },
@@ -45,13 +65,13 @@ export function PrazoBadge({
   const s = FAIXA_STYLES[faixa];
   return (
     <span
-      className={`soft-3d-pill tabular-nums ${s.pillVariant} ${
-        large ? "px-3.5 py-1.5 text-sm" : "px-2.5 py-1 text-xs"
+      className={`soft-status-pill font-nunito inline-flex items-center justify-end gap-1.5 rounded-full font-bold tabular-nums ${s.pillBg} ${s.pillText} ${
+        large ? "px-3 py-1 text-sm" : "px-2.5 py-1 text-xs"
       }`}
       title={`${s.shortLabel} (${s.rangeLabel})`}
     >
-      <span className="soft-3d-dot" />
-      <span>{prazo}d</span>
+      <span className={`soft-status-dot h-2 w-2 shrink-0 rounded-full ${s.dot}`} />
+      <span>{prazo}</span>
     </span>
   );
 }
@@ -63,17 +83,17 @@ export function TipoBadge({
   tipo: TipoConvenente;
   large?: boolean;
 }) {
-  let variant = "pill-slate";
+  let colorClass = "bg-[#F2F2F7] text-[#3A3A3C]";
   if (tipo === "Consórcio" || tipo === "Cooperativa") {
-    variant = "pill-blue";
+    colorClass = "bg-[#0071E3]/10 text-[#0058B0]";
   } else if (tipo === "Outras") {
-    variant = "pill-teal";
+    colorClass = "bg-[#5856D6]/10 text-[#3E3CB3]";
   }
 
   return (
     <span
-      className={`soft-3d-pill ${variant} ${
-        large ? "px-3 py-1 text-xs" : "px-2.5 py-1 text-[11px]"
+      className={`soft-status-pill font-nunito inline-flex items-center rounded-full font-semibold ${colorClass} ${
+        large ? "px-3 py-1 text-xs" : "px-3 py-1 text-[11px]"
       }`}
     >
       {tipo}
@@ -86,23 +106,22 @@ export function SituacaoFinanceiraBadge({ valor }: { valor: string }) {
     return <span className="text-[#86868B] font-medium select-none">—</span>;
   }
 
-  let variant = "pill-slate";
+  let style = "bg-[#F2F2F7] text-[#3A3A3C]";
   if (valor === "P.C. PARCIAL OK") {
-    variant = "pill-emerald";
+    style = "bg-[#34C759]/10 text-[#1A7431]";
   } else if (valor === "SOLICITADA REGULARIZAÇÃO") {
-    variant = "pill-orange";
+    style = "bg-[#FF9500]/10 text-[#A34E00]";
   } else if (valor.includes("CONVÊNIO PAGO")) {
-    variant = "pill-blue";
+    style = "bg-[#0071E3]/10 text-[#0058B0]";
   } else if (valor.includes("SEM PARECER")) {
-    variant = "pill-amber";
+    style = "bg-[#5856D6]/10 text-[#3E3CB3]";
   }
 
   return (
     <span
       title={valor}
-      className={`soft-3d-pill ${variant} w-[216px] max-w-full justify-center px-3 py-1 text-center text-[10.5px]`}
+      className={`soft-status-pill font-nunito inline-flex h-[28px] w-[216px] items-center justify-center rounded-full px-3 text-center text-[11px] leading-none font-semibold tracking-[0.01em] whitespace-nowrap ${style}`}
     >
-      <span className="soft-3d-dot" />
       <span className="truncate">{valor}</span>
     </span>
   );

@@ -48,12 +48,13 @@ function StatusBadge({ valor }: { valor: string }) {
   const identificado = valor === "Sim";
   return (
     <span
-      className={`soft-3d-pill ${
-        identificado ? "pill-orange" : "pill-slate"
-      } px-2.5 py-1 text-[11px]`}
+      className={`soft-status-pill font-nunito inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+        identificado
+          ? "bg-[#FF9500]/12 text-[#A34E00]"
+          : "bg-[#F2F2F7] text-[#3A3A3C]"
+      }`}
     >
-      <span className="soft-3d-dot" />
-      <span>{textoOuTraco(valor)}</span>
+      {textoOuTraco(valor)}
     </span>
   );
 }
@@ -108,28 +109,28 @@ export function PrdTable({
       <div className="custom-scrollbar max-h-[60vh] overflow-auto">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-[#ECEEF2] bg-[#F8F9FB]">
+            <tr className="border-b border-black/[0.08] bg-[#FBFBFD]">
               {COLUNAS.map((coluna, indice) => {
                 const ativo = campoOrdenacao === coluna.campo;
                 return (
                   <th
                     key={coluna.campo}
                     scope="col"
-                    className={`sticky top-0 z-20 select-none whitespace-nowrap bg-[#F8F9FB] ${coluna.largura} ${
-                      indice === 0 ? "left-0 z-30 shadow-[1px_0_0_rgba(15,23,42,0.05)]" : ""
+                    className={`sticky top-0 z-20 select-none whitespace-nowrap bg-[#FBFBFD] ${coluna.largura} ${
+                      indice === 0 ? "left-0 z-30 shadow-[1px_0_0_rgba(0,0,0,0.05)]" : ""
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => onOrdenar(coluna.campo)}
-                      className="flex w-full items-center gap-1 px-3 py-2.5 text-[11.5px] font-semibold text-[#6B7280] transition-colors hover:text-[#111215] cursor-pointer border-0 bg-transparent outline-none"
+                      className="flex w-full items-center gap-1 px-3 py-3 text-xs font-semibold tracking-wide text-[#6E6E73] uppercase transition-colors hover:text-[#1D1D1F] cursor-pointer border-0 bg-transparent outline-none"
                     >
                       <span>{coluna.titulo}</span>
                       {ativo ? (
                         direcaoOrdenacao === "asc" ? (
-                          <ArrowUp className="h-3 w-3 shrink-0 text-[#111215]" />
+                          <ArrowUp className="h-3 w-3 shrink-0 text-[#0071E3]" />
                         ) : (
-                          <ArrowDown className="h-3 w-3 shrink-0 text-[#111215]" />
+                          <ArrowDown className="h-3 w-3 shrink-0 text-[#0071E3]" />
                         )
                       ) : (
                         <ArrowUpDown className="h-3 w-3 shrink-0 opacity-30" />

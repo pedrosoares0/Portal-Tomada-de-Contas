@@ -65,8 +65,8 @@ export function PrdExecutiveSummary({
   ];
 
   return (
-    <section className="grid grid-cols-1 gap-3 lg:grid-cols-12 xl:grid-cols-6">
-      <div className="grid grid-cols-2 gap-3 lg:col-span-7 xl:contents">
+    <section className="print-summary grid grid-cols-1 gap-2.5 sm:gap-3 lg:grid-cols-12 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-7 xl:contents">
         {indicadores.map((indicador, index) => (
           <SoftKpiCard
             key={indicador.label}
@@ -76,7 +76,7 @@ export function PrdExecutiveSummary({
             value={indicador.value}
             subtitle={indicador.subtitle}
             tone={indicador.tone}
-            className="h-[152px] xl:h-[168px]"
+            className="h-[156px] sm:h-[180px]"
           />
         ))}
       </div>

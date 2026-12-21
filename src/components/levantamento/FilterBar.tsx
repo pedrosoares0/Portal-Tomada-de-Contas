@@ -101,11 +101,12 @@ export function FilterBar({
   return (
     <div className="no-print apple-card rounded-2xl p-2.5 sm:px-3.5 sm:py-3">
       <div className="flex flex-col gap-2.5 2xl:flex-row 2xl:items-center">
+        {/* Esquerda: Controle Segmentado + Busca Instantânea */}
         <div className="flex min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-1 sm:items-center">
           <div
             role="tablist"
             aria-label="Filtrar por tipo de entidade"
-            className="segmented-track hide-scrollbar order-2 inline-flex w-full min-w-0 max-w-full shrink-0 overflow-x-auto rounded-[10px] p-[3px] sm:order-none sm:w-auto sm:overflow-visible"
+            className="hide-scrollbar order-2 inline-flex w-full min-w-0 max-w-full shrink-0 overflow-x-auto rounded-xl bg-[#E8E8ED]/90 p-1 sm:order-none sm:w-auto sm:overflow-visible"
           >
             {opcoesTipo.map((op) => {
               const ativo = tipo === op.valor;
@@ -116,21 +117,21 @@ export function FilterBar({
                   role="tab"
                   aria-selected={ativo}
                   onClick={() => onTipoChange(op.valor)}
-                  className={`relative z-10 flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer border-0 bg-transparent outline-none ${
-                    ativo ? "text-[#15171a]" : "text-[#646a77] hover:text-[#15171a]"
+                  className={`relative z-10 flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer border-0 bg-transparent outline-none ${
+                    ativo ? "text-[#1D1D1F]" : "text-[#515154] hover:text-[#1D1D1F]"
                   }`}
                 >
                   {ativo && (
                     <motion.span
                       layoutId={pillLayoutId}
                       transition={{ type: "spring", bounce: 0.1, duration: 0.32 }}
-                      className="segmented-thumb absolute inset-0 -z-10 rounded-[7px]"
+                      className="absolute inset-0 -z-10 rounded-lg bg-white shadow-[0_1px_3px_rgba(0,0,0,0.10)] ring-1 ring-black/[0.04]"
                     />
                   )}
                   <span>{op.rotulo}</span>
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none ${
-                      ativo ? "bg-[#111215]/8 text-[#111215]" : "text-[#7C828F]"
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none tabular-nums ${
+                      ativo ? "bg-black/[0.06] text-[#1D1D1F]" : "text-[#515154]"
                     }`}
                   >
                     {op.total}
@@ -140,33 +141,35 @@ export function FilterBar({
             })}
           </div>
 
-          <div className="relative order-1 min-w-0 w-full flex-1 sm:order-none sm:min-w-[240px]">
+          {/* Campo de busca */}
+          <div className="relative order-1 min-w-0 w-full flex-1 sm:order-none sm:min-w-[260px]">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#86868B]" />
             <input
               ref={inputRef}
               type="text"
               value={busca}
               onChange={(e) => onBuscaChange(e.target.value)}
-              placeholder="Buscar instrumento, município, entidade, gestor..."
-              className="h-9 w-full rounded-[10px] bg-[#F6F7F9] py-2 pr-10 pl-9 text-xs font-medium text-[#111215] placeholder-[#8E95A3] border border-[#E4E6EC] transition-all focus:bg-white focus:border-[#18181B]/35 focus:ring-2 focus:ring-[#18181B]/8 focus:outline-none"
+              placeholder="Buscar termo, entidade, gestor..."
+              className="h-10 w-full rounded-full bg-[#F5F5F7] py-2.5 pr-12 pl-8.5 text-xs text-[#1D1D1F] placeholder-[#6E6E73] ring-1 ring-black/[0.06] ring-inset transition-all focus:bg-white focus:ring-2 focus:ring-[#0071E3] focus:outline-none sm:h-10 sm:rounded-xl sm:bg-white sm:py-2 sm:shadow-xs sm:ring-black/[0.1]"
             />
             {busca ? (
               <button
                 type="button"
                 onClick={() => onBuscaChange("")}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full bg-black/10 p-0.5 text-[#515154] hover:bg-black/15 hover:text-[#15171a] cursor-pointer border-0"
+                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full bg-black/10 p-0.5 text-[#515154] hover:bg-black/15 hover:text-[#1D1D1F] cursor-pointer border-0"
                 aria-label="Limpar busca"
               >
                 <X className="h-3 w-3" />
               </button>
             ) : (
-              <kbd className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded-md border border-black/[0.08] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#646a77] shadow-2xs sm:inline-block">
+              <kbd className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-black/[0.08] bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium text-[#6E6E73] sm:inline-block">
                 /
               </kbd>
             )}
           </div>
         </div>
 
+        {/* Direita: 3 Combos enxutos na mesma linha */}
         <div
           role="group"
           aria-label="Filtros de convênios"
@@ -176,13 +179,13 @@ export function FilterBar({
             value={situacaoFinanceira}
             onChange={(e) => onSituacaoFinanceiraChange(e.target.value)}
             aria-label="Filtrar por Situação Financeira"
-            className={`shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors focus:outline-none cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors focus:ring-2 focus:ring-[#0071E3] focus:outline-none sm:rounded-xl cursor-pointer ${
               situacaoFinanceira !== "Todas"
-                ? "bg-[#18181B] text-white border border-[#18181B]"
-                : "btn-ceramic text-[#111215]"
+                ? "bg-[#0071E3]/10 text-[#0058B0] ring-[#0071E3]/25"
+                : "bg-[#F5F5F7] text-[#1D1D1F] ring-black/[0.06] hover:bg-[#EBEBF0]"
             }`}
           >
-            <option value="Todas">Financeira: Todas</option>
+            <option value="Todas">Situação Financeira: Todas</option>
             {opcoesFinanceira.map((fin) => (
               <option key={fin} value={fin}>
                 {fin === "—" ? "Sem registro (—)" : fin}
@@ -194,10 +197,10 @@ export function FilterBar({
             value={programa}
             onChange={(e) => onProgramaChange(e.target.value)}
             aria-label="Filtrar por Programa"
-            className={`shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors focus:outline-none cursor-pointer max-w-[200px] ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors focus:ring-2 focus:ring-[#0071E3] focus:outline-none sm:rounded-xl cursor-pointer max-w-[200px] ${
               programa !== "Todos"
-                ? "bg-[#18181B] text-white border border-[#18181B]"
-                : "btn-ceramic text-[#111215]"
+                ? "bg-[#0071E3]/10 text-[#0058B0] ring-[#0071E3]/25"
+                : "bg-[#F5F5F7] text-[#1D1D1F] ring-black/[0.06] hover:bg-[#EBEBF0]"
             }`}
           >
             <option value="Todos">Programa: Todos</option>
@@ -212,10 +215,10 @@ export function FilterBar({
             value={gestor}
             onChange={(e) => onGestorChange(e.target.value)}
             aria-label="Filtrar por Gestor"
-            className={`shrink-0 whitespace-nowrap rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors focus:outline-none cursor-pointer max-w-[200px] ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors focus:ring-2 focus:ring-[#0071E3] focus:outline-none sm:rounded-xl cursor-pointer max-w-[200px] ${
               gestor !== "Todos"
-                ? "bg-[#18181B] text-white border border-[#18181B]"
-                : "btn-ceramic text-[#111215]"
+                ? "bg-[#0071E3]/10 text-[#0058B0] ring-[#0071E3]/25"
+                : "bg-[#F5F5F7] text-[#1D1D1F] ring-black/[0.06] hover:bg-[#EBEBF0]"
             }`}
           >
             <option value="Todos">Gestor: Todos</option>
@@ -230,7 +233,7 @@ export function FilterBar({
             <button
               type="button"
               onClick={onLimparFiltros}
-              className="apple-press inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl bg-[#15171a] px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/80 cursor-pointer border-0"
+              className="apple-press inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#1D1D1F] px-2.5 py-1.5 text-xs font-medium text-white hover:bg-black/80 sm:rounded-xl cursor-pointer border-0"
             >
               <RotateCcw className="h-3 w-3" />
               <span>Limpar</span>

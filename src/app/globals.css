@@ -13,6 +13,7 @@
 
 :root {
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-bento: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 
   --bg-studio: #e7e9ee;
@@ -55,6 +56,93 @@ body {
 .font-geist-mono {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.font-nunito {
+  font-family: var(--font-nunito), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Original Levantamento Mensal Soft 3D Pillow Cards & Glass Badges */
+.soft-pillow-card {
+  position: relative;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  filter:
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.84))
+    drop-shadow(0 0 24px rgba(255, 255, 255, 0.48));
+  transition:
+    transform 240ms var(--ease-bento),
+    box-shadow 240ms var(--ease-bento);
+}
+
+.soft-pillow-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow:
+    inset 0 0 18px 6px rgba(255, 255, 255, 0.18),
+    inset 0 0 36px 14px rgba(255, 255, 255, 0.08),
+    inset 0 1px 10px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 8px 0 rgba(255, 255, 255, 0.06);
+}
+
+.icon-3d-badge {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 244, 250, 0.84) 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.16),
+    0 3px 7px -1px rgba(0, 0, 0, 0.24);
+}
+
+.fb-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 23px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 4px 12px -4px rgba(0, 0, 0, 0.16);
+  color: #ffffff;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.soft-status-pill {
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.035),
+    0 3px 7px rgba(29, 29, 31, 0.1);
+}
+
+@keyframes fbTickIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.fb-tick {
+  opacity: 0;
+  animation: fbTickIn 0.36s ease forwards;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────────

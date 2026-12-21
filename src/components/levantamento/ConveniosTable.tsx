@@ -184,7 +184,7 @@ export function ConveniosTable({
         >
           <table className="w-full border-collapse text-left font-sans">
             <thead>
-              <tr className="border-b border-[#ECEEF2] bg-[#F8F9FB]">
+              <tr className="border-b border-black/[0.08] bg-[#FBFBFD]">
                 {colunas.map((col, idx) => {
                   const ativo = campoOrdenacao === col.campo;
                   const alignClass =
@@ -198,21 +198,21 @@ export function ConveniosTable({
                     <th
                       key={col.campo}
                       scope="col"
-                      className={`sticky top-0 z-20 select-none whitespace-nowrap bg-[#F8F9FB] ${col.largura ?? ""} ${
-                        idx === 0 ? "left-0 z-30 shadow-[1px_0_0_rgba(15,23,42,0.05)]" : ""
+                      className={`sticky top-0 z-20 select-none whitespace-nowrap bg-[#FBFBFD] ${col.largura ?? ""} ${
+                        idx === 0 ? "left-0 z-30 shadow-[1px_0_0_rgba(0,0,0,0.05)]" : ""
                       }`}
                     >
                       <button
                         type="button"
                         onClick={() => onOrdenar(col.campo)}
-                        className={`flex w-full items-center gap-1 px-3 py-2.5 text-[11.5px] font-semibold text-[#6B7280] transition-colors hover:text-[#111215] cursor-pointer border-0 bg-transparent outline-none ${alignClass}`}
+                        className={`flex w-full items-center gap-1 px-3 py-3 text-xs font-semibold tracking-wide text-[#6E6E73] uppercase transition-colors hover:text-[#1D1D1F] cursor-pointer border-0 bg-transparent outline-none ${alignClass}`}
                       >
                         <span>{col.titulo}</span>
                         {ativo ? (
                           direcaoOrdenacao === "asc" ? (
-                            <ArrowUp className="h-3 w-3 shrink-0 text-[#111215]" />
+                            <ArrowUp className="h-3 w-3 shrink-0 text-[#0071E3]" />
                           ) : (
-                            <ArrowDown className="h-3 w-3 shrink-0 text-[#111215]" />
+                            <ArrowDown className="h-3 w-3 shrink-0 text-[#0071E3]" />
                           )
                         ) : (
                           <ArrowUpDown className="h-3 w-3 shrink-0 opacity-30" />
@@ -224,9 +224,10 @@ export function ConveniosTable({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#F1F2F6] text-[12.5px] leading-5">
-              {convenios.map((c) => {
+            <tbody className="divide-y divide-black/[0.05] text-[13px] leading-5">
+              {convenios.map((c, idx) => {
                 const selecionado = selecionadoId === c.instrumento;
+                const linhaPar = idx % 2 === 0;
                 return (
                   <tr
                     key={c.instrumento}
@@ -239,69 +240,77 @@ export function ConveniosTable({
                       }
                     }}
                     className={`group cursor-pointer transition-colors duration-100 outline-none ${
-                      selecionado ? "bg-[#F2F4F8]" : "bg-white hover:bg-[#F8F9FB]"
+                      selecionado
+                        ? "bg-[#0071E3]/[0.08]"
+                        : linhaPar
+                          ? "bg-[#F5F5F7]/75 hover:bg-[#EBEBF0]/90"
+                          : "bg-white hover:bg-[#EBEBF0]/80"
                     }`}
                   >
                     <td
-                      className={`sticky left-0 z-10 px-3 py-2.5 text-center whitespace-nowrap shadow-[1px_0_0_rgba(15,23,42,0.05)] transition-colors ${
-                        selecionado ? "bg-[#EEF1F6]" : "bg-white group-hover:bg-[#F8F9FB]"
+                      className={`font-geist-mono sticky left-0 z-10 px-3 py-3 text-center text-sm font-semibold text-[#1D1D1F] whitespace-nowrap shadow-[1px_0_0_rgba(0,0,0,0.04)] transition-colors ${
+                        selecionado
+                          ? "bg-[#EDF4FC]"
+                          : linhaPar
+                            ? "bg-[#F7F7F9] group-hover:bg-[#EFEFF4]"
+                            : "bg-white group-hover:bg-[#EFEFF4]"
                       }`}
                     >
-                      <span className="soft-protocol-chip">{formatarTermo(c.instrumento)}</span>
+                      {formatarTermo(c.instrumento)}
                     </td>
 
-                    <td className="px-3 py-2.5 font-medium text-[#334155] whitespace-nowrap">
+                    <td className="px-3 py-3 text-[#3A3A3C] whitespace-nowrap">
                       {c.municipio}
                     </td>
 
-                    <td className="px-3 py-2.5 text-center">
+                    <td className="px-3 py-3 text-center">
                       <TipoBadge tipo={c.tipo} />
                     </td>
 
-                    <td className="px-3 py-2.5 font-semibold leading-snug text-[#15171a]">
+                    <td className="px-3 py-3 font-semibold leading-snug text-[#1D1D1F]">
                       <span className="line-clamp-2" title={c.entidade}>
                         {c.entidade}
                       </span>
                     </td>
 
-                    <td className="px-3 py-2.5 leading-snug text-[#475569]">
+                    <td className="px-3 py-3 leading-snug text-[#3A3A3C]">
                       <span className="line-clamp-2" title={c.programa}>
                         {c.programa}
                       </span>
                     </td>
 
-                    <td className="px-3 py-2.5 text-[#475569]">{c.gestorPrograma}</td>
+                    <td className="px-3 py-3 text-[#3A3A3C]">{c.gestorPrograma}</td>
 
-                    <td className="px-3 py-2.5 leading-snug text-[#475569]">
+                    <td className="px-3 py-3 leading-snug text-[#3A3A3C]">
                       <span className="line-clamp-2" title={c.meta}>
                         {c.meta}
                       </span>
                     </td>
 
-                    <td className="px-3 py-2.5 leading-snug text-[#475569]">
+                    <td className="px-3 py-3 leading-snug text-[#3A3A3C]">
                       {c.situacaoFisica === "—" ? (
-                        <span className="font-medium text-[#94a3b8] select-none">—</span>
+                        <span className="font-medium text-[#86868B] select-none">—</span>
                       ) : (
                         c.situacaoFisica
                       )}
                     </td>
 
-                    <td className="px-3 py-2.5 text-center font-mono text-xs font-medium text-[#1e293b] tabular-nums whitespace-nowrap">
+                    <td className="px-3 py-3 text-center font-mono text-xs font-medium text-[#1D1D1F] tabular-nums whitespace-nowrap">
                       {c.vigencia}
                     </td>
 
-                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-3 py-3 text-right whitespace-nowrap">
                       <PrazoBadge prazo={c.prazo} faixa={c.faixaPrazo} />
                     </td>
 
-                    <td className="px-3 py-2.5 text-center">
+                    <td className="px-3 py-3 text-center">
                       <SituacaoFinanceiraBadge valor={c.situacaoFinanceira} />
                     </td>
 
                     {mostrarEstagio && (
-                      <td className="px-3 py-2.5 leading-snug text-[#475569]">
+                      <td className="px-3 py-3 leading-snug text-[#3A3A3C]">
                         {c.estagio === "—" ? (
-                          <span className="font-medium text-[#94a3b8] select-none">—</span>
+                          <span className="font-medium text-[#86868B] select-none">—</span>
                         ) : (
                           <span className="break-words" title={c.estagio}>
                             {c.estagio}

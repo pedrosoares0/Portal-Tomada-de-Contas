@@ -61,20 +61,20 @@ const ABAS_NAVEGACAO: {
   {
     pagina: "convenios",
     rotuloBotao: "Prefeituras",
-    tituloCompleto: "Prefeituras e Consórcios — Convênios Vencidos sem Tomada",
-    subtitulo: "Monitoramento mensal de instrumentos vencidos e faixas de criticidade",
+    tituloCompleto: "Prefeituras e Consórcios",
+    subtitulo: "Convênios vencidos sem tomada de contas",
   },
   {
     pagina: "associacoes",
-    rotuloBotao: "Associações",
-    tituloCompleto: "Associações e Cooperativas — Convênios Vencidos sem Tomada",
-    subtitulo: "Associações, cooperativas, federações, institutos e sindicatos",
+    rotuloBotao: "Associação",
+    tituloCompleto: "Associações e Cooperativas",
+    subtitulo: "Convênios vencidos sem tomada de contas",
   },
   {
     pagina: "prd",
     rotuloBotao: "PRD",
-    tituloCompleto: "Reparação de Danos (PRD) — Processos TCE",
-    subtitulo: "Acompanhamento de decisões, débitos, devoluções e menções à CAR",
+    tituloCompleto: "Reparação de Danos (PRD)",
+    subtitulo: "Processos TCE — débitos, devoluções e menções à CAR",
   },
 ];
 
@@ -777,20 +777,15 @@ export default function LevantamentoView() {
           topbarSlot
         )}
 
-      {/* Contextual sub-header inside workspace */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/[0.06] pb-3">
+      {/* Contextual sub-header matching original prefeiturasvencidas.netlify.app */}
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2 px-0.5">
         <div>
-          <h2 className="text-sm sm:text-[15px] font-bold tracking-[-0.02em] text-[#15171a]">
+          <p className="font-mono text-[10.5px] font-semibold tracking-[0.04em] text-[#6E6E73] uppercase">
+            {paginaAtiva === "prd" ? "BASE TCE · PRD" : `REF: ${dataReferenciaBR}`}
+          </p>
+          <h2 className="mt-0.5 text-[18px] sm:text-[20px] font-semibold tracking-[-0.025em] text-[#1D1D1F] leading-tight">
             {abaAtual.tituloCompleto}
           </h2>
-          <p className="mt-0.5 text-xs font-medium text-[#646a77]">{abaAtual.subtitulo}</p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <span className="soft-3d-pill pill-slate font-mono text-[10.5px]">
-            <span className="soft-3d-dot" />
-            <span>{paginaAtiva === "prd" ? "Base TCE / PRD" : `Ref: ${dataReferenciaBR}`}</span>
-          </span>
         </div>
       </div>
 
@@ -843,8 +838,8 @@ export default function LevantamentoView() {
             <div className="ml-auto flex items-center gap-1.5 text-right">
               <Clock className="h-3.5 w-3.5 shrink-0 text-[#86868B]" />
               <p>
-                Planilha de referência:{" "}
-                <span className="font-semibold text-[#15171a] tabular-nums">
+                Última atualização em{" "}
+                <span className="font-semibold text-[#1D1D1F] tabular-nums">
                   {METADADOS_RELATORIO.referencia}
                 </span>
               </p>
@@ -917,8 +912,8 @@ export default function LevantamentoView() {
             <div className="ml-auto flex items-center gap-1.5 text-right">
               <Clock className="h-3.5 w-3.5 shrink-0 text-[#86868B]" />
               <p>
-                Planilha de referência:{" "}
-                <span className="font-semibold text-[#15171a] tabular-nums">
+                Última atualização em{" "}
+                <span className="font-semibold text-[#1D1D1F] tabular-nums">
                   {METADADOS_ASSOCIACOES.referencia}
                 </span>
               </p>
