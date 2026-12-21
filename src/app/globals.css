@@ -366,49 +366,77 @@ body {
     inset 0 -2px 3px #ffffff;
 }
 
-/* Zentra 45-degree striped progress bar fills */
+/* Soft 3D Recessed Track + Cylindrical 45°-Striped Progress Bars */
+.soft-3d-track {
+  background: linear-gradient(180deg, #e5e8f0 0%, #f2f4f8 100%);
+  box-shadow:
+    inset 0 1.5px 3px rgba(15, 23, 42, 0.11),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.92),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
 .striped-bar-emerald {
-  background-color: #22c55e;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.26) 0px,
-    rgba(255, 255, 255, 0.26) 3px,
-    transparent 3px,
-    transparent 6px
-  );
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.22) 3px,
+      transparent 3px,
+      transparent 6px
+    ),
+    linear-gradient(180deg, #5ce08c 0%, #22c55e 48%, #15803d 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.22),
+    0 2px 6px -1px rgba(22, 163, 74, 0.42);
 }
 
 .striped-bar-blue {
-  background-color: #2563eb;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.28) 0px,
-    rgba(255, 255, 255, 0.28) 3px,
-    transparent 3px,
-    transparent 6px
-  );
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.22) 0px,
+      rgba(255, 255, 255, 0.22) 3px,
+      transparent 3px,
+      transparent 6px
+    ),
+    linear-gradient(180deg, #6eb0ff 0%, #2563eb 50%, #1d4ed8 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.22),
+    0 2px 6px -1px rgba(37, 99, 235, 0.42);
 }
 
 .striped-bar-rose {
-  background-color: #ec4899;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.28) 0px,
-    rgba(255, 255, 255, 0.28) 3px,
-    transparent 3px,
-    transparent 6px
-  );
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.24) 0px,
+      rgba(255, 255, 255, 0.24) 3px,
+      transparent 3px,
+      transparent 6px
+    ),
+    linear-gradient(180deg, #fa82c1 0%, #ec4899 48%, #be185d 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.22),
+    0 2px 6px -1px rgba(236, 72, 153, 0.4);
 }
 
 .striped-bar-amber {
-  background-color: #f59e0b;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.28) 0px,
-    rgba(255, 255, 255, 0.28) 3px,
-    transparent 3px,
-    transparent 6px
-  );
+  background-image:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.24) 0px,
+      rgba(255, 255, 255, 0.24) 3px,
+      transparent 3px,
+      transparent 6px
+    ),
+    linear-gradient(180deg, #fcd34d 0%, #f59e0b 48%, #b45309 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.68),
+    inset 0 -1.5px 2px rgba(0, 0, 0, 0.2),
+    0 2px 6px -1px rgba(217, 119, 6, 0.4);
 }
 
 /* Legacy compatibility tokens for sheets & panels */

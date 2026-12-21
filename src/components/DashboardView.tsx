@@ -620,7 +620,7 @@ export default function DashboardView() {
                     </span>
                   </div>
 
-                  <div className="w-full h-[9px] rounded-full bg-[#F1F2F6] overflow-hidden p-[1px]">
+                  <div className="soft-3d-track w-full h-[13px] rounded-full p-[2px]">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${person.barClass}`}
                       style={{ width: `${barPct}%` }}

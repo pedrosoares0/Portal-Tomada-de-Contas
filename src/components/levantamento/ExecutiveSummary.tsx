@@ -151,7 +151,7 @@ export function SoftKpiCard({
         </span>
 
         {progressPct !== undefined && (
-          <div className="mt-2.5 w-full h-[6px] rounded-full bg-[#F1F2F6] overflow-hidden">
+          <div className="soft-3d-track mt-2.5 w-full h-[9px] rounded-full p-[1.5px]">
             <div
               className={`h-full rounded-full transition-all duration-300 ${m.barClass}`}
               style={{ width: `${Math.max(progressPct > 0 ? 6 : 0, Math.min(100, progressPct))}%` }}
