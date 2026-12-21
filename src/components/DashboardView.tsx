@@ -719,18 +719,18 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1">
               <button
                 type="button"
                 onClick={() => {
                   setActiveStatusFolder("finalized");
                   setActiveTab("inicio");
                 }}
-                className="soft-3d-pill pill-emerald flex-1 justify-center py-0.5 px-1.5 text-[10px] cursor-pointer active:scale-[0.97] transition-transform"
-                title="Ver processos concluídos"
+                className="soft-3d-pill pill-emerald flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
+                title="Ver processos finalizados"
               >
                 <span className="soft-3d-dot" />
-                <span>{stats.finalizadas}</span>
+                <span>{stats.finalizadas} Finalizadas</span>
               </button>
               <button
                 type="button"
@@ -738,11 +738,11 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                   setActiveStatusFolder("pending");
                   setActiveTab("inicio");
                 }}
-                className="soft-3d-pill pill-amber flex-1 justify-center py-0.5 px-1.5 text-[10px] cursor-pointer active:scale-[0.97] transition-transform"
+                className="soft-3d-pill pill-amber flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
                 title="Ver processos em aberto"
               >
                 <span className="soft-3d-dot" />
-                <span>{stats.pendentes} abertos</span>
+                <span>{stats.pendentes} Em aberto</span>
               </button>
             </div>
           </div>
