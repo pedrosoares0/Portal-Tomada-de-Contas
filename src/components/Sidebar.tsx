@@ -43,7 +43,6 @@ export default function Sidebar() {
     setActiveYearFolder,
     searchQuery,
     setSearchQuery,
-    setIsViagensOpen,
     setIsSyncOpen,
     addRecord,
     isLoading,
@@ -122,6 +121,7 @@ export default function Sidebar() {
       count: levantamentoTotal,
     },
     { id: "portarias", label: "Portarias e Prazos", icon: FolderClosed },
+    { id: "viagens", label: "Relação de Viagens", icon: Car },
   ];
 
   return (
@@ -358,23 +358,6 @@ export default function Sidebar() {
 
       {/* Bottom Utilities Footer */}
       <div className="pt-2.5 border-t border-[#ECEEF2] flex flex-col gap-0.5">
-        <button
-          type="button"
-          onClick={() => {
-            setIsViagensOpen(true);
-            setIsMinimized(true);
-          }}
-          title={isMinimized ? "Relação de Viagens" : undefined}
-          className={`apple-press w-full flex items-center rounded-[9px] text-[#525866] hover:text-[#111215] hover:bg-black/[0.035] bg-transparent border-0 cursor-pointer outline-none ${
-            isMinimized
-              ? "h-9 w-9 mx-auto justify-center p-0"
-              : "h-[31px] px-2.5 gap-2.5 text-[12px] font-medium"
-          }`}
-        >
-          <Car className="w-[14.5px] h-[14.5px] text-[#7C828F] stroke-[1.75px] flex-shrink-0" />
-          {!isMinimized && <span className="truncate">Relação de Viagens</span>}
-        </button>
-
         <button
           type="button"
           onClick={() =>

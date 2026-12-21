@@ -272,5 +272,6 @@ export const TAB_LABELS: Record<string, string> = {
   inicio: "Base de Processos",
   levantamento: "Levantamento Mensal",
   portarias: "Portarias e Prazos",
+  viagens: "Relação de Viagens",
 };
 

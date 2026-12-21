@@ -7,7 +7,7 @@ import SpotlightSearch from "@/components/SpotlightSearch";
 import Spreadsheet from "@/components/Spreadsheet";
 import DashboardView from "@/components/DashboardView";
 import LevantamentoView from "@/components/LevantamentoView";
-import ViagensModal from "@/components/ViagensModal";
+import ViagensView from "@/components/ViagensView";
 import SyncModal from "@/components/SyncModal";
 import YearFolders from "@/components/YearFolders";
 import PortariasView from "@/components/PortariasView";
@@ -29,7 +29,6 @@ function DashboardContent() {
     activeYearFolder,
     addRecord,
     fetchSheetData,
-    isViagensOpen,
     isSyncOpen,
     toastMessage,
     isLoading,
@@ -185,6 +184,18 @@ function DashboardContent() {
                 </div>
               )}
 
+              {visitedTabs.viagens && (
+                <div
+                  className={
+                    activeTab === "viagens"
+                      ? "flex-1 min-h-0 flex flex-col overflow-hidden print:overflow-visible"
+                      : "hidden"
+                  }
+                >
+                  <ViagensView isActive={activeTab === "viagens"} />
+                </div>
+              )}
+
               {visitedTabs.inicio && (
                 <div
                   className={
@@ -205,7 +216,6 @@ function DashboardContent() {
         <BottomTabBar />
 
         {/* Slide-over Sheets — Mounted lazily only when opened */}
-        {isViagensOpen && <ViagensModal />}
         {isSyncOpen && <SyncModal />}
 
         {/* Refined Ceramic Toast Notification */}

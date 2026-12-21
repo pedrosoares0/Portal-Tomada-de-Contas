@@ -16,7 +16,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function BottomTabBar() {
-  const { activeTab, setActiveTab, setIsViagensOpen, setIsSyncOpen } = useApp();
+  const { activeTab, setActiveTab, setIsSyncOpen } = useApp();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const primaryTabs = [
@@ -121,7 +121,7 @@ export default function BottomTabBar() {
               <div className="grid grid-cols-1 gap-2">
                 <button
                   type="button"
-                  onClick={() => handleSecondaryClick(() => setIsViagensOpen(true))}
+                  onClick={() => handleSecondaryClick(() => setActiveTab("viagens"))}
                   className="matte-pedestal flex items-center gap-3 p-3.5 text-left cursor-pointer border-0"
                 >
                   <Car className="w-4 h-4 text-[#111215]" />

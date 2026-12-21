@@ -51,7 +51,6 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
     setActiveYearFolder,
     setActiveStatusFolder,
     setActiveTab,
-    setIsViagensOpen,
     fetchSheetData,
     addRecord,
     isLoading,
@@ -871,7 +870,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         {/* Tile 6: Relação de Viagens */}
         <button
           type="button"
-          onClick={() => setIsViagensOpen(true)}
+          onClick={() => setActiveTab("viagens")}
           className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
         >
           <div className="h-[88px] flex items-center justify-center">
