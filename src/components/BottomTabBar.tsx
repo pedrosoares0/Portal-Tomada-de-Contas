@@ -5,7 +5,7 @@ import { useApp } from "@/context/AppContext";
 import {
   LayoutGrid,
   Table2,
-  CalendarRange,
+  BarChart3,
   FolderClosed,
   Menu,
   Car,
@@ -22,7 +22,7 @@ export default function BottomTabBar() {
   const primaryTabs = [
     { id: "dashboard", label: "Visão Geral", icon: LayoutGrid },
     { id: "inicio", label: "Processos", icon: Table2 },
-    { id: "levantamento", label: "Mensal", icon: CalendarRange },
+    { id: "levantamento", label: "Mensal", icon: BarChart3 },
     { id: "portarias", label: "Portarias", icon: FolderClosed },
   ];
 

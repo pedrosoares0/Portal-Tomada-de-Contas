@@ -7,7 +7,7 @@ import {
   PanelLeft,
   LayoutGrid,
   Table2,
-  CalendarRange,
+  BarChart3,
   FolderClosed,
   Search,
   ChevronDown,
@@ -117,7 +117,7 @@ export default function Sidebar() {
     {
       id: "levantamento",
       label: "Levantamento Mensal",
-      icon: CalendarRange,
+      icon: BarChart3,
       count: levantamentoTotal,
     },
     { id: "portarias", label: "Portarias e Prazos", icon: FolderClosed },
