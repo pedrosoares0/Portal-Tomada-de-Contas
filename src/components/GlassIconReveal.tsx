@@ -181,40 +181,18 @@ function fitToTexture(source: CanvasImageSource, sw: number, sh: number) {
   tc.drawImage(source, dx0, dy0, sw * s0, sh * s0);
   const d = tc.getImageData(0, 0, TEX, TEX).data;
 
-  // Detect plated/flat icons (including rounded-corner icons whose interior is >90% opaque)
-  let sampled = 0;
-  let opaqueSamples = 0;
-  for (let y = Math.floor(TEX * 0.06); y < Math.floor(TEX * 0.94); y += 13) {
-    for (let x = Math.floor(TEX * 0.06); x < Math.floor(TEX * 0.94); x += 13) {
-      sampled++;
-      if (d[(y * TEX + x) * 4 + 3] >= 250) opaqueSamples++;
+  // Original 21st.dev opacity check: only key out flat opaque images (JPG / no alpha).
+  // Transparent PNG/WebP icons keep 100% of their real alpha and interior artwork intact.
+  let opaque = true;
+  for (let i = 3; i < d.length; i += 4 * 97) {
+    if (d[i] < 250) {
+      opaque = false;
+      break;
     }
   }
-  const plated = sampled > 0 && opaqueSamples / sampled > 0.9;
-
-  const insetIdx = (Math.floor(TEX * 0.06) * TEX + Math.floor(TEX * 0.06)) * 4;
-  const key = [d[insetIdx], d[insetIdx + 1], d[insetIdx + 2]];
-  const keyLum = 0.2126 * key[0] + 0.7152 * key[1] + 0.0722 * key[2];
-  const keyChroma = Math.max(key[0], key[1], key[2]) - Math.min(key[0], key[1], key[2]);
-  const lightNeutralPlate = plated && keyLum > 215 && keyChroma < 14;
-
-  const keyAlpha = (r: number, g: number, b: number, a: number) => {
-    if (lightNeutralPlate) {
-      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
-      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      const darkness = Math.max(0, 224 - lum);
-      const score = Math.max(chroma * 1.5, darkness);
-      const ka = Math.min(1, Math.max(0, (score - 22) / 30));
-      return ka * (a / 255);
-    }
-    return (
-      Math.min(
-        1,
-        Math.max(0, (Math.hypot(r - key[0], g - key[1], b - key[2]) / 441 - 0.08) / 0.2)
-      ) *
-      (a / 255)
-    );
-  };
+  const key = [d[0], d[1], d[2]];
+  const keyAlpha = (r: number, g: number, b: number) =>
+    Math.min(1, Math.max(0, (Math.hypot(r - key[0], g - key[1], b - key[2]) / 441 - 0.08) / 0.2));
 
   let x0 = TEX;
   let y0 = TEX;
@@ -223,7 +201,7 @@ function fitToTexture(source: CanvasImageSource, sw: number, sh: number) {
   for (let y = 0; y < TEX; y++) {
     for (let x = 0; x < TEX; x++) {
       const i = (y * TEX + x) * 4;
-      const a = plated ? keyAlpha(d[i], d[i + 1], d[i + 2], d[i + 3]) * 255 : d[i + 3];
+      const a = opaque ? keyAlpha(d[i], d[i + 1], d[i + 2]) * 255 : d[i + 3];
       if (a > 8) {
         if (x < x0) x0 = x;
         if (x > x1) x1 = x;
@@ -248,11 +226,11 @@ function fitToTexture(source: CanvasImageSource, sw: number, sh: number) {
     sw * s0 * s,
     sh * s0 * s
   );
-  if (plated) {
+  if (opaque) {
     const im = oc.getImageData(0, 0, TEX, TEX);
     const e = im.data;
     for (let i = 0; i < e.length; i += 4) {
-      e[i + 3] = Math.round(keyAlpha(e[i], e[i + 1], e[i + 2], e[i + 3]) * 255);
+      e[i + 3] = Math.round(e[i + 3] * keyAlpha(e[i], e[i + 1], e[i + 2]));
     }
     oc.putImageData(im, 0, 0);
   }
@@ -1178,31 +1156,21 @@ function startEngine(
   };
 }
 
-/* Exact geometric 3-layer symbol extracted from logo.webp so the WebGL2 SDF
- * refracts the crisp 3-layer mark cleanly inside the obsidian glass squircle
- * instead of refracting a pre-baked square inside a second square. */
-const PORTAL_LAYERS_MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M45 20.5Q50 18 55 20.5L77 31.5Q82 34 77 36.5L55 47.5Q50 50 45 47.5L23 36.5Q18 34 23 31.5Z" stroke="currentColor" stroke-width="10.5" stroke-linejoin="round"/><path d="M20 50.5L45 63Q50 65.5 55 63L80 50.5" stroke="currentColor" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 68L45 80.5Q50 83 55 80.5L80 68" stroke="currentColor" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-
 export type GlassReveal21stProps = Omit<GlassIconRevealProps, "logo">;
 
 export function GlassReveal21st({ tuning, ...props }: GlassReveal21stProps) {
   return (
     <GlassIconReveal
-      logo={PORTAL_LAYERS_MARK}
+      logo="/imagens/logo-intro.png"
       label="Portal Tomada de Contas"
-      look="dark"
+      look="light"
       background="#f4f5f8"
-      plateColor="#15171c"
-      logoColor="#f3f5fa"
-      iconPlate
-      keepPlate
-      logoScale={0.62}
-      finalScale={0.96}
+      originalColors
+      logoScale={0.68}
+      finalScale={0.82}
       {...props}
       tuning={{
-        halo: 0,
-        shadow: 1,
-        startZoom: 1.75,
+        startZoom: 2.25,
         ...tuning,
       }}
     />
@@ -1252,25 +1220,20 @@ export function LogoIntroOverlay({ visivel, onFinalizar }: LogoIntroOverlayProps
           aria-label="Carregando Portal Tomada de Contas"
         >
           <GlassIconReveal
-            logo={PORTAL_LAYERS_MARK}
+            logo="/imagens/logo-intro.png"
             label="Tomada de Contas Especial"
-            look="dark"
+            look="light"
             background="#f4f5f8"
-            plateColor="#15171c"
-            logoColor="#f3f5fa"
-            iconPlate
-            keepPlate
-            tileSize={224}
-            logoScale={0.62}
-            finalScale={0.96}
+            originalColors
+            tileSize={248}
+            logoScale={0.68}
+            finalScale={0.82}
             loop={false}
             speed={1.35}
             tuning={{
-              halo: 0,
-              shadow: 1,
-              startZoom: 1.75,
-              glide: 1.65,
-              present: 1.8,
+              startZoom: 2.25,
+              glide: 1.7,
+              present: 1.85,
             }}
             onComplete={onFinalizar}
             className="h-full w-full cursor-pointer"
