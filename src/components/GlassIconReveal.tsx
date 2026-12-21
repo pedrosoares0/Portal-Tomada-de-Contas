@@ -1178,21 +1178,31 @@ function startEngine(
   };
 }
 
+/* Exact geometric 3-layer symbol extracted from logo.webp so the WebGL2 SDF
+ * refracts the crisp 3-layer mark cleanly inside the obsidian glass squircle
+ * instead of refracting a pre-baked square inside a second square. */
+const PORTAL_LAYERS_MARK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M45 20.5Q50 18 55 20.5L77 31.5Q82 34 77 36.5L55 47.5Q50 50 45 47.5L23 36.5Q18 34 23 31.5Z" stroke="currentColor" stroke-width="10.5" stroke-linejoin="round"/><path d="M20 50.5L45 63Q50 65.5 55 63L80 50.5" stroke="currentColor" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 68L45 80.5Q50 83 55 80.5L80 68" stroke="currentColor" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 export type GlassReveal21stProps = Omit<GlassIconRevealProps, "logo">;
 
 export function GlassReveal21st({ tuning, ...props }: GlassReveal21stProps) {
   return (
     <GlassIconReveal
-      logo="/imagens/logo-intro.webp?v=2"
+      logo={PORTAL_LAYERS_MARK}
       label="Portal Tomada de Contas"
-      look="light"
+      look="dark"
       background="#f4f5f8"
-      originalColors
-      logoScale={0.72}
-      finalScale={0.84}
+      plateColor="#15171c"
+      logoColor="#f3f5fa"
+      iconPlate
+      keepPlate
+      logoScale={0.62}
+      finalScale={0.96}
       {...props}
       tuning={{
-        startZoom: 2.35,
+        halo: 0,
+        shadow: 1,
+        startZoom: 1.75,
         ...tuning,
       }}
     />
@@ -1242,20 +1252,25 @@ export function LogoIntroOverlay({ visivel, onFinalizar }: LogoIntroOverlayProps
           aria-label="Carregando Portal Tomada de Contas"
         >
           <GlassIconReveal
-            logo="/imagens/logo-intro.webp?v=2"
+            logo={PORTAL_LAYERS_MARK}
             label="Tomada de Contas Especial"
-            look="light"
+            look="dark"
             background="#f4f5f8"
-            originalColors
-            tileSize={244}
-            logoScale={0.72}
-            finalScale={0.84}
+            plateColor="#15171c"
+            logoColor="#f3f5fa"
+            iconPlate
+            keepPlate
+            tileSize={224}
+            logoScale={0.62}
+            finalScale={0.96}
             loop={false}
-            speed={1.4}
+            speed={1.35}
             tuning={{
-              startZoom: 2.3,
-              glide: 1.75,
-              present: 1.85,
+              halo: 0,
+              shadow: 1,
+              startZoom: 1.75,
+              glide: 1.65,
+              present: 1.8,
             }}
             onComplete={onFinalizar}
             className="h-full w-full cursor-pointer"
