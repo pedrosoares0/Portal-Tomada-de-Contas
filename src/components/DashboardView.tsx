@@ -153,9 +153,6 @@ export default function DashboardView() {
         finalizadasPercent: 0,
         finalizadasOnTime: 0,
         averageDays: 0,
-        instaurationDelayCount: 0,
-        instaurationOnTimeCount: 0,
-        instaurationOnTimePercent: 100,
         memberCounts: { "João Rios": 0, Iraildes: 0, Pedro: 0 } as Record<string, number>,
         memberFinalizedCounts: { "João Rios": 0, Iraildes: 0, Pedro: 0 } as Record<string, number>,
         assignedCount: 0,
@@ -166,18 +163,15 @@ export default function DashboardView() {
     let finalizadasOnTimeCount = 0;
     let totalDaysToFinalize = 0;
     let finalizedWithDaysCount = 0;
-    let instaurationDelayCount = 0;
 
     mergedData.forEach((row) => {
       if (!row || !Array.isArray(row) || row.length < 10) return;
-      const diasVigenciaVal = parseInt(String(row[6] || ""), 10);
       const andamento = String(row[9] || "Pendente").trim().toLowerCase();
       const dataTomada = parseDate(String(row[7] || ""));
       const observacao = String(row[11] || "");
       const isFinalized = andamento.includes("finalizado") || andamento.includes("concluido");
 
       if (isFinalized) finalizadasCount++;
-      if (!isNaN(diasVigenciaVal) && diasVigenciaVal > 90) instaurationDelayCount++;
 
       if (dataTomada && isFinalized) {
         const finDate = parseFinalizationDate(observacao);
@@ -240,9 +234,6 @@ export default function DashboardView() {
       total > 0 ? parseFloat(((finalizadasCount / total) * 100).toFixed(1)) : 0;
     const averageDays =
       finalizedWithDaysCount > 0 ? Math.round(totalDaysToFinalize / finalizedWithDaysCount) : 0;
-    const instaurationOnTimeCount = Math.max(0, total - instaurationDelayCount);
-    const instaurationOnTimePercent =
-      total > 0 ? Math.round((instaurationOnTimeCount / total) * 100) : 100;
 
     return {
       total,
@@ -251,9 +242,6 @@ export default function DashboardView() {
       finalizadasPercent,
       finalizadasOnTime: finalizadasOnTimeCount,
       averageDays,
-      instaurationDelayCount,
-      instaurationOnTimeCount,
-      instaurationOnTimePercent,
       memberCounts: memberMap,
       memberFinalizedCounts: memberFinMap,
       assignedCount,
@@ -297,22 +285,22 @@ export default function DashboardView() {
     }));
   }, [coreFilteredData]);
 
-  // Bevel 28-tick compact radial dial geometry for Average Days vs 180d legal limit
+  // Bevel 30-tick compact radial dial geometry for Average Days vs 180d legal limit
   const radialTicks = useMemo(() => {
-    const count = 28;
+    const count = 30;
     const ratio = Math.min(1, Math.max(0, stats.averageDays / 180));
     return Array.from({ length: count + 1 }, (_, i) => {
       const f = i / count;
-      const deg = -210 + f * 240;
+      const deg = -200 + f * 220;
       const rad = (deg * Math.PI) / 180;
-      const rOut = 42;
-      const rIn = i % 7 === 0 ? 33 : 36;
+      const rOut = 44;
+      const rIn = i % 6 === 0 ? 34.5 : 37.5;
       const lit = stats.averageDays > 0 && f <= ratio;
       return {
-        x1: 50 + rOut * Math.cos(rad),
-        y1: 50 + rOut * Math.sin(rad),
-        x2: 50 + rIn * Math.cos(rad),
-        y2: 50 + rIn * Math.sin(rad),
+        x1: 60 + rOut * Math.cos(rad),
+        y1: 56 + rOut * Math.sin(rad),
+        x2: 60 + rIn * Math.cos(rad),
+        y2: 56 + rIn * Math.sin(rad),
         lit,
       };
     });
@@ -404,8 +392,8 @@ export default function DashboardView() {
 
       {/* Row 1: Volume por Ano + Relatorias e Comissões */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        {/* Left: Clean Apple/Zentra Soft-3D Blue Column Chart (zero empty grey boxes) */}
-        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[248px]">
+        {/* Left: Clean Apple/Zentra Soft-3D Wide Blue Column Chart */}
+        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[280px]">
           <div className="flex items-center justify-between gap-2 mb-3">
             <div>
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
@@ -448,13 +436,13 @@ export default function DashboardView() {
               </defs>
             </svg>
 
-            {/* Clean baseline bar plot with crisp year labels underneath */}
-            <div className="grid grid-cols-7 gap-3 px-1">
+            {/* Wide almost-touching bars with bold, high-contrast year labels underneath */}
+            <div className="grid grid-cols-7 gap-1.5">
               {yearColumns.map((col, idx) => {
                 const isSelected = activeYearFolder === col.key;
                 const isHovered = hoveredBarIdx === idx;
                 const highlighted = isSelected || isHovered;
-                const barHeightPx = Math.max(16, Math.round((col.heightPct / 100) * 112));
+                const barHeightPx = Math.max(18, Math.round((col.heightPct / 100) * 144));
 
                 return (
                   <button
@@ -469,17 +457,17 @@ export default function DashboardView() {
                     className="group relative flex flex-col items-center bg-transparent border-0 p-0 cursor-pointer outline-none"
                   >
                     {/* Fixed bar lane so bars never overflow onto axis labels */}
-                    <div className="w-full h-[138px] flex flex-col justify-end items-center border-b border-[#ECEEF2] pb-[2px]">
+                    <div className="w-full h-[170px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
                       <span
-                        className={`mb-1.5 text-[12px] font-semibold tabular-nums leading-none transition-colors ${
-                          highlighted ? "text-[#111215]" : "text-[#7C828F]"
+                        className={`mb-1.5 text-[12.5px] font-bold tabular-nums leading-none transition-colors ${
+                          highlighted ? "text-[#111215]" : "text-[#525866]"
                         }`}
                       >
                         {col.total}
                       </span>
 
                       <div
-                        className="relative w-full max-w-[54px] rounded-t-[10px] rounded-b-[4px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
+                        className="relative w-full rounded-t-[10px] rounded-b-[4px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
                         style={{
                           height: `${barHeightPx}px`,
                           background: highlighted
@@ -501,10 +489,10 @@ export default function DashboardView() {
                       </div>
                     </div>
 
-                    {/* Year Axis Label */}
+                    {/* Bold High-Contrast Year Axis Label */}
                     <span
-                      className={`mt-2 text-[11px] font-medium tabular-nums leading-none transition-colors ${
-                        highlighted ? "text-[#111215] font-semibold" : "text-[#7C828F]"
+                      className={`mt-2 text-[12.5px] font-bold tabular-nums leading-none tracking-[-0.015em] transition-colors ${
+                        highlighted ? "text-[#1D4ED8]" : "text-[#1D1D1F]"
                       }`}
                     >
                       {col.shortLabel}
@@ -524,7 +512,7 @@ export default function DashboardView() {
         </div>
 
         {/* Right: Relatorias e Comissões */}
-        <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[248px]">
+        <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[280px]">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
@@ -591,215 +579,159 @@ export default function DashboardView() {
         </div>
       </section>
 
-      {/* Row 2: Unified Apple Bento — Left (3 Clean Indicators) + Right (2×2 Soft-3D Module Buttons) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch pb-1">
-        {/* Left 7 Cols: Conclusion Card (top) + Split Tempo & Instauração Small Cards (bottom) */}
-        <div className="lg:col-span-7 flex flex-col gap-3.5">
-          {/* Card 1: Clean Velvet Sage-Emerald Conclusion Card (No green dots) */}
-          <div className="velvet-emerald-card px-5 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4 min-h-[116px]">
-            <div className="min-w-0">
-              <span className="text-[12px] font-semibold text-white/95 tracking-[-0.01em]">
-                Índice de Conclusão do Setor
-              </span>
-              <div className="mt-1.5 flex items-baseline gap-2.5">
-                <span className="text-[38px] font-bold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
-                  {stats.finalizadasPercent}%
-                </span>
-                <span className="text-[12.5px] font-medium text-white/90 tabular-nums">
-                  {stats.total} processos no total
-                </span>
-              </div>
-            </div>
+      {/* Row 2: Single Unified Horizontal Strip — 2 Compact KPIs + 4 Soft-3D Module Buttons (Equal Size & Height) */}
+      <section
+        aria-label="Indicadores e acesso rápido"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch pb-1"
+      >
+        {/* Tile 1: Compact Velvet Sage-Emerald Conclusion Card */}
+        <div className="velvet-emerald-card p-3.5 flex flex-col justify-between min-h-[150px]">
+          <span className="text-[11.5px] font-semibold text-white/95 tracking-[-0.01em] leading-tight">
+            Índice de Conclusão
+          </span>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveStatusFolder("finalized");
-                  setActiveTab("inicio");
-                }}
-                className="rounded-full bg-white/92 px-3.5 py-1.5 text-[11.5px] font-semibold text-[#156839] shadow-[0_2px_8px_rgba(15,23,42,0.08)] border-0 cursor-pointer hover:bg-white transition-colors tabular-nums inline-flex items-center gap-1.5"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A]" />
-                <span>{stats.finalizadas} concluídos</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveStatusFolder("pending");
-                  setActiveTab("inicio");
-                }}
-                className="rounded-full bg-white/92 px-3.5 py-1.5 text-[11.5px] font-semibold text-[#B45309] shadow-[0_2px_8px_rgba(15,23,42,0.08)] border-0 cursor-pointer hover:bg-white transition-colors tabular-nums inline-flex items-center gap-1.5"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#D97706]" />
-                <span>{stats.pendentes} em aberto</span>
-              </button>
-            </div>
+          <div className="my-1">
+            <span className="block text-[30px] font-bold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+              {stats.finalizadasPercent}%
+            </span>
+            <span className="mt-1 block text-[11px] font-medium text-white/90 tabular-nums">
+              {stats.total} no total
+            </span>
           </div>
 
-          {/* Bottom Pair: Split Média para Conclusão + Tempo de Instauração */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 flex-1">
-            {/* Small Card A: Média para Conclusão */}
-            <div className="surface-card p-4 sm:px-5 flex items-center justify-between gap-3 min-h-[136px]">
-              <div className="flex flex-col justify-between h-full min-w-0">
-                <div>
-                  <h2 className="text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
-                    Média para Conclusão
-                  </h2>
-                  <p className="text-[11px] text-[#8E95A3] mt-0.5">Limite legal: 180 dias</p>
-                </div>
-
-                <div className="mt-3 flex items-baseline gap-1.5">
-                  <span className="text-[32px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
-                    {stats.averageDays}
-                  </span>
-                  <span className="text-[12px] font-medium text-[#7C828F]">dias</span>
-                </div>
-              </div>
-
-              {/* Compact Bevel Radial Dial */}
-              <div className="relative w-[84px] h-[74px] flex-shrink-0">
-                <svg viewBox="0 0 100 88" className="w-full h-full overflow-visible">
-                  {radialTicks.map((t, idx) => (
-                    <line
-                      key={idx}
-                      x1={t.x1}
-                      y1={t.y1}
-                      x2={t.x2}
-                      y2={t.y2}
-                      stroke={t.lit ? "#2563EB" : "#E4E7EE"}
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                    />
-                  ))}
-                  <text
-                    x="50"
-                    y="52"
-                    textAnchor="middle"
-                    className="fill-[#111215] font-semibold tabular-nums"
-                    fontSize="14.5"
-                  >
-                    {Math.min(100, Math.round((stats.averageDays / 180) * 100))}%
-                  </text>
-                  <text
-                    x="50"
-                    y="65"
-                    textAnchor="middle"
-                    className="fill-[#8E95A3] font-medium"
-                    fontSize="8.5"
-                  >
-                    do teto
-                  </text>
-                </svg>
-              </div>
-            </div>
-
-            {/* Small Card B: Tempo de Instauração (≤ 90 dias) */}
-            <div className="surface-card p-4 sm:px-5 flex flex-col justify-between min-h-[136px]">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
-                  Tempo de Instauração
-                </h2>
-                <span className="rounded-full bg-[#F4F5F8] px-2 py-0.5 text-[10.5px] font-semibold text-[#525866] tabular-nums">
-                  ≤ 90 dias
-                </span>
-              </div>
-
-              <div className="my-2">
-                <div className="flex items-baseline justify-between mb-1.5">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-[28px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
-                      {stats.instaurationOnTimePercent}%
-                    </span>
-                    <span className="text-[11.5px] font-medium text-[#7C828F]">no prazo</span>
-                  </div>
-                  <span className="text-[11.5px] font-semibold text-[#15803D] tabular-nums">
-                    {stats.instaurationOnTimeCount} regular
-                  </span>
-                </div>
-
-                <div className="soft-3d-track w-full h-[10px] rounded-full p-[1.5px]">
-                  <div
-                    className="h-full rounded-full striped-bar-emerald transition-all duration-500"
-                    style={{ width: `${Math.max(8, stats.instaurationOnTimePercent)}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-[#F1F2F6] text-[11px]">
-                <span className="text-[#7C828F]">Acima de 90 dias</span>
-                <span className="soft-3d-pill pill-crimson text-[10.5px] py-0.5 px-2 tabular-nums">
-                  <span className="soft-3d-dot" />
-                  <span>{stats.instaurationDelayCount} fora</span>
-                </span>
-              </div>
-            </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveStatusFolder("finalized");
+                setActiveTab("inicio");
+              }}
+              className="flex-1 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#156839] shadow-[0_2px_6px_rgba(15,23,42,0.08)] border-0 cursor-pointer hover:bg-white transition-colors tabular-nums whitespace-nowrap text-center"
+              title="Ver processos concluídos"
+            >
+              {stats.finalizadas} concl.
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveStatusFolder("pending");
+                setActiveTab("inicio");
+              }}
+              className="flex-1 rounded-full bg-white/92 px-2 py-1 text-[10px] font-semibold text-[#B45309] shadow-[0_2px_6px_rgba(15,23,42,0.08)] border-0 cursor-pointer hover:bg-white transition-colors tabular-nums whitespace-nowrap text-center"
+              title="Ver processos em aberto"
+            >
+              {stats.pendentes} abertos
+            </button>
           </div>
         </div>
 
-        {/* Right 5 Cols: 2×2 Compact Soft-3D Module Buttons aligned with Relatorias above */}
-        <div
-          aria-label="Acesso rápido aos módulos"
-          className="lg:col-span-5 grid grid-cols-2 gap-3"
+        {/* Tile 2: Compact Bevel Média para Conclusão Card */}
+        <div className="surface-card p-3.5 flex flex-col items-center justify-between text-center min-h-[150px]">
+          <h2 className="text-[11.5px] font-semibold text-[#111215] tracking-[-0.01em] leading-tight">
+            Média p/ Conclusão
+          </h2>
+
+          <div className="relative w-[112px] h-[72px] flex-shrink-0">
+            <svg viewBox="0 0 120 76" className="w-full h-full overflow-visible">
+              {radialTicks.map((t, idx) => (
+                <line
+                  key={idx}
+                  x1={t.x1}
+                  y1={t.y1}
+                  x2={t.x2}
+                  y2={t.y2}
+                  stroke={t.lit ? "#2563EB" : "#E4E7EE"}
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              ))}
+              <text
+                x="60"
+                y="54"
+                textAnchor="middle"
+                className="fill-[#111215] font-bold tabular-nums"
+                fontSize="26"
+              >
+                {stats.averageDays}
+              </text>
+              <text
+                x="60"
+                y="68"
+                textAnchor="middle"
+                className="fill-[#7C828F] font-semibold"
+                fontSize="9.5"
+              >
+                dias
+              </text>
+            </svg>
+          </div>
+
+          <span className="text-[10.5px] font-medium text-[#7C828F] tabular-nums">
+            Teto legal: 180d
+          </span>
+        </div>
+
+        {/* Tile 3: Base de Processos */}
+        <button
+          type="button"
+          onClick={() => setActiveTab("inicio")}
+          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
         >
-          <button
-            type="button"
-            onClick={() => setActiveTab("inicio")}
-            className="matte-pedestal px-3 py-2.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
-          >
-            <Folder3D
-              variant="graphite"
-              compact
-              tag={`${stats.total} proc.`}
-              avatars={PEOPLE.map((p) => ({
-                initials: p.initials,
-                img: p.avatar,
-                bg: p.badgeBg,
-                text: p.badgeText,
-              }))}
-            />
-            <span className="mt-1.5 text-[12px] font-semibold text-[#111215] tracking-[-0.015em]">
-              Base de Processos
-            </span>
-          </button>
+          <Folder3D
+            variant="graphite"
+            compact
+            tag={`${stats.total} proc.`}
+            avatars={PEOPLE.map((p) => ({
+              initials: p.initials,
+              img: p.avatar,
+              bg: p.badgeBg,
+              text: p.badgeText,
+            }))}
+          />
+          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+            Base de Processos
+          </span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("levantamento")}
-            className="matte-pedestal px-3 py-2.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
-          >
-            <div className="h-[88px] flex items-center justify-center">
-              <ChartTile3D compact badge={String(levantamentoTotal)} />
-            </div>
-            <span className="mt-1.5 text-[12px] font-semibold text-[#111215] tracking-[-0.015em]">
-              Levantamento Mensal
-            </span>
-          </button>
+        {/* Tile 4: Levantamento Mensal */}
+        <button
+          type="button"
+          onClick={() => setActiveTab("levantamento")}
+          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+        >
+          <div className="h-[88px] flex items-center justify-center">
+            <ChartTile3D compact badge={String(levantamentoTotal)} />
+          </div>
+          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+            Levantamento Mensal
+          </span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab("portarias")}
-            className="matte-pedestal px-3 py-2.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
-          >
-            <Folder3D variant="cobalt" compact watermark="180" tag="Prazos" />
-            <span className="mt-1.5 text-[12px] font-semibold text-[#111215] tracking-[-0.015em]">
-              Portarias e Prazos
-            </span>
-          </button>
+        {/* Tile 5: Portarias e Prazos */}
+        <button
+          type="button"
+          onClick={() => setActiveTab("portarias")}
+          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+        >
+          <Folder3D variant="cobalt" compact watermark="180" tag="Prazos" />
+          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+            Portarias e Prazos
+          </span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setIsViagensOpen(true)}
-            className="matte-pedestal px-3 py-2.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
-          >
-            <div className="h-[88px] flex items-center justify-center">
-              <DispatchTile3D compact monthLabel="VIAGENS" />
-            </div>
-            <span className="mt-1.5 text-[12px] font-semibold text-[#111215] tracking-[-0.015em]">
-              Relação de Viagens
-            </span>
-          </button>
-        </div>
+        {/* Tile 6: Relação de Viagens */}
+        <button
+          type="button"
+          onClick={() => setIsViagensOpen(true)}
+          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+        >
+          <div className="h-[88px] flex items-center justify-center">
+            <DispatchTile3D compact monthLabel="VIAGENS" />
+          </div>
+          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+            Relação de Viagens
+          </span>
+        </button>
       </section>
     </div>
   );
