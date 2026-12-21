@@ -76,10 +76,7 @@ export default function DashboardView() {
       (c) => c.faixaPrazo === "laranja" || c.faixaPrazo === "amarelo"
     ).length;
     const menos30 = lista.filter((c) => c.faixaPrazo === "verde").length;
-    const maiorAtraso = lista.reduce(
-      (top, cur) => (!top || cur.prazo > top.prazo ? cur : top),
-      null as (typeof lista)[number] | null
-    );
+    const top3Atrasos = [...lista].sort((a, b) => b.prazo - a.prazo).slice(0, 3);
     const total = lista.length;
     return {
       total,
@@ -91,7 +88,7 @@ export default function DashboardView() {
       pctMais90: total > 0 ? Math.round((mais90 / total) * 100) : 0,
       pct30a89: total > 0 ? Math.round((de30a89 / total) * 100) : 0,
       pctMenos30: total > 0 ? Math.round((menos30 / total) * 100) : 0,
-      maiorAtraso,
+      top3Atrasos,
     };
   }, [currentDate]);
 
@@ -325,16 +322,21 @@ export default function DashboardView() {
     }));
   }, [coreFilteredData]);
 
-  // Radar de Pendentes (somente 2025 e 2026 em diante) ordenados por urgência de prazo (180d)
-  const pendingRadar2025Plus = useMemo(() => {
-    const nowMs = currentDate.getTime();
+  // Radar de Pendentes (somente 2026 e próximos anos) usando a mesma lógica de prazo de 180d de Portarias
+  const pendingRadar2026Plus = useMemo(() => {
+    const today = new Date(
+      currentDate.getFullYear(),
+      currentDate.getMonth(),
+      currentDate.getDate()
+    );
     const items: {
       id: string;
       convenio: string;
       municipio: string;
       entidade: string;
       ano: string;
-      elapsedDays: number;
+      elapsed: number | null;
+      remaining: number | null;
       avatars: ReturnType<typeof getCommissionAvatars>;
     }[] = [];
 
@@ -342,18 +344,24 @@ export default function DashboardView() {
       if (!row || !Array.isArray(row) || row.length < 10) return;
       const anoStr = String(row[8] || "").trim();
       const anoNum = parseInt(anoStr, 10);
-      if (isNaN(anoNum) || anoNum < 2025) return;
+      if (isNaN(anoNum) || anoNum < 2026) return;
 
       const andamento = String(row[9] || "Pendente").trim().toLowerCase();
       const isFinalized = andamento.includes("finalizado") || andamento.includes("concluido");
       if (isFinalized) return;
 
       const dataTomada = parseDate(String(row[7] || ""));
-      const dataVigencia = parseDate(String(row[5] || ""));
-      const refDate = dataTomada || dataVigencia;
-      const elapsedDays = refDate
-        ? Math.max(0, Math.ceil((nowMs - refDate.getTime()) / (1000 * 60 * 60 * 24)))
-        : 0;
+      let elapsed: number | null = null;
+      let remaining: number | null = null;
+      if (dataTomada) {
+        const dt = new Date(
+          dataTomada.getFullYear(),
+          dataTomada.getMonth(),
+          dataTomada.getDate()
+        );
+        elapsed = Math.floor((today.getTime() - dt.getTime()) / (1000 * 60 * 60 * 24));
+        remaining = 180 - elapsed;
+      }
 
       items.push({
         id: String(row[0] || `${anoStr}-${items.length}`),
@@ -361,12 +369,19 @@ export default function DashboardView() {
         municipio: String(row[2] || "—").trim(),
         entidade: String(row[3] || "—").trim(),
         ano: anoStr,
-        elapsedDays,
+        elapsed,
+        remaining,
         avatars: getCommissionAvatars(String(row[12] || row[11] || "")),
       });
     });
 
-    items.sort((a, b) => b.elapsedDays - a.elapsedDays);
+    // Mais urgentes primeiro (menor tempo restante; sem data por último)
+    items.sort((a, b) => {
+      if (a.remaining === null && b.remaining === null) return 0;
+      if (a.remaining === null) return 1;
+      if (b.remaining === null) return -1;
+      return a.remaining - b.remaining;
+    });
     return items;
   }, [coreFilteredData, currentDate]);
 
@@ -868,10 +883,10 @@ export default function DashboardView() {
         </button>
       </section>
 
-      {/* Row 3: Radar de Pendentes (2025+) + Alertas de Prefeituras e Consórcios */}
+      {/* Row 3: Radar de Pendentes (2026+) + Alertas de Prefeituras e Consórcios */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch pb-1">
-        {/* Left 7 Cols: Radar de Pendentes (somente 2025 e 2026+) */}
-        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[218px]">
+        {/* Left 7 Cols: Radar de Pendentes (somente 2026 e próximos anos) */}
+        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[240px]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em] truncate">
@@ -879,14 +894,14 @@ export default function DashboardView() {
               </h2>
               <span className="soft-3d-pill pill-amber text-[10.5px] py-0.5 px-2.5 tabular-nums">
                 <span className="soft-3d-dot" />
-                <span>{pendingRadar2025Plus.length} de 2025+</span>
+                <span>{pendingRadar2026Plus.length} de 2026+</span>
               </span>
             </div>
 
             <button
               type="button"
               onClick={() => {
-                setActiveYearFolder("all");
+                setActiveYearFolder("2026");
                 setActiveStatusFolder("pending");
                 setActiveTab("inicio");
               }}
@@ -897,26 +912,39 @@ export default function DashboardView() {
             </button>
           </div>
 
-          {pendingRadar2025Plus.length === 0 ? (
+          {pendingRadar2026Plus.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center py-6 text-center gap-2">
               <span className="soft-3d-pill pill-emerald text-[11.5px] py-1 px-3">
                 <span className="soft-3d-dot" />
-                <span>Nenhuma tomada pendente de 2025 em diante</span>
+                <span>Nenhuma tomada pendente a partir de 2026</span>
               </span>
             </div>
           ) : (
             <div className="flex flex-col divide-y divide-[#F1F2F6] flex-1">
-              {pendingRadar2025Plus.slice(0, 4).map((item) => {
-                const pillTone =
-                  item.elapsedDays > 180
-                    ? "pill-crimson"
-                    : item.elapsedDays >= 120
-                      ? "pill-orange"
-                      : "pill-emerald";
-                const prazoText =
-                  item.elapsedDays > 180
-                    ? `${item.elapsedDays}d · +${item.elapsedDays - 180}d`
-                    : `${item.elapsedDays}d / 180d`;
+              {pendingRadar2026Plus.slice(0, 5).map((item) => {
+                let pillTone = "pill-slate";
+                let prazoText = "Sem data";
+
+                if (item.elapsed !== null && item.remaining !== null) {
+                  if (item.elapsed < 0) {
+                    const faltam = Math.abs(item.elapsed);
+                    pillTone = "pill-blue";
+                    prazoText = `Inicia em ${faltam} ${faltam === 1 ? "dia" : "dias"}`;
+                  } else if (item.remaining < 0) {
+                    const atraso = Math.abs(item.remaining);
+                    pillTone = "pill-crimson";
+                    prazoText = `Vencido há ${atraso} ${atraso === 1 ? "dia" : "dias"}`;
+                  } else if (item.remaining <= 30) {
+                    pillTone = "pill-crimson";
+                    prazoText = `Restam ${item.remaining} ${item.remaining === 1 ? "dia" : "dias"}`;
+                  } else if (item.remaining <= 90) {
+                    pillTone = "pill-amber";
+                    prazoText = `Restam ${item.remaining} dias`;
+                  } else {
+                    pillTone = "pill-emerald";
+                    prazoText = `Restam ${item.remaining} dias`;
+                  }
+                }
 
                 return (
                   <button
@@ -928,7 +956,7 @@ export default function DashboardView() {
                       setSearchQuery(item.convenio);
                       setActiveTab("inicio");
                     }}
-                    className="group w-full flex items-center justify-between gap-3 py-2 px-1.5 -mx-1.5 rounded-[10px] hover:bg-[#F7F8FB] transition-colors text-left bg-transparent border-0 cursor-pointer outline-none"
+                    className="group w-full flex items-center justify-between gap-3 py-2.5 px-1.5 -mx-1.5 rounded-[10px] hover:bg-[#F7F8FB] transition-colors text-left bg-transparent border-0 cursor-pointer outline-none"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <span className="soft-3d-pill pill-slate font-geist-mono text-[10.5px] py-0.5 px-2 shrink-0">
@@ -974,14 +1002,14 @@ export default function DashboardView() {
                 );
               })}
 
-              {pendingRadar2025Plus.length > 4 && (
+              {pendingRadar2026Plus.length > 5 && (
                 <div className="pt-2 flex items-center justify-between text-[11px] text-[#7C828F]">
                   <span>
-                    Exibindo os 4 mais urgentes de{" "}
+                    Exibindo os 5 mais urgentes de{" "}
                     <strong className="text-[#111215] font-semibold tabular-nums">
-                      {pendingRadar2025Plus.length}
+                      {pendingRadar2026Plus.length}
                     </strong>{" "}
-                    em aberto (2025–2026)
+                    em aberto (2026+)
                   </span>
                   <span className="text-[#525866] font-medium">Clique em um processo para abrir</span>
                 </div>
@@ -990,7 +1018,7 @@ export default function DashboardView() {
           )}
         </div>
 
-        {/* Right 5 Cols: Soft-3D Dark Graphite Pillow — Alertas Prefeituras e Consórcios */}
+        {/* Right 5 Cols: Soft-3D Lighter Titanium-Slate Pillow — Alertas Prefeituras e Consórcios */}
         <div
           role="button"
           tabIndex={0}
@@ -1002,11 +1030,11 @@ export default function DashboardView() {
             }
           }}
           style={{
-            background: "linear-gradient(180deg, #5F687B 0%, #363D4B 100%)",
+            background: "linear-gradient(180deg, #7C879C 0%, #555F73 100%)",
             boxShadow:
-              "0 0 24px 3px rgba(57, 64, 78, 0.18), 0 10px 24px -10px rgba(57, 64, 78, 0.28)",
+              "0 0 24px 3px rgba(85, 95, 115, 0.18), 0 10px 24px -10px rgba(85, 95, 115, 0.28)",
           }}
-          className="soft-pillow-card rounded-[20px]! font-nunito lg:col-span-5 text-white select-none cursor-pointer group min-h-[218px]"
+          className="soft-pillow-card rounded-[20px]! font-nunito lg:col-span-5 text-white select-none cursor-pointer group min-h-[240px]"
         >
           <div aria-hidden className="soft-pillow-glow" />
 
@@ -1015,7 +1043,7 @@ export default function DashboardView() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
-                  <Building2 className="h-3.5 w-3.5 text-[#363D4B]" strokeWidth={2.5} />
+                  <Building2 className="h-3.5 w-3.5 text-[#4A5366]" strokeWidth={2.5} />
                 </span>
                 <span className="text-[11.5px] font-extrabold tracking-[0.04em] uppercase text-white truncate">
                   Prefeituras e Consórcios
@@ -1031,14 +1059,14 @@ export default function DashboardView() {
             {/* Hero Count */}
             <div className="my-2 flex items-baseline justify-between gap-2">
               <div className="flex items-baseline gap-2">
-                <span className="text-[34px] font-black tracking-[-0.025em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.18)]">
+                <span className="text-[32px] font-black tracking-[-0.025em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.14)]">
                   {prefeiturasAlertas.total}
                 </span>
-                <span className="text-[12px] font-bold text-white/85">
+                <span className="text-[12px] font-bold text-white/90">
                   vencidos sem tomada
                 </span>
               </div>
-              <span className="text-[11px] font-bold text-white/70 tabular-nums whitespace-nowrap">
+              <span className="text-[11px] font-bold text-white/80 tabular-nums whitespace-nowrap">
                 {prefeiturasAlertas.prefeituras} Pref. · {prefeiturasAlertas.consorcios} Cons.
               </span>
             </div>
@@ -1048,18 +1076,18 @@ export default function DashboardView() {
               <div
                 style={{
                   background: "linear-gradient(180deg, #F66368 0%, #CE2B33 100%)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.3)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.24)",
                 }}
                 className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
               >
-                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/90">
+                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/95">
                   &gt; 90 dias
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[20px] font-black leading-none tabular-nums">
+                  <span className="text-[19px] font-black leading-none tabular-nums">
                     {prefeiturasAlertas.mais90}
                   </span>
-                  <span className="text-[10px] font-bold text-white/85 tabular-nums">
+                  <span className="text-[10px] font-bold text-white/90 tabular-nums">
                     {prefeiturasAlertas.pctMais90}%
                   </span>
                 </div>
@@ -1068,18 +1096,18 @@ export default function DashboardView() {
               <div
                 style={{
                   background: "linear-gradient(180deg, #FFAD42 0%, #DE7409 100%)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.3)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.24)",
                 }}
                 className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
               >
-                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/90">
+                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/95">
                   30–89 dias
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[20px] font-black leading-none tabular-nums">
+                  <span className="text-[19px] font-black leading-none tabular-nums">
                     {prefeiturasAlertas.de30a89}
                   </span>
-                  <span className="text-[10px] font-bold text-white/85 tabular-nums">
+                  <span className="text-[10px] font-bold text-white/90 tabular-nums">
                     {prefeiturasAlertas.pct30a89}%
                   </span>
                 </div>
@@ -1088,38 +1116,49 @@ export default function DashboardView() {
               <div
                 style={{
                   background: "linear-gradient(180deg, #42CF6B 0%, #1A993F 100%)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.3)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.24)",
                 }}
                 className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
               >
-                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/90">
+                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/95">
                   &lt; 30 dias
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[20px] font-black leading-none tabular-nums">
+                  <span className="text-[19px] font-black leading-none tabular-nums">
                     {prefeiturasAlertas.menos30}
                   </span>
-                  <span className="text-[10px] font-bold text-white/85 tabular-nums">
+                  <span className="text-[10px] font-bold text-white/90 tabular-nums">
                     {prefeiturasAlertas.pctMenos30}%
                   </span>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Most Overdue Highlight */}
-            {prefeiturasAlertas.maiorAtraso && (
-              <div className="mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between gap-2 text-[11px]">
-                <span className="truncate text-white/85 font-semibold">
-                  Maior atraso:{" "}
-                  <strong className="text-white font-extrabold">
-                    {prefeiturasAlertas.maiorAtraso.municipio}
-                  </strong>{" "}
-                  ({formatarTermo(prefeiturasAlertas.maiorAtraso.instrumento)})
+            {/* Bottom Top 3 Most Overdue List */}
+            {prefeiturasAlertas.top3Atrasos.length > 0 && (
+              <div className="mt-2.5 pt-2 border-t border-white/18">
+                <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.06em] text-white/75 mb-1">
+                  Maiores atrasos
                 </span>
-                <span className="soft-3d-pill pill-crimson text-[10px] py-0.5 px-2 shrink-0 tabular-nums">
-                  <span className="soft-3d-dot" />
-                  <span>{prefeiturasAlertas.maiorAtraso.prazo}d</span>
-                </span>
+                <div className="flex flex-col divide-y divide-white/12">
+                  {prefeiturasAlertas.top3Atrasos.map((c) => (
+                    <div
+                      key={c.instrumento}
+                      className="flex items-center justify-between gap-2 py-1 text-[11px]"
+                    >
+                      <span className="truncate text-white/95 font-bold">
+                        {c.municipio}{" "}
+                        <span className="font-semibold text-white/75">
+                          ({formatarTermo(c.instrumento)})
+                        </span>
+                      </span>
+                      <span className="soft-3d-pill pill-crimson text-[10px] py-0.5 px-2 shrink-0 tabular-nums">
+                        <span className="soft-3d-dot" />
+                        <span>{c.prazo} dias</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
