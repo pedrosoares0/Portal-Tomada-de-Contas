@@ -10,19 +10,19 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { parseDate, parseFinalizationDate, PEOPLE, getCellDisplayValue } from "@/lib/utils";
-import { Folder3D, Ledger3D, DispatchTile3D } from "@/components/Soft3DAssets";
+import { Folder3D, ChartTile3D, DispatchTile3D } from "@/components/Soft3DAssets";
 import { obterConveniosAtualizados } from "@/components/levantamento/data/convenios";
 import { obterAssociacoesAtualizadas } from "@/components/levantamento/data/associacoes";
 import { PROCESSOS_PRD } from "@/components/levantamento/data/processosPrd";
 
 const YEAR_OPTIONS = [
-  { id: "all", label: "Todos os exercícios" },
-  { id: "2026", label: "Exercício 2026" },
-  { id: "2025", label: "Exercício 2025" },
-  { id: "2024", label: "Exercício 2024" },
-  { id: "2023", label: "Exercício 2023" },
-  { id: "2022", label: "Exercício 2022" },
-  { id: "2021", label: "Exercício 2021" },
+  { id: "all", label: "Todos os anos" },
+  { id: "2026", label: "2026" },
+  { id: "2025", label: "2025" },
+  { id: "2024", label: "2024" },
+  { id: "2023", label: "2023" },
+  { id: "2022", label: "2022" },
+  { id: "2021", label: "2021" },
   { id: "2020-2016", label: "2020 – 2016" },
 ];
 
@@ -413,88 +413,17 @@ export default function DashboardView() {
         )}
       </div>
 
-      {/* Section 1: Sculptural Soft-3D Sector Modules (Reference 1 Folders + Reference 5 Services) */}
-      <section aria-label="Módulos do portal" className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab("inicio")}
-          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
-        >
-          <Folder3D
-            variant="graphite"
-            tag={`${stats.total} proc.`}
-            avatars={PEOPLE.map((p) => ({
-              initials: p.initials,
-              bg: p.badgeBg,
-              text: p.badgeText,
-            }))}
-          />
-          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
-            Base de Processos
-          </span>
-          <span className="mt-0.5 text-[11.5px] text-[#7C828F] tabular-nums">
-            {stats.finalizadas} concluídos · {stats.pendentes} pendentes
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("levantamento")}
-          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
-        >
-          <div className="h-[108px] flex items-center justify-center">
-            <Ledger3D badge={String(levantamentoStats.totalVencidos)} />
-          </div>
-          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
-            Levantamento Mensal
-          </span>
-          <span className="mt-0.5 text-[11.5px] text-[#7C828F] tabular-nums">
-            {levantamentoStats.prefeituras} prefeituras · {levantamentoStats.associacoes} assoc. · PRD
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("portarias")}
-          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
-        >
-          <Folder3D variant="cobalt" watermark="180" tag="Prazos TCE" />
-          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
-            Portarias e Prazos
-          </span>
-          <span className="mt-0.5 text-[11.5px] text-[#7C828F]">
-            Pastas anuais e controle de 180 dias
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setIsViagensOpen(true)}
-          className="matte-pedestal p-4 pt-5 flex flex-col items-center text-center cursor-pointer outline-none"
-        >
-          <div className="h-[108px] flex items-center justify-center">
-            <DispatchTile3D monthLabel="VIAGENS" />
-          </div>
-          <span className="mt-3.5 text-[13.5px] font-semibold text-[#111215] tracking-[-0.015em]">
-            Relação de Viagens
-          </span>
-          <span className="mt-0.5 text-[11.5px] text-[#7C828F]">
-            Programações mensais de campo
-          </span>
-        </button>
-      </section>
-
-      {/* Section 2: Zentra Asymmetric Bento (7-col Hatched Step Columns + 5-col Striped Relator Bars) */}
+      {/* Section 1 (Indicators First): Zentra Asymmetric Bento (Volume por Ano + Relatorias) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Zentra Diagonal-Hatched Step Columns (Reference 3 "Payments" chart) */}
-        <div className="surface-card lg:col-span-7 p-5 flex flex-col justify-between min-h-[290px]">
+        {/* Left: Volume por Ano — Soft-3D Diagonal-Hatched Cobalt Columns */}
+        <div className="surface-card lg:col-span-7 p-5 flex flex-col justify-between min-h-[285px]">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div>
               <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
-                Volume por Exercício
+                Volume por Ano
               </h2>
               <p className="text-[11.5px] text-[#7C828F] mt-0.5">
-                Clique em qualquer coluna para abrir os processos daquele período
+                Clique em qualquer coluna para abrir os processos daquele ano
               </p>
             </div>
             <button
@@ -507,9 +436,8 @@ export default function DashboardView() {
             </button>
           </div>
 
-          {/* Zentra Step Columns */}
-          <div className="relative flex-1 grid grid-cols-7 gap-2 pt-1 items-end min-h-[205px]">
-            {/* Shared SVG hatch pattern definition */}
+          {/* Soft 3D Cobalt Step Columns */}
+          <div className="relative flex-1 grid grid-cols-7 gap-2.5 pt-1 items-end min-h-[205px]">
             <svg width="0" height="0" className="absolute">
               <defs>
                 <pattern
@@ -524,9 +452,9 @@ export default function DashboardView() {
                     y1="0"
                     x2="0"
                     y2="7"
-                    stroke="#2563EB"
-                    strokeWidth="2.2"
-                    strokeOpacity="0.34"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.8"
+                    strokeOpacity="0.28"
                   />
                 </pattern>
                 <pattern
@@ -541,9 +469,9 @@ export default function DashboardView() {
                     y1="0"
                     x2="0"
                     y2="7"
-                    stroke="#1D4ED8"
-                    strokeWidth="2.6"
-                    strokeOpacity="0.65"
+                    stroke="#FFFFFF"
+                    strokeWidth="2.1"
+                    strokeOpacity="0.34"
                   />
                 </pattern>
               </defs>
@@ -566,7 +494,7 @@ export default function DashboardView() {
                   }}
                   className="group relative h-full flex flex-col justify-between text-left bg-transparent border-0 p-0 cursor-pointer outline-none"
                 >
-                  {/* Top Metric Header (exact Zentra column header) */}
+                  {/* Top Metric Header */}
                   <div className="px-1 pb-2">
                     <span
                       className={`block text-[10.5px] font-medium transition-colors ${
@@ -584,24 +512,28 @@ export default function DashboardView() {
                     </span>
                   </div>
 
-                  {/* Column Track + Hatched Bar */}
-                  <div className="relative w-full h-[138px] flex items-end rounded-t-[8px] overflow-hidden bg-gradient-to-b from-[#F8FAFF] to-transparent">
+                  {/* Column Track + Soft-3D Sculpted Cobalt Bar */}
+                  <div className="relative w-full h-[142px] flex items-end rounded-t-[10px] rounded-b-[6px] px-[2px] pb-[2px] bg-gradient-to-b from-[#F5F8FF] to-[#FAFBFE]">
                     <div
-                      className="relative w-full rounded-t-[6px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
+                      className="relative w-full rounded-t-[9px] rounded-b-[5px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
                       style={{
                         height: `${col.heightPct}%`,
                         background: highlighted
-                          ? "linear-gradient(180deg, rgba(37,99,235,0.22) 0%, rgba(37,99,235,0.06) 100%)"
-                          : "linear-gradient(180deg, rgba(59,130,246,0.12) 0%, rgba(59,130,246,0.02) 100%)",
+                          ? "linear-gradient(180deg, #5AA0FF 0%, #2B6CF6 52%, #1D4ED8 100%)"
+                          : "linear-gradient(180deg, #7BB6FF 0%, #4A8BFF 58%, #3470EB 100%)",
+                        boxShadow: highlighted
+                          ? "inset 0 2px 1px rgba(255,255,255,0.68), inset 2px 0 3px rgba(255,255,255,0.34), inset -2px -2px 5px rgba(15,23,42,0.22), 0 10px 18px -6px rgba(37,99,235,0.42)"
+                          : "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.3), inset -1.5px -2px 4px rgba(29,78,216,0.2), 0 6px 14px -6px rgba(59,130,246,0.32)",
+                        transform: highlighted ? "translateY(-2px)" : "translateY(0)",
                       }}
                     >
-                      {/* Solid top cap line */}
+                      {/* Soft 3D Specular Top Cushion Sheen */}
                       <div
-                        className={`w-full h-[3px] transition-colors ${
-                          highlighted ? "bg-[#1D4ED8]" : "bg-[#60A5FA]"
-                        }`}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-1 top-[2px] h-[6px] rounded-full bg-white/40 blur-[1.5px]"
                       />
-                      {/* SVG Diagonal Hatch Fill */}
+
+                      {/* Subtle 45° Diagonal Architectural Hatch Overlay */}
                       <svg className="w-full h-full">
                         <rect
                           width="100%"
@@ -629,8 +561,8 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Right: Zentra "Gross Volume" + 45°-Striped Progress Capsules for Relatores */}
-        <div className="surface-card lg:col-span-5 p-5 flex flex-col justify-between min-h-[290px]">
+        {/* Right: Relatorias e Comissões with Real Team Avatars + 45°-Striped Capsules */}
+        <div className="surface-card lg:col-span-5 p-5 flex flex-col justify-between min-h-[285px]">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
@@ -642,7 +574,6 @@ export default function DashboardView() {
               </span>
             </div>
 
-            {/* Big Display Readout */}
             <div className="mt-3 flex items-baseline gap-2">
               <span className="text-[36px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
                 {stats.total}
@@ -653,8 +584,7 @@ export default function DashboardView() {
             </div>
           </div>
 
-          {/* Zentra Striped Progress Rows */}
-          <div className="flex flex-col gap-3.5 mt-4">
+          <div className="flex flex-col gap-3 mt-4">
             {PEOPLE.map((person) => {
               const count = stats.memberCounts[person.name] || 0;
               const fin = stats.memberFinalizedCounts[person.name] || 0;
@@ -673,16 +603,13 @@ export default function DashboardView() {
                   }`}
                 >
                   <div className="flex items-center justify-between text-[12.5px] mb-1.5">
-                    <span className="flex items-center gap-2">
-                      <span
-                        className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full text-[9.5px] font-bold"
-                        style={{
-                          backgroundColor: person.badgeBg,
-                          color: person.badgeText,
-                          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.7)",
-                        }}
-                      >
-                        {person.initials}
+                    <span className="flex items-center gap-2.5">
+                      <span className="inline-flex h-[28px] w-[28px] items-center justify-center rounded-full bg-white p-[2px] ring-1 ring-black/[0.08] shadow-[0_1px_3px_rgba(15,23,42,0.08)] overflow-hidden flex-shrink-0">
+                        <img
+                          src={person.avatar}
+                          alt={person.shortName}
+                          className="h-full w-full object-contain rounded-full"
+                        />
                       </span>
                       <span className="font-medium text-[#111215]">{person.shortName}</span>
                       <span className="text-[11px] text-[#8E95A3]">{person.role}</span>
@@ -693,7 +620,6 @@ export default function DashboardView() {
                     </span>
                   </div>
 
-                  {/* Recessed Rounded Track + 45°-Striped Bar */}
                   <div className="w-full h-[9px] rounded-full bg-[#F1F2F6] overflow-hidden p-[1px]">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${person.barClass}`}
@@ -707,10 +633,10 @@ export default function DashboardView() {
         </div>
       </section>
 
-      {/* Section 3: Bevel & Zentra Trio (Velvet Completion Card + Ceramic Radial Tick Gauge + Editorial Levantamento Card) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 pb-2">
-        {/* Card A: Bevel Velvet Sage-Emerald Completion Card (Reference 2 "Energy Bank") */}
-        <div className="velvet-emerald-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[215px]">
+      {/* Section 2: Bevel & Zentra Trio */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Card A: Bevel Velvet Sage-Emerald Completion Card */}
+        <div className="velvet-emerald-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[212px]">
           <div>
             <span className="text-[12px] font-semibold text-white/95 tracking-[-0.01em]">
               Índice de Conclusão do Setor
@@ -725,7 +651,6 @@ export default function DashboardView() {
             </p>
           </div>
 
-          {/* Recessed White Capsule with 20 Segmented Vertical Bars */}
           <div className="mt-4 rounded-[14px] bg-white/92 px-3 py-2.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] flex items-center justify-between gap-1">
             {Array.from({ length: 20 }, (_, i) => {
               const filled = i < activeBarsCount;
@@ -740,7 +665,6 @@ export default function DashboardView() {
             })}
           </div>
 
-          {/* Bottom Dual Pills */}
           <div className="mt-3 flex items-center justify-between gap-2">
             <button
               type="button"
@@ -765,8 +689,8 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Card B: Bevel Ceramic Radial Tick Gauge & Instauration Wafer Matrix (Reference 2) */}
-        <div className="surface-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[215px]">
+        {/* Card B: Bevel Ceramic Radial Tick Gauge & Instauration Wafer Matrix */}
+        <div className="surface-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[212px]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
@@ -777,7 +701,6 @@ export default function DashboardView() {
               </p>
             </div>
 
-            {/* Bevel Radial Tick Gauge */}
             <div className="relative w-[108px] h-[94px] flex-shrink-0 -mt-1">
               <svg viewBox="0 0 128 112" className="w-full h-full overflow-visible">
                 {radialTicks.map((t, idx) => (
@@ -814,7 +737,6 @@ export default function DashboardView() {
             </div>
           </div>
 
-          {/* Wafer Dot-Matrix for 90-day Instauration Compliance */}
           <div className="pt-2 border-t border-[#F1F2F6]">
             <div className="flex items-center justify-between text-[11.5px] mb-2">
               <span className="font-medium text-[#525866]">Instauração até 90 dias</span>
@@ -839,13 +761,12 @@ export default function DashboardView() {
           </div>
         </div>
 
-        {/* Card C: Zentra Atmospheric Editorial Card — Levantamento Mensal (Reference 3 bottom-right) */}
+        {/* Card C: Zentra Editorial Atmospheric Card — Levantamento Mensal */}
         <button
           type="button"
           onClick={() => setActiveTab("levantamento")}
-          className="editorial-insight-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[215px] text-left cursor-pointer group outline-none"
+          className="editorial-insight-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[212px] text-left cursor-pointer group outline-none"
         >
-          {/* Decorative frosted glass reflection shape (Reference 3) */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-[28px] rotate-[24deg] border border-white/25 bg-white/[0.07] backdrop-blur-[2px] transition-transform duration-500 group-hover:rotate-[20deg] group-hover:scale-105"
@@ -875,13 +796,74 @@ export default function DashboardView() {
             </p>
           </div>
 
-          {/* Segmented Editorial Progress Line */}
           <div className="relative z-10 grid grid-cols-3 gap-1.5 pt-1">
             <span className="h-[3px] rounded-full bg-white" />
             <span className="h-[3px] rounded-full bg-white/40 group-hover:bg-white/70 transition-colors" />
             <span className="h-[3px] rounded-full bg-white/25" />
           </div>
         </button>
+      </section>
+
+      {/* Section 3 (Below Indicators): Compact Snug Soft-3D Module Buttons */}
+      <section aria-label="Acesso rápido aos módulos" className="pt-1 pb-2">
+        <div className="flex flex-wrap items-stretch gap-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab("inicio")}
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+          >
+            <Folder3D
+              variant="graphite"
+              tag={`${stats.total} proc.`}
+              avatars={PEOPLE.map((p) => ({
+                initials: p.initials,
+                img: p.avatar,
+                bg: p.badgeBg,
+                text: p.badgeText,
+              }))}
+            />
+            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+              Base de Processos
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("levantamento")}
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+          >
+            <div className="h-[108px] flex items-center justify-center">
+              <ChartTile3D badge={String(levantamentoStats.totalVencidos)} />
+            </div>
+            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+              Levantamento Mensal
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("portarias")}
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+          >
+            <Folder3D variant="cobalt" watermark="180" tag="Prazos TCE" />
+            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+              Portarias e Prazos
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsViagensOpen(true)}
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+          >
+            <div className="h-[108px] flex items-center justify-center">
+              <DispatchTile3D monthLabel="VIAGENS" />
+            </div>
+            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+              Relação de Viagens
+            </span>
+          </button>
+        </div>
       </section>
     </div>
   );

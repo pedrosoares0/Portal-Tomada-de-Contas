@@ -528,11 +528,12 @@ export default function PortariasView() {
                       : "bg-white text-[#525866] border-[#E4E6EC] hover:border-[#D1D5DE] font-medium"
                   }`}
                 >
-                  <span
-                    className="inline-flex h-[20px] w-[20px] items-center justify-center rounded-full text-[9px] font-bold"
-                    style={{ backgroundColor: person.badgeBg, color: person.badgeText }}
-                  >
-                    {person.initials}
+                  <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-black/[0.08] overflow-hidden">
+                    <img
+                      src={person.avatar}
+                      alt={person.shortName}
+                      className="h-full w-full object-contain rounded-full"
+                    />
                   </span>
                   <span>{person.name.split(" ")[0]}</span>
                 </button>
@@ -681,17 +682,20 @@ export default function PortariasView() {
 
                           {/* Detail Indicators */}
                           <div className="flex items-center gap-4 flex-shrink-0 pl-3">
-                            {/* Executive Monogram Chips instead of Memoji heads */}
+                            {/* Real Team Avatars */}
                             {avatars.length > 0 && (
                               <div className="hidden md:flex -space-x-1 items-center">
                                 {avatars.slice(0, 3).map((av, avIdx) => (
                                   <span
                                     key={avIdx}
                                     title={av.name}
-                                    className="inline-flex w-6 h-6 items-center justify-center rounded-full text-[9px] font-bold ring-2 ring-white shadow-2xs"
-                                    style={{ backgroundColor: av.bg, color: av.text }}
+                                    className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-white p-[1.5px] ring-2 ring-white shadow-[0_1px_3px_rgba(15,23,42,0.12)] overflow-hidden"
                                   >
-                                    {av.initials}
+                                    <img
+                                      src={av.img}
+                                      alt={av.name}
+                                      className="h-full w-full object-contain rounded-full"
+                                    />
                                   </span>
                                 ))}
                               </div>

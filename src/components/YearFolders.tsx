@@ -213,14 +213,12 @@ export default function YearFolders() {
                   : "bg-white text-[#525866] border-[#E4E6EC] hover:border-[#D1D5DE] hover:text-[#111215] font-medium"
               }`}
             >
-              <span
-                className="inline-flex h-[20px] w-[20px] items-center justify-center rounded-full text-[9px] font-bold flex-shrink-0"
-                style={{
-                  backgroundColor: person.badgeBg,
-                  color: person.badgeText,
-                }}
-              >
-                {person.initials}
+              <span className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-black/[0.08] overflow-hidden flex-shrink-0">
+                <img
+                  src={person.avatar}
+                  alt={person.shortName}
+                  className="h-full w-full object-contain rounded-full"
+                />
               </span>
               <span>{person.name.split(" ")[0]}</span>
             </button>

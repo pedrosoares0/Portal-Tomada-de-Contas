@@ -966,13 +966,13 @@ export default function Spreadsheet() {
                                         <span
                                           key={avIdx}
                                           title={member.name}
-                                          className="inline-flex h-[24px] w-[24px] items-center justify-center rounded-full text-[9.5px] font-bold ring-2 ring-white shadow-2xs"
-                                          style={{
-                                            backgroundColor: member.bg,
-                                            color: member.text,
-                                          }}
+                                          className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white p-[1.5px] ring-2 ring-white shadow-[0_1px_3px_rgba(15,23,42,0.12)] overflow-hidden"
                                         >
-                                          {member.initials}
+                                          <img
+                                            src={member.img}
+                                            alt={member.name}
+                                            className="h-full w-full object-contain rounded-full"
+                                          />
                                         </span>
                                       ))}
                                     </div>

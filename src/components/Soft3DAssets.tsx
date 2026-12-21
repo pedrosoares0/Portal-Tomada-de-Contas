@@ -191,7 +191,7 @@ export function Folder3D({
 }: {
   variant?: Folder3DVariant;
   tag?: string;
-  avatars?: { initials: string; bg: string; text: string }[];
+  avatars?: { initials: string; img?: string; bg: string; text: string }[];
   watermark?: string;
   compact?: boolean;
 }) {
@@ -266,15 +266,28 @@ export function Folder3D({
         <div className="relative z-10 flex items-center justify-between gap-1 mt-auto">
           {avatars && avatars.length > 0 ? (
             <div className="flex items-center -space-x-1.5">
-              {avatars.slice(0, 3).map((av, i) => (
-                <span
-                  key={i}
-                  className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full text-[8px] font-bold ring-1 ring-white/60 shadow-2xs"
-                  style={{ backgroundColor: av.bg, color: av.text }}
-                >
-                  {av.initials}
-                </span>
-              ))}
+              {avatars.slice(0, 3).map((av, i) =>
+                av.img ? (
+                  <span
+                    key={i}
+                    className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-white/80 shadow-xs overflow-hidden"
+                  >
+                    <img
+                      src={av.img}
+                      alt={av.initials}
+                      className="h-full w-full object-contain rounded-full"
+                    />
+                  </span>
+                ) : (
+                  <span
+                    key={i}
+                    className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full text-[8px] font-bold ring-1 ring-white/60 shadow-2xs"
+                    style={{ backgroundColor: av.bg, color: av.text }}
+                  >
+                    {av.initials}
+                  </span>
+                )
+              )}
             </div>
           ) : (
             <span />
@@ -299,8 +312,103 @@ export function Folder3D({
 }
 
 /**
- * Soft-3D Sculptural Ledger / Calculator Object (modeled directly on Reference 5's dark 3D calculator)
- * Used for Levantamento Mensal / PRD quick-launch tile
+ * Soft-3D Sculptural Analytics / Chart Object for Levantamento Mensal
+ * Ceramic frosted glass block with 3D specular capsule bars & rising indicator curve.
+ */
+export function ChartTile3D({ badge = "87" }: { badge?: string }) {
+  const bars = [
+    { h: 24, top: "#60A5FA", mid: "#3B82F6", bot: "#1D4ED8", glow: "rgba(37,99,235,0.28)" },
+    { h: 36, top: "#6EE7B7", mid: "#22C55E", bot: "#15803D", glow: "rgba(22,163,74,0.28)" },
+    { h: 30, top: "#FCD34D", mid: "#F59E0B", bot: "#B45309", glow: "rgba(217,119,6,0.26)" },
+    { h: 46, top: "#93C5FD", mid: "#2563EB", bot: "#1E40AF", glow: "rgba(37,99,235,0.34)" },
+  ];
+
+  return (
+    <div
+      className="group/chart relative mx-auto w-[116px] h-[98px] select-none flex items-center justify-center"
+      style={{
+        filter: "drop-shadow(0 12px 15px rgba(15, 23, 42, 0.16))",
+      }}
+    >
+      <div
+        className="relative w-[104px] h-[90px] rounded-[20px] p-2.5 flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/chart:-translate-y-1.5"
+        style={{
+          background: "linear-gradient(170deg, #FFFFFF 0%, #F1F4FA 60%, #E4E9F4 100%)",
+          boxShadow:
+            "inset 0 1.5px 1px #FFFFFF, inset 0 -3px 5px rgba(37,99,235,0.09), 0 0 0 1px rgba(15,23,42,0.07)",
+        }}
+      >
+        {/* Top subtle header strip + live badge */}
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+            <span className="h-1.5 w-4 rounded-full bg-slate-300/80" />
+          </div>
+          <span
+            className="font-geist-mono rounded-full px-1.5 py-0.5 text-[9px] font-bold text-[#1E40AF] leading-none tabular-nums"
+            style={{
+              background: "linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%)",
+              boxShadow: "inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(37,99,235,0.16)",
+            }}
+          >
+            {badge}
+          </span>
+        </div>
+
+        {/* Soft horizontal guide lines */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-3 top-8 bottom-3 flex flex-col justify-between opacity-55"
+        >
+          <span className="w-full h-[1px] bg-slate-300/60" />
+          <span className="w-full h-[1px] bg-slate-300/50" />
+          <span className="w-full h-[1px] bg-slate-300/45" />
+        </div>
+
+        {/* Rising soft trend curve */}
+        <svg
+          viewBox="0 0 88 52"
+          className="pointer-events-none absolute inset-x-2 bottom-2.5 w-[88px] h-[52px] z-20 overflow-visible"
+          fill="none"
+        >
+          <path
+            d="M10 34 C24 31, 28 16, 42 20 C54 23, 62 12, 76 6"
+            stroke="#1D4ED8"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            opacity="0.72"
+          />
+          <circle
+            cx="76"
+            cy="6"
+            r="3.8"
+            fill="#FFFFFF"
+            stroke="#2563EB"
+            strokeWidth="2"
+          />
+        </svg>
+
+        {/* Sculpted Soft-3D Vertical Capsule Bars */}
+        <div className="relative z-10 flex items-end justify-between gap-2 px-1 pt-2 h-[54px]">
+          {bars.map((bar, idx) => (
+            <div
+              key={idx}
+              className="flex-1 rounded-t-[6px] rounded-b-[3px] transition-transform duration-300 group-hover/chart:scale-y-[1.06] origin-bottom"
+              style={{
+                height: `${bar.h}px`,
+                background: `linear-gradient(180deg, ${bar.top} 0%, ${bar.mid} 45%, ${bar.bot} 100%)`,
+                boxShadow: `inset 1px 1px 1px rgba(255,255,255,0.65), inset -1px -1px 2px rgba(0,0,0,0.16), 0 4px 8px -2px ${bar.glow}`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Soft-3D Sculptural Ledger / Calculator Object (kept for compatibility)
  */
 export function Ledger3D({ badge = "87" }: { badge?: string }) {
   return (
