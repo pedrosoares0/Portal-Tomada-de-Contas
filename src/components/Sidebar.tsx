@@ -50,18 +50,14 @@ export default function Sidebar() {
     isSyncing,
   } = useApp();
 
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true);
   const [treeOpen, setTreeOpen] = useState(true);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  // Sempre manter o sidemenu recolhido ao navegar entre abas
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("portal_sidebar_collapsed");
-      if (saved === "true") setIsMinimized(true);
-    } catch {
-      // ignore
-    }
-  }, []);
+    setIsMinimized(true);
+  }, [activeTab]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -76,15 +72,7 @@ export default function Sidebar() {
   }, [isMinimized]);
 
   const toggleMinimize = () => {
-    setIsMinimized((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("portal_sidebar_collapsed", String(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+    setIsMinimized((prev) => !prev);
   };
 
   // Compute live total & per-year counts from Google Sheet + local edits
@@ -145,21 +133,27 @@ export default function Sidebar() {
       <div className="flex flex-col gap-3.5 min-h-0 flex-1">
         {/* Workspace Brand Header (Reference 1 style) */}
         <div
-          className={`flex items-center ${
-            isMinimized ? "justify-center" : "justify-between gap-2 px-1"
+          className={`flex ${
+            isMinimized ? "flex-col items-center gap-2" : "items-center justify-between gap-2 px-1"
           }`}
         >
-          {!isMinimized && (
-            <button
-              type="button"
-              onClick={() => setActiveTab("dashboard")}
-              className="flex items-center gap-2.5 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer outline-none group"
-            >
-              <img
-                src="/imagens/logo.webp"
-                alt="Tomada de Contas"
-                className="w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_2px_5px_rgba(15,23,42,0.18)] group-hover:scale-[1.04] transition-transform"
-              />
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab("dashboard");
+              setIsMinimized(true);
+            }}
+            title={isMinimized ? "Tomada de Contas — Visão Geral" : undefined}
+            className={`flex items-center min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer outline-none group ${
+              isMinimized ? "justify-center" : "gap-2.5"
+            }`}
+          >
+            <img
+              src="/imagens/logo.webp"
+              alt="Tomada de Contas"
+              className="w-8 h-8 object-contain flex-shrink-0 drop-shadow-[0_2px_5px_rgba(15,23,42,0.18)] group-hover:scale-[1.04] transition-transform"
+            />
+            {!isMinimized && (
               <div className="flex flex-col min-w-0 leading-tight">
                 <span className="text-[13px] font-semibold text-[#111215] tracking-[-0.015em] truncate">
                   Tomada de Contas
@@ -168,8 +162,8 @@ export default function Sidebar() {
                   Setor TCE • CAR
                 </span>
               </div>
-            </button>
-          )}
+            )}
+          </button>
 
           <button
             type="button"
@@ -238,7 +232,10 @@ export default function Sidebar() {
                 <li key={item.id}>
                   <button
                     type="button"
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setIsMinimized(true);
+                    }}
                     title={isMinimized ? item.label : undefined}
                     className={`apple-press w-full flex items-center rounded-[10px] cursor-pointer border-0 outline-none ${
                       isMinimized
@@ -325,6 +322,7 @@ export default function Sidebar() {
                           onClick={() => {
                             setActiveYearFolder(yr.id);
                             setActiveTab("inicio");
+                            setIsMinimized(true);
                           }}
                           className={`w-full h-[29px] px-2 rounded-[8px] flex items-center justify-between text-[12px] cursor-pointer border-0 outline-none transition-colors ${
                             selected
@@ -362,7 +360,10 @@ export default function Sidebar() {
       <div className="pt-2.5 border-t border-[#ECEEF2] flex flex-col gap-0.5">
         <button
           type="button"
-          onClick={() => setIsViagensOpen(true)}
+          onClick={() => {
+            setIsViagensOpen(true);
+            setIsMinimized(true);
+          }}
           title={isMinimized ? "Relação de Viagens" : undefined}
           className={`apple-press w-full flex items-center rounded-[9px] text-[#525866] hover:text-[#111215] hover:bg-black/[0.035] bg-transparent border-0 cursor-pointer outline-none ${
             isMinimized
@@ -395,7 +396,10 @@ export default function Sidebar() {
 
         <button
           type="button"
-          onClick={() => setIsSyncOpen(true)}
+          onClick={() => {
+            setIsSyncOpen(true);
+            setIsMinimized(true);
+          }}
           title="Sincronização Google Sheets"
           className={`apple-press w-full flex items-center rounded-[9px] text-[#525866] hover:text-[#111215] hover:bg-black/[0.035] bg-transparent border-0 cursor-pointer outline-none ${
             isMinimized
