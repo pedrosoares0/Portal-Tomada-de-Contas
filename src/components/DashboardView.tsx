@@ -11,7 +11,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { parseDate, parseFinalizationDate, PEOPLE, getCellDisplayValue } from "@/lib/utils";
-import { Folder3D, ChartTile3D, DispatchTile3D } from "@/components/Soft3DAssets";
+import { Folder3D, ChartTile3D, DispatchTile3D, BahiaAppleMap } from "@/components/Soft3DAssets";
 import { obterConveniosAtualizados } from "@/components/levantamento/data/convenios";
 import { obterAssociacoesAtualizadas } from "@/components/levantamento/data/associacoes";
 
@@ -172,6 +172,16 @@ export default function DashboardView() {
     let instaurationDelayCount = 0;
     const municipioCounts = new Map<string, { label: string; count: number }>();
 
+    const IGNORED_MUNICIPIOS = new Set([
+      "diversos",
+      "varios",
+      "varias",
+      "geral",
+      "estado da bahia",
+      "bahia",
+      "-",
+    ]);
+
     mergedData.forEach((row) => {
       if (!row || !Array.isArray(row) || row.length < 10) return;
       const municipioRaw = String(row[2] || "").trim();
@@ -180,9 +190,11 @@ export default function DashboardView() {
           .toLowerCase()
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "");
-        const prev = municipioCounts.get(key);
-        if (prev) prev.count += 1;
-        else municipioCounts.set(key, { label: municipioRaw, count: 1 });
+        if (!IGNORED_MUNICIPIOS.has(key)) {
+          const prev = municipioCounts.get(key);
+          if (prev) prev.count += 1;
+          else municipioCounts.set(key, { label: municipioRaw, count: 1 });
+        }
       }
       const diasVigenciaVal = parseInt(String(row[6] || ""), 10);
       const andamento = String(row[9] || "Pendente").trim().toLowerCase();
@@ -343,7 +355,6 @@ export default function DashboardView() {
   }, [stats.averageDays]);
 
   const activeBarsCount = Math.round((stats.finalizadasPercent / 100) * 20);
-  const onTimeDotsCount = Math.round((stats.instaurationOnTimePercent / 100) * 24);
 
   const topbarSlot =
     mounted && typeof document !== "undefined"
@@ -351,14 +362,14 @@ export default function DashboardView() {
       : null;
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-5 select-none">
+    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-3.5 select-none">
       {topbarSlot &&
         createPortal(
           <div className="flex items-center gap-2">
             <select
               value={activeYearFolder}
               onChange={(e) => setActiveYearFolder(e.target.value)}
-              aria-label="Selecionar exercício"
+              aria-label="Selecionar ano"
               className="btn-ceramic h-[32px] px-3 rounded-[9px] text-[12px] font-medium text-[#111215] outline-none cursor-pointer"
             >
               {YEAR_OPTIONS.map((opt) => (
@@ -394,15 +405,15 @@ export default function DashboardView() {
           topbarSlot
         )}
 
-      {/* Calm Executive Header (Reference 3 Zentra Overview) */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[24px] sm:text-[26px] font-semibold tracking-[-0.03em] text-[#111215] leading-tight">
+      {/* Compact Apple-style Header Row */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="text-[21px] font-semibold tracking-[-0.03em] text-[#111215] leading-tight">
             Visão Geral
           </h1>
-          <p className="text-[12.5px] text-[#7C828F] mt-0.5">
-            Painel executivo do Setor de Tomada de Contas Especial • CAR
-          </p>
+          <span className="hidden sm:inline text-[12px] text-[#8E95A3]">
+            Setor de Tomada de Contas Especial • CAR
+          </span>
         </div>
 
         {(activeYearFolder !== "all" || activeCommissionFilter) && (
@@ -429,17 +440,17 @@ export default function DashboardView() {
         )}
       </div>
 
-      {/* Section 1 (Indicators First): Zentra Asymmetric Bento (Volume por Ano + Relatorias) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Volume por Ano — Soft-3D Diagonal-Hatched Cobalt Columns */}
-        <div className="surface-card lg:col-span-7 p-5 flex flex-col justify-between min-h-[285px]">
-          <div className="flex items-center justify-between gap-2 mb-4">
+      {/* Row 1: Volume por Ano + Relatorias e Comissões */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+        {/* Left: Clean Apple/Zentra Soft-3D Blue Column Chart (zero empty grey boxes) */}
+        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[248px]">
+          <div className="flex items-center justify-between gap-2 mb-3">
             <div>
-              <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+              <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
                 Volume por Ano
               </h2>
-              <p className="text-[11.5px] text-[#7C828F] mt-0.5">
-                Clique em qualquer coluna para abrir os processos daquele ano
+              <p className="text-[11.5px] text-[#8E95A3] mt-0.5">
+                Clique em uma coluna para abrir os processos daquele ano
               </p>
             </div>
             <button
@@ -452,8 +463,7 @@ export default function DashboardView() {
             </button>
           </div>
 
-          {/* Soft 3D Cobalt Step Columns */}
-          <div className="relative flex-1 grid grid-cols-7 gap-2.5 pt-1 items-end min-h-[205px]">
+          <div className="relative flex-1 flex flex-col justify-end">
             <svg width="0" height="0" className="absolute">
               <defs>
                 <pattern
@@ -469,119 +479,99 @@ export default function DashboardView() {
                     x2="0"
                     y2="7"
                     stroke="#FFFFFF"
-                    strokeWidth="1.8"
-                    strokeOpacity="0.28"
-                  />
-                </pattern>
-                <pattern
-                  id="zentra-hatch-active"
-                  width="7"
-                  height="7"
-                  patternTransform="rotate(45 0 0)"
-                  patternUnits="userSpaceOnUse"
-                >
-                  <line
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="7"
-                    stroke="#FFFFFF"
-                    strokeWidth="2.1"
-                    strokeOpacity="0.34"
+                    strokeWidth="1.6"
+                    strokeOpacity="0.24"
                   />
                 </pattern>
               </defs>
             </svg>
 
-            {yearColumns.map((col, idx) => {
-              const isSelected = activeYearFolder === col.key;
-              const isHovered = hoveredBarIdx === idx;
-              const highlighted = isSelected || isHovered;
+            {/* Clean baseline bar plot */}
+            <div className="grid grid-cols-7 gap-3 items-end h-[150px] border-b border-[#ECEEF2] pb-[2px] px-1">
+              {yearColumns.map((col, idx) => {
+                const isSelected = activeYearFolder === col.key;
+                const isHovered = hoveredBarIdx === idx;
+                const highlighted = isSelected || isHovered;
 
-              return (
-                <button
-                  key={col.key}
-                  type="button"
-                  onMouseEnter={() => setHoveredBarIdx(idx)}
-                  onMouseLeave={() => setHoveredBarIdx(null)}
-                  onClick={() => {
-                    setActiveYearFolder(col.key);
-                    setActiveTab("inicio");
-                  }}
-                  className="group relative h-full flex flex-col justify-between text-left bg-transparent border-0 p-0 cursor-pointer outline-none"
-                >
-                  {/* Top Metric Header */}
-                  <div className="px-1 pb-2">
+                return (
+                  <button
+                    key={col.key}
+                    type="button"
+                    onMouseEnter={() => setHoveredBarIdx(idx)}
+                    onMouseLeave={() => setHoveredBarIdx(null)}
+                    onClick={() => {
+                      setActiveYearFolder(col.key);
+                      setActiveTab("inicio");
+                    }}
+                    className="group relative h-full flex flex-col justify-end items-center bg-transparent border-0 p-0 cursor-pointer outline-none"
+                  >
+                    {/* Crisp count resting directly above its bar */}
                     <span
-                      className={`block text-[10.5px] font-medium transition-colors ${
-                        highlighted ? "text-[#111215]" : "text-[#8E95A3]"
-                      }`}
-                    >
-                      {col.shortLabel}
-                    </span>
-                    <span
-                      className={`block text-[18px] sm:text-[20px] font-semibold tracking-[-0.03em] tabular-nums leading-tight mt-0.5 transition-colors ${
-                        highlighted ? "text-[#111215]" : "text-[#9CA3AF]"
+                      className={`mb-1.5 text-[12px] font-semibold tabular-nums transition-colors ${
+                        highlighted ? "text-[#111215]" : "text-[#7C828F]"
                       }`}
                     >
                       {col.total}
                     </span>
-                  </div>
 
-                  {/* Column Track + Soft-3D Sculpted Cobalt Bar */}
-                  <div className="relative w-full h-[142px] flex items-end rounded-t-[10px] rounded-b-[6px] px-[2px] pb-[2px] bg-gradient-to-b from-[#F5F8FF] to-[#FAFBFE]">
+                    {/* Soft-3D Sculpted Cobalt Bar */}
                     <div
-                      className="relative w-full rounded-t-[9px] rounded-b-[5px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
+                      className="relative w-full max-w-[54px] rounded-t-[10px] rounded-b-[4px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
                       style={{
-                        height: `${col.heightPct}%`,
+                        height: `${Math.max(12, Math.round(col.heightPct * 0.78))}%`,
                         background: highlighted
                           ? "linear-gradient(180deg, #5AA0FF 0%, #2B6CF6 52%, #1D4ED8 100%)"
-                          : "linear-gradient(180deg, #7BB6FF 0%, #4A8BFF 58%, #3470EB 100%)",
+                          : "linear-gradient(180deg, #7AB5FF 0%, #4688FA 56%, #2F6DE6 100%)",
                         boxShadow: highlighted
-                          ? "inset 0 2px 1px rgba(255,255,255,0.68), inset 2px 0 3px rgba(255,255,255,0.34), inset -2px -2px 5px rgba(15,23,42,0.22), 0 10px 18px -6px rgba(37,99,235,0.42)"
-                          : "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.3), inset -1.5px -2px 4px rgba(29,78,216,0.2), 0 6px 14px -6px rgba(59,130,246,0.32)",
+                          ? "inset 0 2px 1px rgba(255,255,255,0.68), inset 1.5px 0 2px rgba(255,255,255,0.34), inset -1.5px -2px 4px rgba(15,23,42,0.22), 0 8px 16px -6px rgba(37,99,235,0.42)"
+                          : "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.28), inset -1.5px -2px 4px rgba(29,78,216,0.18), 0 5px 12px -6px rgba(59,130,246,0.3)",
                         transform: highlighted ? "translateY(-2px)" : "translateY(0)",
                       }}
                     >
-                      {/* Soft 3D Specular Top Cushion Sheen */}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-1 top-[2px] h-[6px] rounded-full bg-white/40 blur-[1.5px]"
+                        className="pointer-events-none absolute inset-x-1 top-[2px] h-[5px] rounded-full bg-white/40 blur-[1.5px]"
                       />
-
-                      {/* Subtle 45° Diagonal Architectural Hatch Overlay */}
                       <svg className="w-full h-full">
-                        <rect
-                          width="100%"
-                          height="100%"
-                          fill={
-                            highlighted
-                              ? "url(#zentra-hatch-active)"
-                              : "url(#zentra-hatch-blue)"
-                          }
-                        />
+                        <rect width="100%" height="100%" fill="url(#zentra-hatch-blue)" />
                       </svg>
                     </div>
-                  </div>
 
-                  {/* Floating Callout Tooltip on Hover */}
-                  {isHovered && (
-                    <div className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 -translate-y-full z-30 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#111215] shadow-[0_6px_18px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] whitespace-nowrap">
-                      <strong className="font-semibold">{col.total}</strong> proc. ·{" "}
-                      <span className="text-emerald-700 font-semibold">{col.finPct}%</span> concl.
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+                    {isHovered && (
+                      <div className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-30 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#111215] shadow-[0_6px_18px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] whitespace-nowrap">
+                        <strong className="font-semibold">{col.total}</strong> proc. ·{" "}
+                        <span className="text-emerald-700 font-semibold">{col.finPct}%</span> concl.
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Clean Year Axis Labels */}
+            <div className="grid grid-cols-7 gap-3 pt-2 px-1">
+              {yearColumns.map((col, idx) => {
+                const active = activeYearFolder === col.key || hoveredBarIdx === idx;
+                return (
+                  <span
+                    key={col.key}
+                    className={`text-center text-[11px] font-medium tabular-nums transition-colors ${
+                      active ? "text-[#111215] font-semibold" : "text-[#8E95A3]"
+                    }`}
+                  >
+                    {col.shortLabel}
+                  </span>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Right: Relatorias e Comissões with Real Team Avatars + 45°-Striped Capsules */}
-        <div className="surface-card lg:col-span-5 p-5 flex flex-col justify-between min-h-[285px]">
+        {/* Right: Relatorias e Comissões */}
+        <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[248px]">
           <div>
             <div className="flex items-center justify-between">
-              <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+              <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
                 Relatorias e Comissões
               </h2>
               <span className="soft-3d-pill pill-emerald text-[11px]">
@@ -590,8 +580,8 @@ export default function DashboardView() {
               </span>
             </div>
 
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="text-[36px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
+            <div className="mt-2.5 flex items-baseline gap-2">
+              <span className="text-[32px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
                 {stats.total}
               </span>
               <span className="text-[12px] font-medium text-[#7C828F]">
@@ -600,7 +590,7 @@ export default function DashboardView() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3 mt-4">
+          <div className="flex flex-col gap-2.5 mt-3">
             {PEOPLE.map((person) => {
               const count = stats.memberCounts[person.name] || 0;
               const fin = stats.memberFinalizedCounts[person.name] || 0;
@@ -614,13 +604,13 @@ export default function DashboardView() {
                   key={person.name}
                   type="button"
                   onClick={() => toggleCommissionFilter(person.name)}
-                  className={`w-full text-left p-2 -mx-2 rounded-[12px] transition-colors cursor-pointer border-0 bg-transparent outline-none ${
+                  className={`w-full text-left px-2 py-1.5 -mx-2 rounded-[12px] transition-colors cursor-pointer border-0 bg-transparent outline-none ${
                     isSelected ? "bg-[#F4F5F8] ring-1 ring-black/[0.06]" : "hover:bg-[#F8F9FB]"
                   }`}
                 >
                   <div className="flex items-center justify-between text-[12.5px] mb-1.5">
-                    <span className="flex items-center gap-2.5">
-                      <span className="inline-flex h-[28px] w-[28px] items-center justify-center rounded-full bg-white p-[2px] ring-1 ring-black/[0.08] shadow-[0_1px_3px_rgba(15,23,42,0.08)] overflow-hidden flex-shrink-0">
+                    <span className="flex items-center gap-2">
+                      <span className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-black/[0.08] shadow-[0_1px_3px_rgba(15,23,42,0.08)] overflow-hidden flex-shrink-0">
                         <img
                           src={person.avatar}
                           alt={person.shortName}
@@ -636,7 +626,7 @@ export default function DashboardView() {
                     </span>
                   </div>
 
-                  <div className="soft-3d-track w-full h-[13px] rounded-full p-[2px]">
+                  <div className="soft-3d-track w-full h-[12px] rounded-full p-[2px]">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] ${person.barClass}`}
                       style={{ width: `${barPct}%` }}
@@ -649,31 +639,31 @@ export default function DashboardView() {
         </div>
       </section>
 
-      {/* Section 2: Bevel & Zentra Trio */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      {/* Row 2: Bevel Velvet Completion + Balanced Ceramic Radial Gauge + Apple Maps Bahia */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
         {/* Card A: Bevel Velvet Sage-Emerald Completion Card */}
-        <div className="velvet-emerald-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[212px]">
+        <div className="velvet-emerald-card lg:col-span-4 p-4 sm:px-5 flex flex-col justify-between min-h-[192px]">
           <div>
             <span className="text-[12px] font-semibold text-white/95 tracking-[-0.01em]">
               Índice de Conclusão do Setor
             </span>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-[38px] font-bold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <span className="text-[36px] font-bold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.08)]">
                 {stats.finalizadasPercent}%
               </span>
+              <span className="text-[11.5px] font-medium text-white/90">
+                {stats.finalizadas} de {stats.total}
+              </span>
             </div>
-            <p className="text-[12px] font-medium text-white/90 mt-1">
-              {stats.finalizadas} de {stats.total} tomadas finalizadas
-            </p>
           </div>
 
-          <div className="mt-4 rounded-[14px] bg-white/92 px-3 py-2.5 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] flex items-center justify-between gap-1">
+          <div className="my-2.5 rounded-[13px] bg-white/92 px-2.5 py-2 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)] flex items-center justify-between gap-1">
             {Array.from({ length: 20 }, (_, i) => {
               const filled = i < activeBarsCount;
               return (
                 <span
                   key={i}
-                  className={`h-[20px] flex-1 rounded-full transition-colors ${
+                  className={`h-[18px] flex-1 rounded-full transition-colors ${
                     filled ? "bg-[#22C55E]" : "bg-[#E2E8F0]"
                   }`}
                 />
@@ -681,14 +671,14 @@ export default function DashboardView() {
             })}
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => {
                 setActiveStatusFolder("finalized");
                 setActiveTab("inicio");
               }}
-              className="rounded-full bg-white/85 px-3 py-1 text-[11.5px] font-semibold text-[#156839] shadow-2xs border-0 cursor-pointer hover:bg-white transition-colors tabular-nums"
+              className="rounded-full bg-white/88 px-3 py-1 text-[11px] font-semibold text-[#156839] shadow-2xs border-0 cursor-pointer hover:bg-white transition-colors tabular-nums"
             >
               +{stats.finalizadas} concluídos
             </button>
@@ -698,26 +688,29 @@ export default function DashboardView() {
                 setActiveStatusFolder("pending");
                 setActiveTab("inicio");
               }}
-              className="rounded-full bg-white/85 px-3 py-1 text-[11.5px] font-semibold text-[#B45309] shadow-2xs border-0 cursor-pointer hover:bg-white transition-colors tabular-nums"
+              className="rounded-full bg-white/88 px-3 py-1 text-[11px] font-semibold text-[#B45309] shadow-2xs border-0 cursor-pointer hover:bg-white transition-colors tabular-nums"
             >
               {stats.pendentes} em aberto
             </button>
           </div>
         </div>
 
-        {/* Card B: Bevel Ceramic Radial Tick Gauge & Instauration Wafer Matrix */}
-        <div className="surface-card lg:col-span-4 p-5 flex flex-col justify-between min-h-[212px]">
-          <div className="flex items-start justify-between gap-3">
+        {/* Card B: Balanced Apple Health / Bevel Tempo e Instauração */}
+        <div className="surface-card lg:col-span-4 p-4 sm:px-5 flex flex-col justify-between min-h-[192px]">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-[14.5px] font-semibold text-[#111215] tracking-[-0.015em]">
+              <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
                 Tempo e Instauração
               </h2>
-              <p className="text-[11.5px] text-[#7C828F] mt-0.5">
-                Duração média vs. teto legal (180d)
+              <p className="text-[11px] text-[#8E95A3] mt-0.5">
+                Média de conclusão vs. limite legal (180d)
               </p>
             </div>
+          </div>
 
-            <div className="relative w-[108px] h-[94px] flex-shrink-0 -mt-1">
+          <div className="flex items-center gap-4 my-1">
+            {/* Prominent Bevel Radial Tick Gauge */}
+            <div className="relative w-[104px] h-[92px] flex-shrink-0">
               <svg viewBox="0 0 128 112" className="w-full h-full overflow-visible">
                 {radialTicks.map((t, idx) => (
                   <line
@@ -726,8 +719,8 @@ export default function DashboardView() {
                     y1={t.y1}
                     x2={t.x2}
                     y2={t.y2}
-                    stroke={t.lit ? "#2563EB" : "#E2E5EC"}
-                    strokeWidth="2.4"
+                    stroke={t.lit ? "#2563EB" : "#E4E7EE"}
+                    strokeWidth="2.5"
                     strokeLinecap="round"
                   />
                 ))}
@@ -751,102 +744,99 @@ export default function DashboardView() {
                 </text>
               </svg>
             </div>
-          </div>
 
-          <div className="pt-2 border-t border-[#F1F2F6]">
-            <div className="flex items-center justify-between text-[11.5px] mb-2">
-              <span className="font-medium text-[#525866]">Instauração até 90 dias</span>
-              <span className="font-semibold text-[#111215] tabular-nums">
-                {stats.instaurationOnTimePercent}% regular ·{" "}
-                <span className="text-rose-600">{stats.instaurationDelayCount} fora</span>
-              </span>
-            </div>
-            <div className="grid grid-cols-12 gap-1.5">
-              {Array.from({ length: 24 }, (_, idx) => {
-                const ok = idx < onTimeDotsCount;
-                return (
-                  <span
-                    key={idx}
-                    className={`h-2.5 w-2.5 rounded-full ${
-                      ok ? "bg-emerald-500/85" : "bg-rose-400/85"
-                    }`}
+            {/* Clean Right-Hand Compliance Stack */}
+            <div className="flex-1 min-w-0 flex flex-col gap-2.5">
+              <div>
+                <div className="flex items-center justify-between text-[11.5px] mb-1">
+                  <span className="font-medium text-[#525866]">Instauração ≤ 90d</span>
+                  <span className="font-semibold text-[#111215] tabular-nums">
+                    {stats.instaurationOnTimePercent}%
+                  </span>
+                </div>
+                <div className="soft-3d-track w-full h-[10px] rounded-full p-[1.5px]">
+                  <div
+                    className="h-full rounded-full striped-bar-emerald transition-all duration-500"
+                    style={{ width: `${Math.max(8, stats.instaurationOnTimePercent)}%` }}
                   />
-                );
-              })}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#F1F2F6] text-[11px]">
+                <span className="text-[#7C828F]">Acima de 90 dias</span>
+                <span className="soft-3d-pill pill-crimson text-[10.5px] py-0.5 px-2 tabular-nums">
+                  <span className="soft-3d-dot" />
+                  <span>{stats.instaurationDelayCount} fora</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Card C: Apple Maps Widget Preview — Mapa da Bahia + Cobertura de Municípios */}
+        {/* Card C: Authentic Apple Maps Style Bahia Territory Card (Vector Cartography) */}
         <a
           href="https://maps.app.goo.gl/iyNf2Mgyu9hFtVDt8"
           target="_blank"
           rel="noopener noreferrer"
-          className="surface-card lg:col-span-4 relative overflow-hidden min-h-[212px] flex flex-col justify-between p-4 text-left cursor-pointer group outline-none no-underline bg-[#EAF1F8]"
+          className="surface-card lg:col-span-4 relative overflow-hidden min-h-[192px] flex flex-col justify-between p-4 text-left cursor-pointer group outline-none no-underline"
           title="Abrir Mapa da Bahia no Google Maps"
         >
-          {/* Live Embedded Bahia Map Preview (overscaled cleanly to crop Google default chrome) */}
-          <div className="pointer-events-none absolute inset-0 overflow-hidden">
-            <iframe
-              src="https://maps.google.com/maps?ll=-12.95,-41.75&q=Bahia,Brasil&t=m&z=5&hl=pt-BR&output=embed"
-              title="Preview do Mapa da Bahia"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              tabIndex={-1}
-              className="absolute -top-14 -bottom-10 -left-4 w-[calc(100%+32px)] h-[calc(100%+96px)] border-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] saturate-[0.92] contrast-[1.03]"
-            />
-            {/* Top & bottom subtle frosted readability scrims */}
-            <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-white/75 via-white/25 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#111215]/72 via-[#111215]/28 to-transparent" />
+          {/* Apple Maps Light Vector Cartography Layer */}
+          <div className="pointer-events-none absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]">
+            <BahiaAppleMap />
           </div>
 
-          {/* Top Floating Glass Bar */}
+          {/* Subtle Left Readability Mist so text stays razor-crisp on left while Bahia shines on right */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-[52%] bg-gradient-to-r from-white/95 via-white/82 to-transparent"
+          />
+
+          {/* Top Bar */}
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-semibold text-[#111215] shadow-[0_2px_8px_rgba(15,23,42,0.12),inset_0_1px_0_#fff] ring-1 ring-black/[0.06]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2.5 py-1 text-[11px] font-semibold text-[#111215] shadow-[0_2px_6px_rgba(15,23,42,0.08),inset_0_1px_0_#fff] ring-1 ring-black/[0.06]">
               <MapPin className="w-3 h-3 text-[#2563EB] stroke-[2.2px]" />
-              <span>Mapa da Bahia</span>
+              <span>Bahia</span>
             </span>
 
-            <span className="h-7 w-7 rounded-full bg-white/90 backdrop-blur-md text-[#111215] shadow-[0_2px_8px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.06] flex items-center justify-center group-hover:bg-[#18181B] group-hover:text-white transition-colors">
+            <span className="h-7 w-7 rounded-full bg-white/92 text-[#111215] shadow-[0_2px_6px_rgba(15,23,42,0.08)] ring-1 ring-black/[0.06] flex items-center justify-center group-hover:bg-[#18181B] group-hover:text-white transition-colors">
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
           </div>
 
-          {/* Bottom Floating Coverage Readout */}
-          <div className="relative z-10 flex items-end justify-between gap-3 pt-10">
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-[32px] font-semibold tracking-[-0.035em] text-white tabular-nums leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
-                  {stats.uniqueMunicipalities}
-                </span>
-                <span className="text-[12px] font-medium text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-                  municípios
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] font-medium text-white/85 truncate max-w-[230px] drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-                {stats.topMunicipioCount > 0
-                  ? `Maior volume: ${stats.topMunicipio} (${stats.topMunicipioCount})`
-                  : "Abrangência territorial do setor"}
-              </p>
+          {/* Bottom Clean Typography */}
+          <div className="relative z-10 mt-auto pt-6">
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-[32px] font-semibold tracking-[-0.035em] text-[#111215] tabular-nums leading-none">
+                {stats.uniqueMunicipalities}
+              </span>
+              <span className="text-[12px] font-medium text-[#525866]">municípios</span>
             </div>
-
-            <span className="rounded-full bg-white/90 backdrop-blur-md px-2.5 py-1 text-[10.5px] font-semibold text-[#111215] shadow-xs ring-1 ring-black/[0.06] whitespace-nowrap">
-              Abrir mapa
-            </span>
+            <p className="mt-1 text-[11px] font-medium text-[#646A77] truncate max-w-[190px]">
+              {stats.topMunicipioCount > 0
+                ? `Destaque: ${stats.topMunicipio} (${stats.topMunicipioCount})`
+                : "Abrangência no estado"}
+            </p>
           </div>
         </a>
       </section>
 
-      {/* Section 3 (Below Indicators): Compact Snug Soft-3D Module Buttons */}
-      <section aria-label="Acesso rápido aos módulos" className="pt-1 pb-2">
+      {/* Row 3: Compact Snug Soft-3D Module Dock (macOS Finder-style section) */}
+      <section aria-label="Acesso rápido aos módulos" className="pb-1">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-[12px] font-semibold tracking-[-0.01em] text-[#7C828F]">
+            Acesso rápido
+          </h2>
+        </div>
         <div className="flex flex-wrap items-stretch gap-3">
           <button
             type="button"
             onClick={() => setActiveTab("inicio")}
-            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[168px] px-3 py-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
           >
             <Folder3D
               variant="graphite"
+              compact
               tag={`${stats.total} proc.`}
               avatars={PEOPLE.map((p) => ({
                 initials: p.initials,
@@ -855,7 +845,7 @@ export default function DashboardView() {
                 text: p.badgeText,
               }))}
             />
-            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+            <span className="mt-2 text-[12.5px] font-semibold text-[#111215] tracking-[-0.015em]">
               Base de Processos
             </span>
           </button>
@@ -863,12 +853,12 @@ export default function DashboardView() {
           <button
             type="button"
             onClick={() => setActiveTab("levantamento")}
-            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[168px] px-3 py-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
           >
-            <div className="h-[108px] flex items-center justify-center">
-              <ChartTile3D badge={String(levantamentoTotal)} />
+            <div className="h-[88px] flex items-center justify-center">
+              <ChartTile3D compact badge={String(levantamentoTotal)} />
             </div>
-            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+            <span className="mt-2 text-[12.5px] font-semibold text-[#111215] tracking-[-0.015em]">
               Levantamento Mensal
             </span>
           </button>
@@ -876,10 +866,10 @@ export default function DashboardView() {
           <button
             type="button"
             onClick={() => setActiveTab("portarias")}
-            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[168px] px-3 py-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
           >
-            <Folder3D variant="cobalt" watermark="180" tag="Prazos TCE" />
-            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+            <Folder3D variant="cobalt" compact watermark="180" tag="Prazos" />
+            <span className="mt-2 text-[12.5px] font-semibold text-[#111215] tracking-[-0.015em]">
               Portarias e Prazos
             </span>
           </button>
@@ -887,12 +877,12 @@ export default function DashboardView() {
           <button
             type="button"
             onClick={() => setIsViagensOpen(true)}
-            className="matte-pedestal w-[calc(50%-6px)] sm:w-[178px] px-3.5 py-3.5 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
+            className="matte-pedestal w-[calc(50%-6px)] sm:w-[168px] px-3 py-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none"
           >
-            <div className="h-[108px] flex items-center justify-center">
-              <DispatchTile3D monthLabel="VIAGENS" />
+            <div className="h-[88px] flex items-center justify-center">
+              <DispatchTile3D compact monthLabel="VIAGENS" />
             </div>
-            <span className="mt-2.5 text-[13px] font-semibold text-[#111215] tracking-[-0.015em]">
+            <span className="mt-2 text-[12.5px] font-semibold text-[#111215] tracking-[-0.015em]">
               Relação de Viagens
             </span>
           </button>

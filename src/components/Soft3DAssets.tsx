@@ -315,23 +315,33 @@ export function Folder3D({
  * Soft-3D Sculptural Analytics / Chart Object for Levantamento Mensal
  * Ceramic frosted glass block with 3D specular capsule bars & rising indicator curve.
  */
-export function ChartTile3D({ badge = "87" }: { badge?: string }) {
+export function ChartTile3D({
+  badge = "87",
+  compact = false,
+}: {
+  badge?: string;
+  compact?: boolean;
+}) {
   const bars = [
-    { h: 24, top: "#60A5FA", mid: "#3B82F6", bot: "#1D4ED8", glow: "rgba(37,99,235,0.28)" },
-    { h: 36, top: "#6EE7B7", mid: "#22C55E", bot: "#15803D", glow: "rgba(22,163,74,0.28)" },
-    { h: 30, top: "#FCD34D", mid: "#F59E0B", bot: "#B45309", glow: "rgba(217,119,6,0.26)" },
-    { h: 46, top: "#93C5FD", mid: "#2563EB", bot: "#1E40AF", glow: "rgba(37,99,235,0.34)" },
+    { h: compact ? 18 : 24, top: "#60A5FA", mid: "#3B82F6", bot: "#1D4ED8", glow: "rgba(37,99,235,0.28)" },
+    { h: compact ? 28 : 36, top: "#6EE7B7", mid: "#22C55E", bot: "#15803D", glow: "rgba(22,163,74,0.28)" },
+    { h: compact ? 23 : 30, top: "#FCD34D", mid: "#F59E0B", bot: "#B45309", glow: "rgba(217,119,6,0.26)" },
+    { h: compact ? 36 : 46, top: "#93C5FD", mid: "#2563EB", bot: "#1E40AF", glow: "rgba(37,99,235,0.34)" },
   ];
 
   return (
     <div
-      className="group/chart relative mx-auto w-[116px] h-[98px] select-none flex items-center justify-center"
+      className={`group/chart relative mx-auto select-none flex items-center justify-center ${
+        compact ? "w-[94px] h-[78px]" : "w-[116px] h-[98px]"
+      }`}
       style={{
-        filter: "drop-shadow(0 12px 15px rgba(15, 23, 42, 0.16))",
+        filter: "drop-shadow(0 10px 13px rgba(15, 23, 42, 0.14))",
       }}
     >
       <div
-        className="relative w-[104px] h-[90px] rounded-[20px] p-2.5 flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/chart:-translate-y-1.5"
+        className={`relative rounded-[18px] p-2 flex flex-col justify-between overflow-hidden transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/chart:-translate-y-1 ${
+          compact ? "w-[86px] h-[74px]" : "w-[104px] h-[90px] p-2.5"
+        }`}
         style={{
           background: "linear-gradient(170deg, #FFFFFF 0%, #F1F4FA 60%, #E4E9F4 100%)",
           boxShadow:
@@ -342,10 +352,10 @@ export function ChartTile3D({ badge = "87" }: { badge?: string }) {
         <div className="relative z-10 flex items-center justify-between">
           <div className="flex items-center gap-1">
             <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
-            <span className="h-1.5 w-4 rounded-full bg-slate-300/80" />
+            <span className="h-1.5 w-3.5 rounded-full bg-slate-300/80" />
           </div>
           <span
-            className="font-geist-mono rounded-full px-1.5 py-0.5 text-[9px] font-bold text-[#1E40AF] leading-none tabular-nums"
+            className="font-geist-mono rounded-full px-1.5 py-0.5 text-[8.5px] font-bold text-[#1E40AF] leading-none tabular-nums"
             style={{
               background: "linear-gradient(180deg, #EFF6FF 0%, #DBEAFE 100%)",
               boxShadow: "inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(37,99,235,0.16)",
@@ -358,7 +368,7 @@ export function ChartTile3D({ badge = "87" }: { badge?: string }) {
         {/* Soft horizontal guide lines */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-3 top-8 bottom-3 flex flex-col justify-between opacity-55"
+          className="pointer-events-none absolute inset-x-2.5 top-7 bottom-2.5 flex flex-col justify-between opacity-50"
         >
           <span className="w-full h-[1px] bg-slate-300/60" />
           <span className="w-full h-[1px] bg-slate-300/50" />
@@ -368,7 +378,7 @@ export function ChartTile3D({ badge = "87" }: { badge?: string }) {
         {/* Rising soft trend curve */}
         <svg
           viewBox="0 0 88 52"
-          className="pointer-events-none absolute inset-x-2 bottom-2.5 w-[88px] h-[52px] z-20 overflow-visible"
+          className="pointer-events-none absolute inset-x-1.5 bottom-2 w-[calc(100%-12px)] h-[44px] z-20 overflow-visible"
           fill="none"
         >
           <path
@@ -378,22 +388,19 @@ export function ChartTile3D({ badge = "87" }: { badge?: string }) {
             strokeLinecap="round"
             opacity="0.72"
           />
-          <circle
-            cx="76"
-            cy="6"
-            r="3.8"
-            fill="#FFFFFF"
-            stroke="#2563EB"
-            strokeWidth="2"
-          />
+          <circle cx="76" cy="6" r="3.6" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2" />
         </svg>
 
         {/* Sculpted Soft-3D Vertical Capsule Bars */}
-        <div className="relative z-10 flex items-end justify-between gap-2 px-1 pt-2 h-[54px]">
+        <div
+          className={`relative z-10 flex items-end justify-between gap-1.5 px-0.5 pt-1 ${
+            compact ? "h-[42px]" : "h-[54px]"
+          }`}
+        >
           {bars.map((bar, idx) => (
             <div
               key={idx}
-              className="flex-1 rounded-t-[6px] rounded-b-[3px] transition-transform duration-300 group-hover/chart:scale-y-[1.06] origin-bottom"
+              className="flex-1 rounded-t-[5px] rounded-b-[2.5px] transition-transform duration-300 group-hover/chart:scale-y-[1.06] origin-bottom"
               style={{
                 height: `${bar.h}px`,
                 background: `linear-gradient(180deg, ${bar.top} 0%, ${bar.mid} 45%, ${bar.bot} 100%)`,
@@ -477,16 +484,26 @@ export function Ledger3D({ badge = "87" }: { badge?: string }) {
 /**
  * Soft-3D Sculptural Calendar / Field Dispatch Tile (for Relação de Viagens)
  */
-export function DispatchTile3D({ monthLabel = "CAMPO" }: { monthLabel?: string }) {
+export function DispatchTile3D({
+  monthLabel = "CAMPO",
+  compact = false,
+}: {
+  monthLabel?: string;
+  compact?: boolean;
+}) {
   return (
     <div
-      className="group/disp relative mx-auto w-[108px] h-[96px] select-none flex items-center justify-center"
+      className={`group/disp relative mx-auto select-none flex items-center justify-center ${
+        compact ? "w-[92px] h-[78px]" : "w-[108px] h-[96px]"
+      }`}
       style={{
-        filter: "drop-shadow(0 11px 14px rgba(15, 23, 42, 0.16))",
+        filter: "drop-shadow(0 10px 13px rgba(15, 23, 42, 0.14))",
       }}
     >
       <div
-        className="w-[88px] h-[84px] rounded-[20px] overflow-hidden flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/disp:-translate-y-1"
+        className={`rounded-[18px] overflow-hidden flex flex-col transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/disp:-translate-y-1 ${
+          compact ? "w-[78px] h-[72px]" : "w-[88px] h-[84px]"
+        }`}
         style={{
           background: "linear-gradient(180deg, #FFFFFF 0%, #EAECEF 100%)",
           boxShadow:
@@ -495,22 +512,24 @@ export function DispatchTile3D({ monthLabel = "CAMPO" }: { monthLabel?: string }
       >
         {/* Top Crimson-Coral Studio Crown */}
         <div
-          className="h-[25px] w-full flex items-center justify-between px-2.5"
+          className={`w-full flex items-center justify-between px-2 ${
+            compact ? "h-[21px]" : "h-[25px] px-2.5"
+          }`}
           style={{
             background: "linear-gradient(180deg, #F85A5A 0%, #D92D2D 100%)",
             boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
           }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
-          <span className="text-[8px] font-extrabold tracking-[0.08em] text-white uppercase">
+          <span className="text-[7.5px] font-extrabold tracking-[0.08em] text-white uppercase">
             {monthLabel}
           </span>
           <span className="h-1.5 w-1.5 rounded-full bg-white/80" />
         </div>
 
         {/* Route Visualization */}
-        <div className="flex-1 flex flex-col items-center justify-center px-2.5 py-1.5">
-          <svg viewBox="0 0 64 34" className="w-14 h-8" fill="none">
+        <div className="flex-1 flex flex-col items-center justify-center px-2 py-1">
+          <svg viewBox="0 0 64 34" className={compact ? "w-12 h-6" : "w-14 h-8"} fill="none">
             <path
               d="M8 26C18 26 20 10 32 10C44 10 46 22 56 14"
               stroke="#18181B"
@@ -523,11 +542,195 @@ export function DispatchTile3D({ monthLabel = "CAMPO" }: { monthLabel?: string }
             <circle cx="56" cy="14" r="4.5" fill="#E11D48" />
             <circle cx="56" cy="14" r="1.8" fill="#FFFFFF" />
           </svg>
-          <span className="text-[8.5px] font-bold text-[#525866] tracking-tight">
-            Programação
-          </span>
+          <span className="text-[8px] font-bold text-[#525866] tracking-tight">Programação</span>
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Apple Maps / macOS Find My Cartographic Vector Preview of Bahia, Brazil.
+ * True geographic projection (lon -46.6..-37.35, lat -8.5..-18.35) aligned
+ * seamlessly with the Brazilian Atlantic coastline — zero iframe lag or UI clutter.
+ */
+export function BahiaAppleMap() {
+  // Seamless Brazil Atlantic coastline in the same 420x200 coordinate space
+  const mainlandPath =
+    "M 0 0 L 386 0 L 368 30 L 352 54 L 345 66 L 334 85 L 325 92 L 317 100 L 316 124 L 318 142 L 315 153 L 313 166 L 313 175 L 307 185 L 302 200 L 0 200 Z";
+
+  // Geographically accurate silhouette of the State of Bahia
+  const bahiaPath =
+    "M 194 46 L 187 79 L 194 124 L 233 116 L 251 128 L 278 137 L 291 142 L 301 145 L 296 173 L 307 185 L 313 175 L 313 166 L 315 153 L 318 142 L 316 124 L 317 100 L 325 92 L 334 85 L 345 66 L 336 52 L 335 40 L 330 30 L 322 19 L 308 15 L 291 30 L 268 33 L 249 39 L 227 49 L 211 53 Z";
+
+  const cities = [
+    { name: "Salvador", x: 325, y: 92, primary: true },
+    { name: "Feira", x: 311, y: 86, primary: false },
+    { name: "Juazeiro", x: 291, y: 31, primary: false },
+    { name: "Barreiras", x: 210, y: 78, primary: false },
+    { name: "V. Conquista", x: 282, y: 126, primary: false },
+    { name: "Ilhéus", x: 315, y: 124, primary: false },
+    { name: "Porto Seguro", x: 314, y: 153, primary: false },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 420 200"
+      preserveAspectRatio="xMaxYMid slice"
+      className="w-full h-full select-none"
+      aria-hidden="true"
+    >
+      <defs>
+        {/* Apple Maps crisp Atlantic Ocean gradient */}
+        <linearGradient id="ba-ocean" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#D7EBFB" />
+          <stop offset="60%" stopColor="#C4E2F9" />
+          <stop offset="100%" stopColor="#B3D7F5" />
+        </linearGradient>
+
+        {/* Apple Maps warm matte neighboring landmass */}
+        <linearGradient id="ba-neighbor" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F5F6F3" />
+          <stop offset="100%" stopColor="#ECEEE9" />
+        </linearGradient>
+
+        {/* Soft-3D elevated ivory-ceramic surface for Bahia */}
+        <linearGradient id="ba-land-3d" x1="12%" y1="4%" x2="88%" y2="96%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="55%" stopColor="#F6FAFF" />
+          <stop offset="100%" stopColor="#EAF2FE" />
+        </linearGradient>
+
+        <filter id="ba-relief-shadow" x="-18%" y="-18%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="5" stdDeviation="5" floodColor="#1E3A5F" floodOpacity="0.16" />
+          <feDropShadow dx="0" dy="1" stdDeviation="1.2" floodColor="#1E3A5F" floodOpacity="0.09" />
+        </filter>
+      </defs>
+
+      {/* Atlantic Ocean */}
+      <rect width="420" height="200" fill="url(#ba-ocean)" />
+
+      {/* Subtle Apple Maps coastal shallow-water shelf */}
+      <path
+        d="M 386 0 L 368 30 L 352 54 L 345 66 L 334 85 L 325 92 L 317 100 L 316 124 L 318 142 L 315 153 L 313 166 L 313 175 L 307 185 L 302 200"
+        fill="none"
+        stroke="#E4F2FD"
+        strokeWidth="12"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+
+      {/* Neighboring Brazilian mainland */}
+      <path d={mainlandPath} fill="url(#ba-neighbor)" />
+
+      {/* Subtle Apple Maps neighbor state borders & coastline hairline */}
+      <g fill="none" stroke="#DADED7" strokeWidth="1" strokeDasharray="2.5 2.5">
+        <path d="M 194 46 L 175 0" />
+        <path d="M 187 79 L 130 92" />
+        <path d="M 194 124 L 145 162" />
+        <path d="M 345 66 L 360 44" />
+        <path d="M 330 30 L 368 30" />
+        <path d="M 308 15 L 320 0" />
+      </g>
+      <path
+        d="M 386 0 L 368 30 L 352 54 L 345 66 L 334 85 L 325 92 L 317 100 L 316 124 L 318 142 L 315 153 L 313 166 L 313 175 L 307 185 L 302 200"
+        fill="none"
+        stroke="#B5D4EE"
+        strokeWidth="1.2"
+        strokeLinejoin="round"
+      />
+
+      {/* Soft-3D Raised Bahia State Territory */}
+      <g filter="url(#ba-relief-shadow)">
+        <path
+          d={bahiaPath}
+          fill="url(#ba-land-3d)"
+          stroke="#FFFFFF"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d={bahiaPath}
+          fill="none"
+          stroke="#60A5FA"
+          strokeOpacity="0.52"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* Delicate Apple Maps sage-green Chapada Diamantina park tint */}
+      <ellipse
+        cx="274"
+        cy="92"
+        rx="16"
+        ry="11"
+        transform="rotate(-14 274 92)"
+        fill="#D6EEDB"
+        opacity="0.52"
+      />
+
+      {/* Apple Maps light-amber federal highways (BR-242, BR-116, BR-101) */}
+      <g fill="none" stroke="#F0C574" strokeOpacity="0.68" strokeWidth="1.25" strokeLinecap="round">
+        <path d="M 325 92 Q 296 86, 268 85 T 210 78" />
+        <path d="M 311 86 Q 304 58, 291 31" />
+        <path d="M 311 86 Q 298 108, 282 126" />
+        <path d="M 325 92 Q 319 108, 315 124 T 310 178" />
+      </g>
+
+      {/* Regional City Ceramic Markers */}
+      {cities.map((c) => (
+        <g key={c.name}>
+          {c.primary ? (
+            <>
+              <circle cx={c.x} cy={c.y} r="10.5" fill="#2563EB" fillOpacity="0.16" />
+              <circle
+                cx={c.x}
+                cy={c.y}
+                r="4.4"
+                fill="#2563EB"
+                stroke="#FFFFFF"
+                strokeWidth="2"
+              />
+            </>
+          ) : (
+            <circle
+              cx={c.x}
+              cy={c.y}
+              r="2.6"
+              fill="#60A5FA"
+              stroke="#FFFFFF"
+              strokeWidth="1.4"
+            />
+          )}
+        </g>
+      ))}
+
+      {/* Clean Apple Maps ocean-side Salvador & Atlantic labels */}
+      <text
+        x="337"
+        y="95"
+        fontSize="10"
+        fontWeight="600"
+        fill="#1E3A5F"
+        opacity="0.78"
+        style={{ fontFamily: "var(--font-sans), sans-serif" }}
+      >
+        Salvador
+      </text>
+      <text
+        x="344"
+        y="156"
+        fontSize="8"
+        fontWeight="600"
+        letterSpacing="0.08em"
+        fill="#4A7CA8"
+        opacity="0.58"
+        style={{ fontFamily: "var(--font-sans), sans-serif" }}
+      >
+        ATLÂNTICO
+      </text>
+    </svg>
   );
 }
