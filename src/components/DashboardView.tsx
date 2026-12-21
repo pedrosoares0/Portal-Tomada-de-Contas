@@ -593,10 +593,8 @@ export default function DashboardView() {
           <div className="flex flex-col gap-2.5 mt-3">
             {PEOPLE.map((person) => {
               const count = stats.memberCounts[person.name] || 0;
-              const fin = stats.memberFinalizedCounts[person.name] || 0;
               const maxRelator = Math.max(...Object.values(stats.memberCounts), 1);
               const barPct = count > 0 ? Math.max(8, Math.round((count / maxRelator) * 100)) : 0;
-              const rate = count > 0 ? Math.round((fin / count) * 100) : 0;
               const isSelected = activeCommissionFilter === person.name;
 
               return (
@@ -618,11 +616,9 @@ export default function DashboardView() {
                         />
                       </span>
                       <span className="font-medium text-[#111215]">{person.shortName}</span>
-                      <span className="text-[11px] text-[#8E95A3]">{person.role}</span>
                     </span>
                     <span className="font-semibold text-[#111215] tabular-nums">
-                      {count}{" "}
-                      <span className="text-[11px] font-normal text-[#7C828F]">({rate}%)</span>
+                      {count}
                     </span>
                   </div>
 
