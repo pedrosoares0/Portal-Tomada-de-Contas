@@ -43,12 +43,12 @@ export const metadata: Metadata = {
       "Sistema Executivo de Controle de Tomada de Contas Especial e Levantamento Mensal — CAR / SDR",
     images: [
       {
-        url: "https://portaltce.netlify.app/opengraph.png",
-        secureUrl: "https://portaltce.netlify.app/opengraph.png",
+        url: "https://portaltce.netlify.app/opengraph.jpg",
+        secureUrl: "https://portaltce.netlify.app/opengraph.jpg",
         width: 1200,
         height: 630,
         alt: "Portal TCE — Tomada de Contas Especial",
-        type: "image/png",
+        type: "image/jpeg",
       },
     ],
   },
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     title: "Portal TCE — Tomada de Contas Especial",
     description:
       "Sistema Executivo de Controle de Tomada de Contas Especial e Levantamento Mensal — CAR / SDR",
-    images: ["https://portaltce.netlify.app/opengraph.png"],
+    images: ["https://portaltce.netlify.app/opengraph.jpg"],
   },
 };
 
