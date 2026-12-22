@@ -1242,16 +1242,16 @@ export function LogoIntroOverlay({ visivel, onFinalizar }: LogoIntroOverlayProps
           />
 
           <motion.div
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
-            className="pointer-events-none absolute bottom-10 inset-x-0 flex flex-col items-center gap-1 select-none"
+            transition={{ delay: 0.22, duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+            className="pointer-events-none absolute top-[calc(50%+136px)] inset-x-0 flex flex-col items-center gap-0.5 select-none"
           >
-            <span className="text-[11px] font-semibold tracking-[0.12em] uppercase text-[#525866]">
-              Tomada de Contas Especial
+            <span className="text-[19px] font-semibold tracking-[-0.03em] text-[#111215] leading-tight">
+              Portal TCE
             </span>
-            <span className="text-[10.5px] font-medium text-[#8e95a3]">
-              Setor TCE • CAR / Bahia
+            <span className="text-[11.5px] font-medium text-[#7c828f]">
+              Tomada de Contas Especial
             </span>
           </motion.div>
         </motion.div>
