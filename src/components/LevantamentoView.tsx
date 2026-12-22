@@ -479,10 +479,38 @@ function LevantamentoViewInner({ isActive = true }: { isActive?: boolean }) {
 
   function alterarPagina(pagina: PaginaRelatorio) {
     setPaginaAtiva(pagina);
+    limparFiltros();
+    limparFiltrosAssoc();
+    limparFiltrosPrd();
     setSelecionadoInstrumento(null);
     setSelecionadoAssocInstrumento(null);
     setSelecionadoPrdId(null);
   }
+
+  // Limpa filtros locais e painéis de detalhe ao sair da aba Levantamento Mensal
+  useEffect(() => {
+    if (!isActive) {
+      setBusca("");
+      setTipo("Todos");
+      setFaixaPrazo("todas");
+      setSituacaoFinanceira("Todas");
+      setPrograma("Todos");
+      setGestor("Todos");
+      setBuscaAssoc("");
+      setTipoAssoc("Todos");
+      setFaixaPrazoAssoc("todas");
+      setSituacaoFinanceiraAssoc("Todas");
+      setProgramaAssoc("Todos");
+      setGestorAssoc("Todos");
+      setBuscaPrd("");
+      setFiltroAndamentoPrd("Todos");
+      setFiltroDebitoPrd("Todos");
+      setFiltroMencaoCarPrd("Todos");
+      setSelecionadoInstrumento(null);
+      setSelecionadoAssocInstrumento(null);
+      setSelecionadoPrdId(null);
+    }
+  }, [isActive]);
 
   function exportarListaConveniosCSV(lista: Convenio[], nomeArquivo: string) {
     const cabecalho = [

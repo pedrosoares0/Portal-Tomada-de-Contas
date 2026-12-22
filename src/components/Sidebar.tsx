@@ -189,7 +189,7 @@ export default function Sidebar() {
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                if (activeTab !== "inicio") setActiveTab("inicio");
+                if (activeTab !== "inicio") setActiveTab("inicio", { preserveFilters: true });
               }}
               placeholder="Buscar processo..."
               className="w-full h-[34px] pl-8 pr-7 rounded-[10px] bg-white border border-[#E4E6EC] text-[12.5px] font-medium text-[#111215] placeholder-[#8E95A3] shadow-[0_1px_2px_rgba(15,23,42,0.02)] outline-none transition-all focus:border-[#18181B]/35 focus:ring-2 focus:ring-[#18181B]/8"
@@ -317,7 +317,7 @@ export default function Sidebar() {
                           type="button"
                           onClick={() => {
                             setActiveYearFolder(yr.id);
-                            setActiveTab("inicio");
+                            setActiveTab("inicio", { preserveFilters: true });
                             setIsMinimized(true);
                           }}
                           className={`w-full h-[29px] px-2 rounded-[8px] flex items-center justify-between text-[12px] cursor-pointer border-0 outline-none transition-colors ${

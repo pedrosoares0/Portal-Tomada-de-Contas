@@ -526,7 +526,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
             </div>
             <button
               type="button"
-              onClick={() => setActiveTab("inicio")}
+              onClick={() => setActiveTab("inicio", { preserveFilters: true })}
               className="soft-3d-pill pill-slate text-[11px] py-1 px-2.5 cursor-pointer hover:brightness-[0.98] active:scale-[0.97] transition-transform"
             >
               <span>Ver planilha</span>
@@ -758,7 +758,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                 type="button"
                 onClick={() => {
                   setActiveStatusFolder("finalized");
-                  setActiveTab("inicio");
+                  setActiveTab("inicio", { preserveFilters: true });
                 }}
                 className="soft-3d-pill pill-emerald flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
                 title="Ver processos finalizados"
@@ -770,7 +770,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                 type="button"
                 onClick={() => {
                   setActiveStatusFolder("pending");
-                  setActiveTab("inicio");
+                  setActiveTab("inicio", { preserveFilters: true });
                 }}
                 className="soft-3d-pill pill-amber flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
                 title="Ver processos em aberto"
@@ -935,7 +935,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
               onClick={() => {
                 setActiveYearFolder("2026");
                 setActiveStatusFolder("pending");
-                setActiveTab("inicio");
+                setActiveTab("inicio", { preserveFilters: true });
               }}
               className="soft-3d-pill pill-slate text-[10.5px] py-0.5 px-2.5 cursor-pointer hover:brightness-[0.98] active:scale-[0.97] transition-transform"
             >
@@ -986,7 +986,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                       setActiveYearFolder("all");
                       setActiveStatusFolder("all");
                       setSearchQuery(item.convenio);
-                      setActiveTab("inicio");
+                      setActiveTab("inicio", { preserveFilters: true });
                     }}
                     className="group w-full flex items-center justify-between gap-3 py-2.5 px-1.5 -mx-1.5 rounded-[10px] hover:bg-[#F7F8FB] transition-colors text-left bg-transparent border-0 cursor-pointer outline-none"
                   >

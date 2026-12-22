@@ -231,6 +231,15 @@ function PortariasViewInner({ isActive = true }: { isActive?: boolean }) {
     setMounted(true);
   }, []);
 
+  // Limpa filtros locais ao sair da aba Portarias e Prazos
+  useEffect(() => {
+    if (!isActive) {
+      setLocalSearch("");
+      setStatusFilter("all");
+      setSelectedRowKey(null);
+    }
+  }, [isActive]);
+
   // Rebuild merged dataset
   const baseMergedData = useMemo(() => {
     let merged = sheetData.filter(row => {

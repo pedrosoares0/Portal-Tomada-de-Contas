@@ -32,7 +32,8 @@ interface AppContextProps {
   scriptUrl: string;
   saveScriptUrl: (url: string) => void;
   activeTab: string;
-  setActiveTab: (tab: string) => void;
+  setActiveTab: (tab: string, options?: { preserveFilters?: boolean }) => void;
+  clearAllFilters: () => void;
   isViagensOpen: boolean;
   setIsViagensOpen: (open: boolean) => void;
   isSyncOpen: boolean;
@@ -128,7 +129,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [activeYearFolder, setActiveYearFolder] = useState<string>("all");
   const [activeStatusFolder, setActiveStatusFolder] = useState<string>("all");
   const [scriptUrl, setScriptUrl] = useState("");
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setActiveTabState] = useState("dashboard");
   const [isViagensOpen, setIsViagensOpen] = useState(false);
   const [isSyncOpen, setIsSyncOpen] = useState(false);
   const [viagensData, setViagensData] = useState<ViagensData>({ month: "", rows: [] });
@@ -470,6 +471,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(`viagens:${month}`, JSON.stringify(payload));
   }, []);
 
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+
+  const clearAllFilters = useCallback(() => {
+    setSearchQuery("");
+    setActiveCommissionFilter(null);
+    setActiveFilters({});
+    setActiveYearFolder("all");
+    setActiveStatusFolder("all");
+  }, []);
+
+  const setActiveTab = useCallback(
+    (tab: string, options?: { preserveFilters?: boolean }) => {
+      if (activeTabRef.current !== tab && !options?.preserveFilters) {
+        clearAllFilters();
+      }
+      setActiveTabState(tab);
+    },
+    [clearAllFilters]
+  );
+
   const toggleCommissionFilter = useCallback((name: string | null) => {
     setActiveCommissionFilter(prev => prev === name ? null : name);
   }, []);
@@ -599,6 +621,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveScriptUrl,
       activeTab,
       setActiveTab,
+      clearAllFilters,
       isViagensOpen,
       setIsViagensOpen,
       isSyncOpen,
@@ -629,6 +652,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       scriptUrl,
       saveScriptUrl,
       activeTab,
+      setActiveTab,
+      clearAllFilters,
       isViagensOpen,
       isSyncOpen,
       viagensData,
