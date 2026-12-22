@@ -147,7 +147,7 @@ function DashboardContent() {
             </header>
 
             {/* Primary View Container — Keep-Alive Cached Tabs for Instant Navigation */}
-            <div className="flex-1 min-h-0 flex flex-col overflow-hidden px-4 md:px-6 py-4 print:p-0 print:overflow-visible">
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden px-3.5 py-3 md:px-6 md:py-4 print:p-0 print:overflow-visible">
               {visitedTabs.dashboard && (
                 <div
                   className={

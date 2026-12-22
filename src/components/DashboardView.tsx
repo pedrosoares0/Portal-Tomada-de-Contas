@@ -458,10 +458,10 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
       : null;
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-3.5 select-none">
+    <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-0 md:pr-1 flex flex-col gap-3 md:gap-3.5 pb-5 md:pb-1 select-none">
       {isActive && topbarSlot &&
         createPortal(
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {(activeYearFolder !== "all" || activeCommissionFilter) && (
               <button
                 type="button"
@@ -469,10 +469,10 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                   setActiveYearFolder("all");
                   if (activeCommissionFilter) toggleCommissionFilter(null);
                 }}
-                className="soft-3d-pill pill-slate py-1 px-2.5 text-[11px] cursor-pointer active:scale-[0.97] transition-transform"
+                className="soft-3d-pill pill-slate py-1 px-2 sm:px-2.5 text-[10.5px] sm:text-[11px] max-w-[140px] sm:max-w-none cursor-pointer active:scale-[0.97] transition-transform"
               >
-                <RotateCcw className="w-3 h-3" />
-                <span>
+                <RotateCcw className="w-3 h-3 shrink-0" />
+                <span className="truncate">
                   Limpar (
                   {[
                     activeYearFolder !== "all" ? activeYearFolder : null,
@@ -511,23 +511,26 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
           topbarSlot
         )}
 
-      {/* Row 1: Volume por Ano + Relatorias e Comissões */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        {/* Left: Clean Apple/Zentra Soft-3D Wide Blue Column Chart */}
-        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[252px]">
+      {/* Row 1: Volume por Ano + Comissões (2nd on mobile, 1st on desktop) */}
+      <section className="order-2 lg:order-1 grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-3.5">
+        {/* Left: Clean Apple/Zentra Soft-3D Wide Column Chart */}
+        <div className="surface-card lg:col-span-7 p-3.5 sm:p-4 sm:px-5 flex flex-col justify-between min-h-[224px] sm:min-h-[252px]">
           <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
                 Volume por Ano
               </h2>
-              <p className="text-[11.5px] text-[#8E95A3] mt-0.5">
-                Clique em uma coluna para filtrar os indicadores por ano
+              <p className="text-[11px] sm:text-[11.5px] text-[#8E95A3] mt-0.5 truncate">
+                <span className="sm:hidden">Toque em um ano para filtrar</span>
+                <span className="hidden sm:inline">
+                  Clique em uma coluna para filtrar os indicadores por ano
+                </span>
               </p>
             </div>
             <button
               type="button"
               onClick={() => setActiveTab("inicio", { preserveFilters: true })}
-              className="soft-3d-pill pill-slate text-[11px] py-1 px-2.5 cursor-pointer hover:brightness-[0.98] active:scale-[0.97] transition-transform"
+              className="soft-3d-pill pill-slate text-[10.5px] sm:text-[11px] py-1 px-2.5 shrink-0 cursor-pointer hover:brightness-[0.98] active:scale-[0.97] transition-transform"
             >
               <span>Ver planilha</span>
               <ArrowUpRight className="w-3 h-3" />
@@ -558,7 +561,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
             </svg>
 
             {/* Wide almost-touching bars with bold, high-contrast year labels underneath */}
-            <div className="grid grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {yearColumns.map((col, idx) => {
                 const isSelected = activeYearFolder === col.key;
                 const isHovered = hoveredBarIdx === idx;
@@ -582,9 +585,9 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                     }`}
                   >
                     {/* Fixed bar lane so bars never overflow onto axis labels */}
-                    <div className="w-full h-[148px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
+                    <div className="w-full h-[132px] sm:h-[148px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
                       <span
-                        className={`mb-1.5 text-[12.5px] font-bold tabular-nums leading-none transition-colors ${
+                        className={`mb-1 sm:mb-1.5 text-[11px] sm:text-[12.5px] font-bold tabular-nums leading-none transition-colors ${
                           isZero
                             ? "text-[#A6ACB8]"
                             : highlighted
@@ -596,7 +599,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                       </span>
 
                       <div
-                        className="relative w-full rounded-t-[10px] rounded-b-[4px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
+                        className="relative w-full rounded-t-[8px] sm:rounded-t-[10px] rounded-b-[3px] sm:rounded-b-[4px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
                         style={
                           isZero
                             ? {
@@ -631,7 +634,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
 
                     {/* Bold High-Contrast Year Axis Label */}
                     <span
-                      className={`mt-2 text-[12.5px] font-bold tabular-nums leading-none tracking-[-0.015em] transition-colors ${
+                      className={`mt-1.5 sm:mt-2 text-[10px] sm:text-[12.5px] font-bold tabular-nums leading-none tracking-[-0.02em] sm:tracking-[-0.015em] whitespace-nowrap transition-colors ${
                         highlighted ? barTheme.labelActiveClass : "text-[#1D1D1F]"
                       }`}
                     >
@@ -639,7 +642,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                     </span>
 
                     {isHovered && (
-                      <div className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-30 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#111215] shadow-[0_6px_18px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] whitespace-nowrap">
+                      <div className="hidden sm:block pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 -translate-y-full z-30 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-medium text-[#111215] shadow-[0_6px_18px_rgba(15,23,42,0.12),0_0_0_1px_rgba(15,23,42,0.06)] whitespace-nowrap">
                         <strong className="font-semibold">{col.total}</strong> proc. ·{" "}
                         <span className="text-emerald-700 font-semibold">{col.finPct}%</span> concl.
                       </div>
@@ -652,7 +655,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         </div>
 
         {/* Right: Comissões */}
-        <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[252px]">
+        <div className="surface-card lg:col-span-5 p-3.5 sm:p-4 sm:px-5 flex flex-col justify-between min-h-[230px] sm:min-h-[252px]">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
@@ -721,10 +724,10 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         </div>
       </section>
 
-      {/* Row 2: Single Unified Horizontal Strip — 2 Matching Soft-3D Pillow KPIs + 4 Soft-3D Module Buttons */}
+      {/* Row 2: Hero KPIs + Quick Module Grid (1st on mobile for instant thumb access, 2nd on desktop) */}
       <section
         aria-label="Indicadores e acesso rápido"
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 items-stretch"
+        className="order-1 lg:order-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3 items-stretch"
       >
         {/* Tile 1: Soft-3D Emerald Pillow — Índice de Conclusão */}
         <div
@@ -733,36 +736,36 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
             boxShadow:
               "0 0 24px 3px rgba(26, 153, 63, 0.22), 0 10px 22px -10px rgba(26, 153, 63, 0.28)",
           }}
-          className="soft-pillow-card rounded-[20px]! font-nunito min-h-[150px] text-white select-none"
+          className="soft-pillow-card rounded-[20px]! font-nunito min-h-[146px] sm:min-h-[150px] text-white select-none"
         >
           <div aria-hidden className="soft-pillow-glow" />
-          <div className="relative z-10 flex h-full flex-col justify-between p-3.5">
-            <div className="flex items-center gap-2">
+          <div className="relative z-10 flex h-full flex-col justify-between p-3 sm:p-3.5">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                 <CheckCircle2 className="h-3.5 w-3.5 text-[#18913B]" strokeWidth={2.6} />
               </span>
-              <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.12)] truncate">
+              <span className="text-[10px] sm:text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.12)] truncate">
                 Conclusão
               </span>
             </div>
 
             <div className="my-1">
-              <span className="block text-[31px] font-black tracking-[-0.025em] text-white tabular-nums leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.14)]">
+              <span className="block text-[28px] sm:text-[31px] font-black tracking-[-0.025em] text-white tabular-nums leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.14)]">
                 {stats.finalizadasPercent}%
               </span>
-              <span className="mt-1 block text-[11px] font-bold text-white/90 tabular-nums">
+              <span className="mt-1 block text-[10.5px] sm:text-[11px] font-bold text-white/90 tabular-nums">
                 {stats.total} no total
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-1">
               <button
                 type="button"
                 onClick={() => {
                   setActiveStatusFolder("finalized");
                   setActiveTab("inicio", { preserveFilters: true });
                 }}
-                className="soft-3d-pill pill-emerald flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
+                className="soft-3d-pill pill-emerald sm:flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
                 title="Ver processos finalizados"
               >
                 <span className="soft-3d-dot" />
@@ -774,7 +777,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                   setActiveStatusFolder("pending");
                   setActiveTab("inicio", { preserveFilters: true });
                 }}
-                className="soft-3d-pill pill-amber flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
+                className="soft-3d-pill pill-amber sm:flex-1 justify-center py-0.5 px-1.5 text-[9.5px] cursor-pointer active:scale-[0.97] transition-transform"
                 title="Ver processos em aberto"
               >
                 <span className="soft-3d-dot" />
@@ -791,26 +794,26 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
             boxShadow:
               "0 0 24px 3px rgba(28, 88, 224, 0.22), 0 10px 22px -10px rgba(28, 88, 224, 0.28)",
           }}
-          className="soft-pillow-card rounded-[20px]! font-nunito min-h-[150px] text-white select-none"
+          className="soft-pillow-card rounded-[20px]! font-nunito min-h-[146px] sm:min-h-[150px] text-white select-none"
         >
           <div aria-hidden className="soft-pillow-glow" />
-          <div className="relative z-10 flex h-full flex-col justify-between p-3">
-            <div className="flex items-center justify-between gap-1.5">
+          <div className="relative z-10 flex h-full flex-col justify-between p-2.5 sm:p-3">
+            <div className="flex items-center justify-between gap-1 sm:gap-1.5">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                   <Clock className="h-3.5 w-3.5 text-[#1C58E0]" strokeWidth={2.6} />
                 </span>
-                <span className="text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.12)] truncate">
+                <span className="text-[10px] sm:text-[10.5px] font-extrabold tracking-[0.04em] uppercase text-white/95 [text-shadow:0_1px_1px_rgba(0,0,0,0.12)] truncate">
                   Média
                 </span>
               </div>
-              <span className="fb-chip font-nunito! font-bold! text-[9.5px]! h-[20px]! px-2! whitespace-nowrap shrink-0">
+              <span className="fb-chip font-nunito! font-bold! text-[9px]! sm:text-[9.5px]! h-[19px]! sm:h-[20px]! px-1.5! sm:px-2! whitespace-nowrap shrink-0">
                 Limite 180
               </span>
             </div>
 
             <div className="flex flex-col items-center">
-              <div className="relative w-[96px] h-[54px] flex-shrink-0">
+              <div className="relative w-[90px] sm:w-[96px] h-[50px] sm:h-[54px] flex-shrink-0">
                 <svg viewBox="0 0 120 68" className="w-full h-full overflow-visible">
                   {radialTicks.map((t, idx) => (
                     <line
@@ -835,7 +838,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                   </text>
                 </svg>
               </div>
-              <span className="mt-0.5 text-[10px] font-bold text-white/90 text-center leading-tight">
+              <span className="mt-0.5 text-[9.5px] sm:text-[10px] font-bold text-white/90 text-center leading-tight">
                 média de dias para finalizar
               </span>
             </div>
@@ -844,7 +847,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
               <span
                 className={`soft-3d-pill ${
                   stats.averageDays <= 180 ? "pill-blue" : "pill-crimson"
-                } py-0.5 px-2.5 text-[10px]`}
+                } py-0.5 px-2 sm:px-2.5 text-[9.5px] sm:text-[10px]`}
               >
                 <span className="soft-3d-dot" />
                 <span>
@@ -859,7 +862,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         <button
           type="button"
           onClick={() => setActiveTab("inicio")}
-          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+          className="matte-pedestal p-2.5 sm:p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[132px] sm:min-h-[150px]"
         >
           <Folder3D
             variant="graphite"
@@ -871,7 +874,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
               text: p.badgeText,
             }))}
           />
-          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+          <span className="mt-1.5 sm:mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
             Base de Processos
           </span>
         </button>
@@ -880,12 +883,12 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         <button
           type="button"
           onClick={() => setActiveTab("levantamento")}
-          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+          className="matte-pedestal p-2.5 sm:p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[132px] sm:min-h-[150px]"
         >
-          <div className="h-[88px] flex items-center justify-center">
+          <div className="h-[80px] sm:h-[88px] flex items-center justify-center">
             <ChartTile3D compact badge={String(levantamentoTotal)} />
           </div>
-          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+          <span className="mt-1.5 sm:mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
             Levantamento Mensal
           </span>
         </button>
@@ -894,10 +897,10 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         <button
           type="button"
           onClick={() => setActiveTab("portarias")}
-          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+          className="matte-pedestal p-2.5 sm:p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[132px] sm:min-h-[150px]"
         >
           <Folder3D variant="cobalt" compact watermark="180 dias" />
-          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+          <span className="mt-1.5 sm:mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
             Portarias e Prazos
           </span>
         </button>
@@ -906,21 +909,21 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         <button
           type="button"
           onClick={() => setActiveTab("viagens")}
-          className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
+          className="matte-pedestal p-2.5 sm:p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[132px] sm:min-h-[150px]"
         >
-          <div className="h-[88px] flex items-center justify-center">
+          <div className="h-[80px] sm:h-[88px] flex items-center justify-center">
             <DispatchTile3D compact monthLabel="VIAGENS" />
           </div>
-          <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
+          <span className="mt-1.5 sm:mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
             Relação de Viagens
           </span>
         </button>
       </section>
 
       {/* Row 3: Radar de Pendentes (2026+) + Alertas de Prefeituras e Consórcios */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch pb-1">
+      <section className="order-3 grid grid-cols-1 lg:grid-cols-12 gap-3 md:gap-3.5 items-stretch pb-2 md:pb-1">
         {/* Left 7 Cols: Radar de Pendentes (somente 2026 e próximos anos) */}
-        <div className="surface-card lg:col-span-7 p-4 sm:px-5 flex flex-col justify-between min-h-[240px]">
+        <div className="surface-card lg:col-span-7 p-3.5 sm:p-4 sm:px-5 flex flex-col justify-between min-h-[220px] sm:min-h-[240px]">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em] truncate">
@@ -990,22 +993,65 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                       setSearchQuery(item.convenio);
                       setActiveTab("inicio", { preserveFilters: true });
                     }}
-                    className="group w-full flex items-center justify-between gap-3 py-2.5 px-1.5 -mx-1.5 rounded-[10px] hover:bg-[#F7F8FB] transition-colors text-left bg-transparent border-0 cursor-pointer outline-none"
+                    className="group w-full flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 py-2.5 px-1.5 -mx-1.5 rounded-[10px] hover:bg-[#F7F8FB] active:bg-[#F1F3F7] transition-colors text-left bg-transparent border-0 cursor-pointer outline-none"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span className="soft-3d-pill pill-slate font-geist-mono text-[10.5px] py-0.5 px-2 shrink-0">
-                        {item.convenio}
+                    <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-2.5 min-w-0 w-full sm:w-auto sm:flex-1">
+                      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                        <span className="soft-3d-pill pill-slate font-geist-mono text-[10.5px] py-0.5 px-2 shrink-0">
+                          {item.convenio}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[12.5px] font-semibold text-[#111215] truncate leading-snug">
+                            {item.municipio}
+                            <span className="hidden sm:inline font-normal text-[#7C828F]">
+                              {" "}
+                              · {item.entidade}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Mobile-only right-aligned deadline pill on top line */}
+                      <span
+                        className={`sm:hidden soft-3d-pill ${pillTone} text-[10px] py-0.5 px-2 shrink-0 tabular-nums`}
+                      >
+                        <span className="soft-3d-dot" />
+                        <span>{prazoText}</span>
                       </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[12.5px] font-semibold text-[#111215] truncate leading-snug">
-                          {item.municipio}
-                          <span className="font-normal text-[#7C828F]"> · {item.entidade}</span>
-                        </p>
+                    </div>
+
+                    {/* Mobile-only second line: full Entidade + Avatars */}
+                    <div className="flex sm:hidden items-center justify-between gap-2 w-full pl-0.5">
+                      <span className="text-[11px] font-medium text-[#7C828F] truncate">
+                        {item.entidade}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="soft-3d-pill pill-slate text-[9.5px] py-0 px-1.5 tabular-nums">
+                          {item.ano}
+                        </span>
+                        {item.avatars.length > 0 && (
+                          <div className="flex items-center -space-x-1.5">
+                            {item.avatars.slice(0, 2).map((av) => (
+                              <span
+                                key={av.name}
+                                title={av.name}
+                                className="inline-flex h-[20px] w-[20px] items-center justify-center rounded-full bg-white p-[1px] ring-1 ring-black/[0.08] overflow-hidden"
+                              >
+                                <img
+                                  src={av.img}
+                                  alt={av.name}
+                                  className="h-full w-full object-contain rounded-full"
+                                />
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0">
-                      <span className="hidden sm:inline-flex soft-3d-pill pill-slate text-[10px] py-0.5 px-2 tabular-nums">
+                    {/* Desktop-only right column (unchanged!) */}
+                    <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+                      <span className="inline-flex soft-3d-pill pill-slate text-[10px] py-0.5 px-2 tabular-nums">
                         {item.ano}
                       </span>
 
@@ -1072,31 +1118,31 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
         >
           <div aria-hidden className="soft-pillow-glow" />
 
-          <div className="relative z-10 flex h-full flex-col justify-between p-4 sm:px-5">
+          <div className="relative z-10 flex h-full flex-col justify-between p-3.5 sm:p-4 sm:px-5">
             {/* Header */}
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                 <span className="icon-3d-badge flex h-6 w-6 shrink-0 items-center justify-center rounded-full">
                   <Building2 className="h-3.5 w-3.5 text-[#4A5366]" strokeWidth={2.5} />
                 </span>
-                <span className="text-[11.5px] font-extrabold tracking-[0.04em] uppercase text-white truncate">
+                <span className="text-[11px] sm:text-[11.5px] font-extrabold tracking-[0.04em] uppercase text-white truncate">
                   Prefeituras e Consórcios
                 </span>
               </div>
 
-              <span className="fb-chip font-nunito! font-bold! group-hover:bg-white/25! transition-colors inline-flex items-center gap-1">
+              <span className="fb-chip font-nunito! font-bold! group-hover:bg-white/25! transition-colors inline-flex items-center gap-1 shrink-0">
                 <span>Levantamento</span>
                 <ArrowUpRight className="w-3 h-3" />
               </span>
             </div>
 
             {/* Hero Count */}
-            <div className="my-2 flex items-baseline justify-between gap-2">
+            <div className="my-2 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
               <div className="flex items-baseline gap-2">
-                <span className="text-[32px] font-black tracking-[-0.025em] text-white tabular-nums leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.14)]">
+                <span className="text-[30px] sm:text-[32px] font-black tracking-[-0.025em] text-white tabular-nums leading-none [text-shadow:0_1px_2px_rgba(0,0,0,0.14)]">
                   {prefeiturasAlertas.total}
                 </span>
-                <span className="text-[12px] font-bold text-white/90">
+                <span className="text-[11.5px] sm:text-[12px] font-bold text-white/90">
                   vencidos sem tomada
                 </span>
               </div>
@@ -1106,22 +1152,22 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
             </div>
 
             {/* 3 Soft-3D Mini Colored Breakdown Tiles */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               <div
                 style={{
                   background: "linear-gradient(180deg, #F66368 0%, #CE2B33 100%)",
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.24)",
                 }}
-                className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
+                className="rounded-[12px] sm:rounded-[13px] px-2 sm:px-2.5 py-2 flex flex-col justify-between"
               >
-                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/95">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold uppercase tracking-[0.02em] sm:tracking-[0.03em] text-white/95 whitespace-nowrap">
                   &gt; 90 dias
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[19px] font-black leading-none tabular-nums">
+                  <span className="text-[17px] sm:text-[19px] font-black leading-none tabular-nums">
                     {prefeiturasAlertas.mais90}
                   </span>
-                  <span className="text-[10px] font-bold text-white/90 tabular-nums">
+                  <span className="text-[9.5px] sm:text-[10px] font-bold text-white/90 tabular-nums">
                     {prefeiturasAlertas.pctMais90}%
                   </span>
                 </div>
@@ -1132,16 +1178,16 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                   background: "linear-gradient(180deg, #FFAD42 0%, #DE7409 100%)",
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.24)",
                 }}
-                className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
+                className="rounded-[12px] sm:rounded-[13px] px-2 sm:px-2.5 py-2 flex flex-col justify-between"
               >
-                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/95">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold uppercase tracking-[0.02em] sm:tracking-[0.03em] text-white/95 whitespace-nowrap">
                   30–89 dias
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[19px] font-black leading-none tabular-nums">
+                  <span className="text-[17px] sm:text-[19px] font-black leading-none tabular-nums">
                     {prefeiturasAlertas.de30a89}
                   </span>
-                  <span className="text-[10px] font-bold text-white/90 tabular-nums">
+                  <span className="text-[9.5px] sm:text-[10px] font-bold text-white/90 tabular-nums">
                     {prefeiturasAlertas.pct30a89}%
                   </span>
                 </div>
@@ -1152,16 +1198,16 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                   background: "linear-gradient(180deg, #42CF6B 0%, #1A993F 100%)",
                   boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(0,0,0,0.24)",
                 }}
-                className="rounded-[13px] px-2.5 py-2 flex flex-col justify-between"
+                className="rounded-[12px] sm:rounded-[13px] px-2 sm:px-2.5 py-2 flex flex-col justify-between"
               >
-                <span className="text-[9.5px] font-extrabold uppercase tracking-[0.03em] text-white/95">
+                <span className="text-[9px] sm:text-[9.5px] font-extrabold uppercase tracking-[0.02em] sm:tracking-[0.03em] text-white/95 whitespace-nowrap">
                   &lt; 30 dias
                 </span>
                 <div className="mt-1 flex items-baseline justify-between">
-                  <span className="text-[19px] font-black leading-none tabular-nums">
+                  <span className="text-[17px] sm:text-[19px] font-black leading-none tabular-nums">
                     {prefeiturasAlertas.menos30}
                   </span>
-                  <span className="text-[10px] font-bold text-white/90 tabular-nums">
+                  <span className="text-[9.5px] sm:text-[10px] font-bold text-white/90 tabular-nums">
                     {prefeiturasAlertas.pctMenos30}%
                   </span>
                 </div>
