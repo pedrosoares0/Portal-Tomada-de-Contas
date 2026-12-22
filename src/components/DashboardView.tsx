@@ -860,7 +860,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
           onClick={() => setActiveTab("portarias")}
           className="matte-pedestal p-3 flex flex-col items-center justify-center text-center cursor-pointer outline-none min-h-[150px]"
         >
-          <Folder3D variant="cobalt" compact watermark="180" tag="Prazos" />
+          <Folder3D variant="cobalt" compact watermark="180 dias" />
           <span className="mt-2 text-[12px] font-semibold text-[#111215] tracking-[-0.015em] leading-tight">
             Portarias e Prazos
           </span>

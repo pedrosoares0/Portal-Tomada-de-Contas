@@ -255,7 +255,11 @@ export function Folder3D({
 
         {/* Optional subtle centered watermark */}
         {watermark && (
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[22px] font-bold tracking-tight text-white/30 select-none">
+          <span
+            className={`pointer-events-none absolute inset-0 flex items-center justify-center font-bold tracking-tight text-white/35 select-none whitespace-nowrap ${
+              watermark.length > 4 ? "text-[17px]" : "text-[22px]"
+            }`}
+          >
             {watermark}
           </span>
         )}
