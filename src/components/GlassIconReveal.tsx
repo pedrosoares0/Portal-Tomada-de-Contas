@@ -247,10 +247,10 @@ function buildSdf(canvas: HTMLCanvasElement) {
   const inner = new Float64Array(n);
   for (let i = 0; i < n; i++) {
     const a = alpha[i * 4 + 3] / 255;
-    if (a >= 1) {
+    if (a >= 0.96) {
       outer[i] = 0;
       inner[i] = INF;
-    } else if (a <= 0) {
+    } else if (a <= 0.04) {
       outer[i] = INF;
       inner[i] = 0;
     } else {
@@ -1159,7 +1159,7 @@ export type GlassReveal21stProps = Omit<GlassIconRevealProps, "logo">;
 export function GlassReveal21st({ tuning, ...props }: GlassReveal21stProps) {
   return (
     <GlassIconReveal
-      logo="/imagens/logo-intro.png"
+      logo="/imagens/logo-intro.png?v=3"
       label="Portal Tomada de Contas"
       look="light"
       background="#f4f5f8"
@@ -1218,7 +1218,7 @@ export function LogoIntroOverlay({ visivel, onFinalizar }: LogoIntroOverlayProps
           aria-label="Carregando Portal Tomada de Contas"
         >
           <GlassIconReveal
-            logo="/imagens/logo-intro.png"
+            logo="/imagens/logo-intro.png?v=3"
             label="Tomada de Contas Especial"
             look="light"
             background="#f4f5f8"
