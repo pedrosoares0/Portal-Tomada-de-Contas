@@ -26,17 +26,6 @@ import {
 } from "@/components/levantamento/data/convenios";
 import { obterAssociacoesAtualizadas } from "@/components/levantamento/data/associacoes";
 
-const YEAR_OPTIONS = [
-  { id: "all", label: "Todos os anos" },
-  { id: "2026", label: "2026" },
-  { id: "2025", label: "2025" },
-  { id: "2024", label: "2024" },
-  { id: "2023", label: "2023" },
-  { id: "2022", label: "2022" },
-  { id: "2021", label: "2021" },
-  { id: "2020-2016", label: "2020 – 2016" },
-];
-
 function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
   const {
     sheetData,
@@ -415,19 +404,6 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
       {isActive && topbarSlot &&
         createPortal(
           <div className="flex items-center gap-2">
-            <select
-              value={activeYearFolder}
-              onChange={(e) => setActiveYearFolder(e.target.value)}
-              aria-label="Selecionar ano"
-              className="btn-ceramic h-[32px] px-3 rounded-[9px] text-[12px] font-medium text-[#111215] outline-none cursor-pointer"
-            >
-              {YEAR_OPTIONS.map((opt) => (
-                <option key={opt.id} value={opt.id}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-
             <button
               type="button"
               onClick={() => fetchSheetData(true)}
