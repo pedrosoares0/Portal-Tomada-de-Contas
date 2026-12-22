@@ -651,12 +651,12 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
           </div>
         </div>
 
-        {/* Right: Relatorias e Comissões */}
+        {/* Right: Comissões */}
         <div className="surface-card lg:col-span-5 p-4 sm:px-5 flex flex-col justify-between min-h-[252px]">
           <div>
             <div className="flex items-center justify-between">
               <h2 className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
-                Relatorias e Comissões
+                Comissões
               </h2>
               <span className="soft-3d-pill pill-emerald text-[11px]">
                 <span className="soft-3d-dot" />
@@ -690,18 +690,20 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                     isSelected ? "bg-[#F4F5F8] ring-1 ring-black/[0.06]" : "hover:bg-[#F8F9FB]"
                   }`}
                 >
-                  <div className="flex items-center justify-between text-[12.5px] mb-1.5">
-                    <span className="flex items-center gap-2">
-                      <span className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-black/[0.08] shadow-[0_1px_3px_rgba(15,23,42,0.08)] overflow-hidden flex-shrink-0">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="flex items-center gap-2.5">
+                      <span className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-black/[0.08] shadow-[0_2px_5px_rgba(15,23,42,0.1)] overflow-hidden flex-shrink-0">
                         <img
                           src={person.avatar}
                           alt={person.shortName}
                           className="h-full w-full object-contain rounded-full"
                         />
                       </span>
-                      <span className="font-medium text-[#111215]">{person.shortName}</span>
+                      <span className="text-[14px] font-semibold text-[#111215] tracking-[-0.015em]">
+                        {person.shortName}
+                      </span>
                     </span>
-                    <span className="font-semibold text-[#111215] tabular-nums">
+                    <span className="text-[14px] font-bold text-[#111215] tabular-nums">
                       {count}
                     </span>
                   </div>
