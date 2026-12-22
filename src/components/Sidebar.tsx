@@ -179,7 +179,7 @@ export default function Sidebar() {
           </button>
         </div>
 
-        {/* Integrated Search Input (Reference 1 style: Search + ⌘K) */}
+        {/* Integrated Search Input */}
         {!isMinimized ? (
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#8E95A3]" />
@@ -192,9 +192,9 @@ export default function Sidebar() {
                 if (activeTab !== "inicio") setActiveTab("inicio");
               }}
               placeholder="Buscar processo..."
-              className="w-full h-[34px] pl-8 pr-11 rounded-[10px] bg-white border border-[#E4E6EC] text-[12.5px] font-medium text-[#111215] placeholder-[#8E95A3] shadow-[0_1px_2px_rgba(15,23,42,0.02)] outline-none transition-all focus:border-[#18181B]/35 focus:ring-2 focus:ring-[#18181B]/8"
+              className="w-full h-[34px] pl-8 pr-7 rounded-[10px] bg-white border border-[#E4E6EC] text-[12.5px] font-medium text-[#111215] placeholder-[#8E95A3] shadow-[0_1px_2px_rgba(15,23,42,0.02)] outline-none transition-all focus:border-[#18181B]/35 focus:ring-2 focus:ring-[#18181B]/8"
             />
-            {searchQuery ? (
+            {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
@@ -202,10 +202,6 @@ export default function Sidebar() {
               >
                 <X className="w-3 h-3" />
               </button>
-            ) : (
-              <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] bg-[#F3F4F7] border border-[#E4E6EC] px-1.5 py-0.5 font-geist-mono text-[9.5px] font-medium text-[#7C828F]">
-                ⌘K
-              </kbd>
             )}
           </div>
         ) : (
@@ -215,7 +211,7 @@ export default function Sidebar() {
               setIsMinimized(false);
               setTimeout(() => searchInputRef.current?.focus(), 60);
             }}
-            title="Buscar processo (⌘K)"
+            title="Buscar processo"
             className="w-9 h-9 mx-auto rounded-[10px] bg-white border border-[#E4E6EC] text-[#525866] hover:text-[#111215] flex items-center justify-center shadow-2xs cursor-pointer"
           >
             <Search className="w-4 h-4 stroke-[1.8px]" />
