@@ -159,7 +159,7 @@ export default function Sidebar() {
                   Tomada de Contas
                 </span>
                 <span className="text-[11px] font-medium text-[#7C828F] truncate mt-0.5">
-                  Setor TCE • CAR
+                  Tomada de Contas Especial
                 </span>
               </div>
             )}
