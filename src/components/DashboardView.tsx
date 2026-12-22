@@ -404,6 +404,29 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
       {isActive && topbarSlot &&
         createPortal(
           <div className="flex items-center gap-2">
+            {(activeYearFolder !== "all" || activeCommissionFilter) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveYearFolder("all");
+                  if (activeCommissionFilter) toggleCommissionFilter(null);
+                }}
+                className="soft-3d-pill pill-slate py-1 px-2.5 text-[11px] cursor-pointer active:scale-[0.97] transition-transform"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>
+                  Limpar (
+                  {[
+                    activeYearFolder !== "all" ? activeYearFolder : null,
+                    activeCommissionFilter,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  )
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => fetchSheetData(true)}
@@ -429,41 +452,6 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
           </div>,
           topbarSlot
         )}
-
-      {/* Compact Apple-style Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-baseline gap-2.5">
-          <h1 className="text-[21px] font-semibold tracking-[-0.03em] text-[#111215] leading-tight">
-            Visão Geral
-          </h1>
-          <span className="hidden sm:inline text-[12px] text-[#8E95A3]">
-            Setor de Tomada de Contas Especial • CAR
-          </span>
-        </div>
-
-        {(activeYearFolder !== "all" || activeCommissionFilter) && (
-          <button
-            type="button"
-            onClick={() => {
-              setActiveYearFolder("all");
-              if (activeCommissionFilter) toggleCommissionFilter(null);
-            }}
-            className="soft-3d-pill pill-slate py-1 px-3 text-[11px] cursor-pointer active:scale-[0.97] transition-transform"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>
-              Limpar recorte (
-              {[
-                activeYearFolder !== "all" ? activeYearFolder : null,
-                activeCommissionFilter,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              )
-            </span>
-          </button>
-        )}
-      </div>
 
       {/* Row 1: Volume por Ano + Relatorias e Comissões */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
