@@ -262,15 +262,24 @@ export function Folder3D({
 
         <div />
 
-        {/* Bottom row on folder face: Stacked Monogram Chips + Frosted Pill Tag */}
-        <div className="relative z-10 flex items-center justify-between gap-1 mt-auto">
+        {/* Bottom/center row on folder face: Stacked Avatars + optional Pill Tag */}
+        <div
+          className={`relative z-10 flex items-center gap-1 ${
+            !tag && avatars && avatars.length > 0 ? "my-auto justify-center" : "mt-auto justify-between"
+          }`}
+        >
           {avatars && avatars.length > 0 ? (
-            <div className="flex items-center -space-x-1.5">
+            <div className={`flex items-center ${!tag ? "-space-x-2.5" : "-space-x-1.5"}`}>
               {avatars.slice(0, 3).map((av, i) =>
                 av.img ? (
                   <span
                     key={i}
-                    className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white p-[1.5px] ring-1 ring-white/80 shadow-xs overflow-hidden"
+                    style={{ zIndex: 30 - i * 10 }}
+                    className={`relative inline-flex items-center justify-center rounded-full bg-white p-[1.5px] overflow-hidden ${
+                      !tag
+                        ? "h-[34px] w-[34px] ring-[1.5px] ring-white/95 shadow-[0_3px_7px_rgba(15,23,42,0.26)]"
+                        : "h-[22px] w-[22px] ring-1 ring-white/80 shadow-xs"
+                    }`}
                   >
                     <img
                       src={av.img}
@@ -281,8 +290,10 @@ export function Folder3D({
                 ) : (
                   <span
                     key={i}
-                    className="inline-flex h-[18px] w-[18px] items-center justify-center rounded-full text-[8px] font-bold ring-1 ring-white/60 shadow-2xs"
-                    style={{ backgroundColor: av.bg, color: av.text }}
+                    style={{ backgroundColor: av.bg, color: av.text, zIndex: 30 - i * 10 }}
+                    className={`relative inline-flex items-center justify-center rounded-full font-bold ring-1 ring-white/60 shadow-2xs ${
+                      !tag ? "h-[30px] w-[30px] text-[10px]" : "h-[18px] w-[18px] text-[8px]"
+                    }`}
                   >
                     {av.initials}
                   </span>

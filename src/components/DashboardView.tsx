@@ -828,7 +828,6 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
           <Folder3D
             variant="graphite"
             compact
-            tag={`${stats.total} proc.`}
             avatars={PEOPLE.map((p) => ({
               initials: p.initials,
               img: p.avatar,
