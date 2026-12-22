@@ -373,6 +373,64 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
     return items;
   }, [coreFilteredData, currentDate]);
 
+  // Dynamic Soft-3D bar theme synchronized with the selected Relator
+  const barTheme = useMemo(() => {
+    const filter = (activeCommissionFilter || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+    if (filter.includes("pedro")) {
+      return {
+        bg: "linear-gradient(180deg, #525866 0%, #23262E 52%, #111216 100%)",
+        bgHover: "linear-gradient(180deg, #3F4450 0%, #181A20 50%, #090A0D 100%)",
+        shadow:
+          "inset 0 2px 1px rgba(255,255,255,0.34), inset 1.5px 0 2px rgba(255,255,255,0.16), inset -1.5px -2px 4px rgba(0,0,0,0.45), 0 6px 14px -6px rgba(9,10,13,0.42)",
+        shadowHover:
+          "inset 0 2px 1px rgba(255,255,255,0.42), inset 1.5px 0 2px rgba(255,255,255,0.22), inset -1.5px -2px 4px rgba(0,0,0,0.55), 0 8px 18px -6px rgba(9,10,13,0.52)",
+        labelActiveClass: "text-[#111215]",
+        hatchOpacity: 0.16,
+      };
+    }
+
+    if (filter.includes("joao")) {
+      return {
+        bg: "linear-gradient(180deg, #6EE798 0%, #22C55E 56%, #16A34A 100%)",
+        bgHover: "linear-gradient(180deg, #4ADE80 0%, #16A34A 52%, #15803D 100%)",
+        shadow:
+          "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.28), inset -1.5px -2px 4px rgba(21,128,61,0.2), 0 5px 12px -6px rgba(22,163,74,0.34)",
+        shadowHover:
+          "inset 0 2px 1px rgba(255,255,255,0.68), inset 1.5px 0 2px rgba(255,255,255,0.34), inset -1.5px -2px 4px rgba(21,128,61,0.25), 0 8px 16px -6px rgba(22,163,74,0.45)",
+        labelActiveClass: "text-[#15803D]",
+        hatchOpacity: 0.24,
+      };
+    }
+
+    if (filter.includes("irail")) {
+      return {
+        bg: "linear-gradient(180deg, #F9A8D4 0%, #EC4899 56%, #DB2777 100%)",
+        bgHover: "linear-gradient(180deg, #F472B6 0%, #DB2777 52%, #BE185D 100%)",
+        shadow:
+          "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.28), inset -1.5px -2px 4px rgba(157,23,77,0.2), 0 5px 12px -6px rgba(219,39,119,0.34)",
+        shadowHover:
+          "inset 0 2px 1px rgba(255,255,255,0.68), inset 1.5px 0 2px rgba(255,255,255,0.34), inset -1.5px -2px 4px rgba(157,23,77,0.26), 0 8px 16px -6px rgba(219,39,119,0.44)",
+        labelActiveClass: "text-[#BE185D]",
+        hatchOpacity: 0.24,
+      };
+    }
+
+    return {
+      bg: "linear-gradient(180deg, #7AB5FF 0%, #4688FA 56%, #2F6DE6 100%)",
+      bgHover: "linear-gradient(180deg, #5AA0FF 0%, #2B6CF6 52%, #1D4ED8 100%)",
+      shadow:
+        "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.28), inset -1.5px -2px 4px rgba(29,78,216,0.18), 0 5px 12px -6px rgba(59,130,246,0.3)",
+      shadowHover:
+        "inset 0 2px 1px rgba(255,255,255,0.68), inset 1.5px 0 2px rgba(255,255,255,0.34), inset -1.5px -2px 4px rgba(15,23,42,0.22), 0 8px 16px -6px rgba(37,99,235,0.42)",
+      labelActiveClass: "text-[#1D4ED8]",
+      hatchOpacity: 0.24,
+    };
+  }, [activeCommissionFilter]);
+
   // Bevel 26-tick compact radial dial geometry for Average Days vs 180d legal limit
   const radialTicks = useMemo(() => {
     const count = 26;
@@ -493,7 +551,7 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                     y2="7"
                     stroke="#FFFFFF"
                     strokeWidth="1.6"
-                    strokeOpacity="0.24"
+                    strokeOpacity={barTheme.hatchOpacity}
                   />
                 </pattern>
               </defs>
@@ -506,7 +564,8 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                 const isHovered = hoveredBarIdx === idx;
                 const highlighted = isSelected || isHovered;
                 const dimmed = activeYearFolder !== "all" && !highlighted;
-                const barHeightPx = Math.max(16, Math.round((col.heightPct / 100) * 124));
+                const isZero = col.total === 0;
+                const barHeightPx = isZero ? 5 : Math.max(16, Math.round((col.heightPct / 100) * 124));
 
                 return (
                   <button
@@ -526,7 +585,11 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
                     <div className="w-full h-[148px] flex flex-col justify-end items-center border-b border-[#E5E7EE] pb-[2px]">
                       <span
                         className={`mb-1.5 text-[12.5px] font-bold tabular-nums leading-none transition-colors ${
-                          highlighted ? "text-[#111215]" : "text-[#525866]"
+                          isZero
+                            ? "text-[#A6ACB8]"
+                            : highlighted
+                              ? "text-[#111215]"
+                              : "text-[#525866]"
                         }`}
                       >
                         {col.total}
@@ -534,35 +597,42 @@ function DashboardViewInner({ isActive = true }: { isActive?: boolean }) {
 
                       <div
                         className="relative w-full rounded-t-[10px] rounded-b-[4px] transition-all duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-hidden"
-                        style={{
-                          height: `${barHeightPx}px`,
-                          background: highlighted
-                            ? "linear-gradient(180deg, #5AA0FF 0%, #2B6CF6 52%, #1D4ED8 100%)"
-                            : "linear-gradient(180deg, #7AB5FF 0%, #4688FA 56%, #2F6DE6 100%)",
-                          boxShadow: highlighted
-                            ? "inset 0 2px 1px rgba(255,255,255,0.68), inset 1.5px 0 2px rgba(255,255,255,0.34), inset -1.5px -2px 4px rgba(15,23,42,0.22), 0 8px 16px -6px rgba(37,99,235,0.42)"
-                            : "inset 0 2px 1px rgba(255,255,255,0.62), inset 1.5px 0 2px rgba(255,255,255,0.28), inset -1.5px -2px 4px rgba(29,78,216,0.18), 0 5px 12px -6px rgba(59,130,246,0.3)",
-                          transform: highlighted ? "translateY(-2px)" : "translateY(0)",
-                        }}
+                        style={
+                          isZero
+                            ? {
+                                height: "5px",
+                                background: "#E9ECF2",
+                              }
+                            : {
+                                height: `${barHeightPx}px`,
+                                background: highlighted ? barTheme.bgHover : barTheme.bg,
+                                boxShadow: highlighted ? barTheme.shadowHover : barTheme.shadow,
+                                transform: highlighted ? "translateY(-2px)" : "translateY(0)",
+                              }
+                        }
                       >
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-1 top-[2px] h-[5px] rounded-full"
-                          style={{
-                            background:
-                              "linear-gradient(180deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0) 100%)",
-                          }}
-                        />
-                        <svg className="absolute inset-0 w-full h-full">
-                          <rect width="100%" height="100%" fill="url(#zentra-hatch-blue)" />
-                        </svg>
+                        {!isZero && (
+                          <>
+                            <div
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-x-1 top-[2px] h-[5px] rounded-full"
+                              style={{
+                                background:
+                                  "linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%)",
+                              }}
+                            />
+                            <svg className="absolute inset-0 w-full h-full">
+                              <rect width="100%" height="100%" fill="url(#zentra-hatch-blue)" />
+                            </svg>
+                          </>
+                        )}
                       </div>
                     </div>
 
                     {/* Bold High-Contrast Year Axis Label */}
                     <span
                       className={`mt-2 text-[12.5px] font-bold tabular-nums leading-none tracking-[-0.015em] transition-colors ${
-                        highlighted ? "text-[#1D4ED8]" : "text-[#1D1D1F]"
+                        highlighted ? barTheme.labelActiveClass : "text-[#1D1D1F]"
                       }`}
                     >
                       {col.shortLabel}
