@@ -21,14 +21,43 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  title: "Portal • Tomada de Contas Especial — CAR",
-  description: "Sistema Executivo de Controle de Tomada de Contas e Levantamento Mensal — CAR / SDR",
+  metadataBase: new URL("https://portaltce.netlify.app"),
+  title: "Portal TCE • Tomada de Contas Especial — CAR",
+  description:
+    "Sistema Executivo de Controle de Tomada de Contas Especial e Levantamento Mensal — CAR / SDR",
+  alternates: {
+    canonical: "/",
+  },
   icons: {
-    icon: [
-      { url: "/favicon.png?v=2", type: "image/png" },
-    ],
+    icon: [{ url: "/favicon.png?v=2", type: "image/png" }],
     shortcut: "/favicon.png?v=2",
     apple: "/favicon.png?v=2",
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: "https://portaltce.netlify.app/",
+    siteName: "Portal TCE",
+    title: "Portal TCE — Tomada de Contas Especial",
+    description:
+      "Sistema Executivo de Controle de Tomada de Contas Especial e Levantamento Mensal — CAR / SDR",
+    images: [
+      {
+        url: "https://portaltce.netlify.app/opengraph.png",
+        secureUrl: "https://portaltce.netlify.app/opengraph.png",
+        width: 1200,
+        height: 630,
+        alt: "Portal TCE — Tomada de Contas Especial",
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portal TCE — Tomada de Contas Especial",
+    description:
+      "Sistema Executivo de Controle de Tomada de Contas Especial e Levantamento Mensal — CAR / SDR",
+    images: ["https://portaltce.netlify.app/opengraph.png"],
   },
 };
 
