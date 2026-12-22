@@ -407,13 +407,11 @@ vec4 logoAt(vec2 q, float blur, float aa) {
   float a = 1.0 - smoothstep(-w, w, d - uBold * L);
   vec3 c = uLogoCol;
   if (uUseColor > 0.5) {
-    float lod = log2(max(1.0, w * k * uTexSize));
+    float lod = clamp(log2(max(1.0, w * k * uTexSize)), 0.0, 1.15);
     vec4 c0 = textureLod(uCol, uv, lod);
-    vec4 c1 = textureLod(uCol, uv, lod + 3.0);
-    vec4 c2 = textureLod(uCol, uv, 7.0);
-    c = c2.rgb / max(c2.a, 1e-4);
-    c = mix(c, c1.rgb / max(c1.a, 1e-4), smoothstep(0.0, 0.06, c1.a));
-    c = mix(c, c0.rgb / max(c0.a, 1e-4), smoothstep(0.02, 0.3, c0.a));
+    vec4 c1 = textureLod(uCol, uv, lod + 1.5);
+    c = c1.rgb / max(c1.a, 1e-4);
+    c = mix(c, c0.rgb / max(c0.a, 1e-4), smoothstep(0.02, 0.25, c0.a));
   }
   return vec4(c, a);
 }
@@ -1226,14 +1224,18 @@ export function LogoIntroOverlay({ visivel, onFinalizar }: LogoIntroOverlayProps
             background="#f4f5f8"
             originalColors
             tileSize={248}
-            logoScale={0.68}
-            finalScale={0.82}
+            logoScale={0.74}
+            finalScale={0.86}
             loop={false}
             speed={1.35}
             tuning={{
-              startZoom: 2.25,
-              glide: 1.7,
-              present: 1.85,
+              startZoom: 2.0,
+              glide: 1.55,
+              present: 1.75,
+              focus: 0.12,
+              sheen: 0.35,
+              dispersion: 0.8,
+              colorBleed: 0.4,
             }}
             onComplete={onFinalizar}
             className="h-full w-full cursor-pointer"
